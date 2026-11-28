@@ -1,0 +1,25 @@
+/** Paramètres réglables (table `settings`) : clés, valeurs par défaut, validation. Jamais codés en dur ailleurs. */
+import { z } from "zod";
+
+export const settingsSchema = z.object({
+  card_price_cents: z.number().int().min(0).max(100_00),
+  engraving_price_cents: z.number().int().min(0).max(100_00),
+  return_refund_cents: z.number().int().min(0).max(100_00),
+  expiry_months: z.number().int().min(1).max(120),
+  expiry_alert_months: z.number().int().min(0).max(24),
+  dormant_months: z.number().int().min(1).max(120),
+  suspicious_window_seconds: z.number().int().min(0).max(3600),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
+export type SettingKey = keyof Settings;
+
+export const SETTINGS_DEFAULTS: Settings = {
+  card_price_cents: 300,
+  engraving_price_cents: 200,
+  return_refund_cents: 100,
+  expiry_months: 24,
+  expiry_alert_months: 2,
+  dormant_months: 12,
+  suspicious_window_seconds: 10,
+};
