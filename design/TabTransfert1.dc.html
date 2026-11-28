@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tablette — transfert, carte destination</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;display:flex;background:#F5F6F8;overflow:hidden">
+  <div style="width:220px;height:800px;flex:none;display:flex"><dc-import name="SideNav" active="caisse" hint-size="220px,800px"></dc-import></div>
+  <div style="width:380px;height:800px;flex:none;display:flex"><dc-import name="TabletContext" kicker="Carte perdue" title="Scanner la nouvelle carte" steps="Bloquer l&#x27;ancienne carte|Vendre une nouvelle carte|Scanner la nouvelle carte|Transférer le solde" current="3" card="#031|Noah Petit|8,40 €|Bloquée · perdue" hint-size="380px,800px"></dc-import></div>
+  <div style="width:680px;height:800px;flex:none;overflow-y:auto"><dc-import name="Transfert1" w="680px" h="800px" hint-size="680px,800px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

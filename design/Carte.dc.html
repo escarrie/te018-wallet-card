@@ -13,7 +13,7 @@
 body{margin:0}
 </style>
 </helmet>
-<div style="width:390px;min-height:1300px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 28px;gap:14px;font-family:Inter,system-ui,sans-serif;color:#161B26">
+<div style="width:{{rootW}};min-height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 28px;gap:14px;font-family:Inter,system-ui,sans-serif;color:#161B26">
   <header style="display:flex;align-items:center;gap:12px">
     <a href="Main.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
     <h1 style="flex:1;margin:0;font-size:20px;font-weight:700">Fiche carte</h1>
@@ -114,9 +114,9 @@ body{margin:0}
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","options":["active","bientot","expiree","horsligne"],"default":"active"},"$preview":{"width":390,"height":1300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"scenario":{"editor":"enum","options":["active","bientot","expiree","horsligne"],"default":"active"},"$preview":{"width":390,"height":1300}}'>
 class Component extends DCLogic {
-  renderVals() {
+  _rv() {
     const sc = this.props.scenario || 'active';
     const out = { bg: '#EEF0F4', fg: '#161B26', icon: '−' }, inn = { bg: '#E3F4EA', fg: '#18794E', icon: '+' }, card = { bg: '#F3E6D6', fg: '#6B3F17', icon: '#' }, unit = { bg: '#FCEBEC', fg: '#9F1239', icon: '→' };
     const key = sc === 'horsligne' ? 'active' : sc;
@@ -131,6 +131,7 @@ class Component extends DCLogic {
     const offline = sc === 'horsligne';
     return { ...base, canSell: base.canSell && !offline, offline, soon: sc === 'bientot', expired: sc === 'expiree' };
   }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '1300px' }); }
 }
 </script>
 </body>

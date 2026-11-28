@@ -9,7 +9,11 @@ import { loginAction } from "../actions";
 export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [state, action, pending] = useActionState(loginAction, initialFormState);
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form action={action} className="flex flex-col gap-4 lg:gap-[18px]" noValidate>
+      <div className="hidden flex-col gap-1.5 lg:flex">
+        <h2 className="text-[28px] font-extrabold">Connexion</h2>
+        <span className="text-[15px] text-muted-foreground">Réservé aux animateurs de l&apos;unité.</span>
+      </div>
       {notice && !state.error && <FormMessage tone="success">{notice}</FormMessage>}
       {state.error && <FormMessage>{state.error}</FormMessage>}
       <input type="hidden" name="next" value={next ?? ""} />

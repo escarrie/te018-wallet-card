@@ -15,7 +15,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
 .sk{background:linear-gradient(90deg,#E6E9EF 0,#F2F4F7 50%,#E6E9EF 100%);background-size:600px 100%;animation:sh 1.3s linear infinite}
 </style>
 </helmet>
-<div aria-busy="true" style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+<div aria-busy="true" style="width:{{rootW}};height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
   <header style="display:flex;align-items:center;gap:12px">
     <span style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA"></span>
     <span style="font-size:20px;font-weight:700">Fiche carte</span>
@@ -36,9 +36,10 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  _rv() { return {}; }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '844px' }); }
 }
 </script>
 </body>

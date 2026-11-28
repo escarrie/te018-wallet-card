@@ -15,7 +15,7 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 button,input{font-family:inherit}
 </style>
 </helmet>
-<div style="width:390px;min-height:1060px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+<div style="width:{{rootW}};min-height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
   <header style="display:flex;flex-direction:column;gap:14px">
     <div style="display:flex;align-items:center;gap:12px">
       <a href="Creation2.dc.html" aria-label="Étape précédente" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
@@ -56,14 +56,15 @@ button,input{font-family:inherit}
   <a href="Creation4.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Continuer</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":1060}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { sec: 'Louveteaux' }; }
-  renderVals() {
+  _rv() {
     const list = ['Baladins', 'Louveteaux', 'Éclaireurs', 'Pionniers', "Staff d'Unité"];
     return { sections: list.map((l) => ({ label: l, on: this.state.sec === l ? 'true' : 'false', pick: () => this.setState({ sec: l }),
       style: this.state.sec === l ? 'background:#2647B5;color:#FFFFFF;border:1.5px solid #2647B5;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })) };
   }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '1060px' }); }
 }
 </script>
 </body>

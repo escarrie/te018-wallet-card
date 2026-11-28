@@ -95,7 +95,7 @@ Conventions :
 - **Chaque Server Action / Route Handler appelle `requireAdmin()`**. Le middleware ne suffit pas.
 - Les erreurs métier sont typées (`InsufficientBalance`, `CardNotActive`…) et traduites en messages FR côté UI.
 - Les écrans suivent les maquettes : avant de construire un écran, ouvrir le fichier `design/<Nom>.dc.html` correspondant (le tableau est dans `plans/README.md`).
-- Mobile-first (390 px), cibles tactiles ≥ 44 px, montants en `tabular-nums`.
+- Mobile-first (390 px) **et responsive tablette** (768–1023 px portrait, ≥ 1024 px paysage) pour chaque écran, même sans maquette tablette (décision 9 de `plans/README.md`). Cibles tactiles ≥ 44 px, montants en `tabular-nums`.
 
 ## Gérer le dépôt au quotidien
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Panneau de contexte (tablette)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<aside style="box-sizing:border-box;width:100%;height:800px;background:#FFFFFF;border-right:1px solid #E1E4EA;display:flex;flex-direction:column;gap:20px;padding:28px 24px;font-family:Inter,system-ui,sans-serif;color:#161B26;overflow:hidden">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-size:12px;font-weight:700;color:#2647B5;text-transform:uppercase;letter-spacing:1px">{{kicker}}</span>
+    <h1 style="margin:0;font-size:26px;font-weight:800;line-height:1.2">{{title}}</h1>
+    <sc-if value="{{hasSub}}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:15px;line-height:1.5;color:#5B6372">{{subtitle}}</p></sc-if>
+  </div>
+
+  <sc-if value="{{hasSteps}}" hint-placeholder-val="{{ true }}">
+    <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+        <li style="display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;{{s.row}}">
+          <span style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none;{{s.dot}}">{{s.mark}}</span>
+          <span style="font-size:15px;font-weight:600;{{s.text}}">{{s.label}}</span>
+        </li>
+      </sc-for>
+    </ol>
+  </sc-if>
+
+  <sc-if value="{{hasCard}}" hint-placeholder-val="{{ true }}">
+    <section style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#F5F6F8;border:1px solid #E1E4EA">
+      <span aria-hidden="true" style="width:70px;height:46px;border-radius:10px;background:#C9925A;border:2px solid #8A5A2B;color:#5C3612;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">{{cardNum}}</span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">{{cardName}}</span><span style="font-size:13px;color:#5B6372">{{cardStatus}}</span></div>
+      <span style="font-size:20px;font-weight:800;color:#1B3A8F;font-variant-numeric:tabular-nums">{{cardBalance}}</span>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{hasNote}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;gap:10px;padding:14px;border-radius:14px;font-size:14px;line-height:1.5;{{noteStyle}}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+      <span>{{note}}</span>
+    </div>
+  </sc-if>
+
+  <div aria-hidden="true" style="margin-top:auto;height:10px;border-radius:5px;background:#2647B5;display:flex;align-items:center;overflow:hidden"><div style="height:4px;width:100%;background:#C8102E"></div></div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kicker":{"editor":"text","default":"Caisse"},"title":{"editor":"text","default":"Titre"},"subtitle":{"editor":"text","default":""},"steps":{"editor":"text","default":""},"current":{"editor":"int","default":1},"card":{"editor":"text","default":""},"note":{"editor":"text","default":""},"tone":{"editor":"enum","options":["info","warn","danger","success"],"default":"info"},"$preview":{"width":380,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const cur = Number(p.current || 1);
+    const steps = (p.steps || '').split('|').filter(Boolean).map((label, i) => {
+      const n = i + 1, done = n < cur, now = n === cur;
+      return { label, mark: done ? '✓' : String(n),
+        row: now ? 'background:#E8EDFB;' : '',
+        dot: done ? 'background:#18794E;color:#FFFFFF;' : (now ? 'background:#2647B5;color:#FFFFFF;' : 'background:#EEF0F4;color:#5B6372;'),
+        text: now ? 'color:#1B3A8F;' : (done ? 'color:#161B26;' : 'color:#5B6372;') };
+    });
+    const c = (p.card || '').split('|');
+    const tones = { info: 'background:#E8EDFB;color:#1B3A8F;', warn: 'background:#FDF3E1;color:#6B4100;', danger: 'background:#FDECEC;color:#7A1A12;', success: 'background:#E3F4EA;color:#14593A;' };
+    return {
+      kicker: p.kicker || 'Caisse', title: p.title || '', subtitle: p.subtitle || '', hasSub: !!p.subtitle,
+      steps, hasSteps: steps.length > 0,
+      hasCard: !!p.card, cardNum: c[0] || '', cardName: c[1] || '', cardBalance: c[2] || '', cardStatus: c[3] || '',
+      hasNote: !!p.note, note: p.note || '', noteStyle: tones[p.tone || 'info']
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -15,7 +15,7 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 button,input,select{font-family:inherit}
 </style>
 </helmet>
-<div style="width:390px;min-height:1320px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:14px">
+<div style="width:{{rootW}};min-height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:14px">
   <header style="display:flex;align-items:center;gap:12px">
     <a href="Activites.dc.html" aria-label="Retour aux activités" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
     <h1 style="flex:1;margin:0;font-size:20px;font-weight:700">Bar Pio</h1>
@@ -68,10 +68,10 @@ button,input,select{font-family:inherit}
   <a href="Activites.dc.html" style="margin-top:8px;height:58px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">Enregistrer l'activité</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":1320}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { sel: { biere: 1, coca: 1, eau: 1, icetea: 1, chips: 1, cacahuetes: 1, gaufre: 1 } }; }
-  renderVals() {
+  _rv() {
     const cat = {
       Boissons: [['biere', 'Bière 25 cl', 2], ['coca', 'Coca-Cola 33 cl', 1.5], ['icetea', 'Ice Tea pêche', 1.5], ['eau', 'Eau plate 50 cl', 1], ['choco', 'Chocolat chaud', 1]],
       Snacks: [['chips', 'Chips paprika', 1.5], ['cacahuetes', 'Cacahuètes salées', 1], ['gaufre', 'Gaufre de Liège', 1.2], ['bonbons', 'Sachet de bonbons', 0.5]],
@@ -87,6 +87,7 @@ class Component extends DCLogic {
     }) }));
     return { groups, countText: Object.keys(sel).length + ' sélectionnés' };
   }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '1320px' }); }
 }
 </script>
 </body>
