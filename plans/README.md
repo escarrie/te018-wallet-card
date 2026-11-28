@@ -23,7 +23,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 
 | # | Plan | Dépend de |
 |---|---|---|
-| 00 | [Design system & composants UI](todo/00-design-system-ui.md) | — |
+| 00 | [Design system & composants UI](done/00-design-system-ui.md) | — |
 | 01 | [Setup projet & authentification (compte admin unique)](done/01-setup-projet-auth.md) | — |
 | 02 | [Modèle de données & services transactionnels](todo/02-modele-donnees-services.md) ⚠️ **checkpoint : valider le schéma** | 01 |
 | 03 | [Scanner NFC / USB & normalisation UID](todo/03-scanner-nfc.md) | 01 |
