@@ -78,31 +78,31 @@ scripts/                 tâches planifiées (run-daily-jobs.sh, run-database-ba
 
 ## Tâches
 
-- [ ] `create-next-app` (TS, Tailwind, App Router, src/), init shadcn/ui
-- [ ] `src/env.ts` : validation Zod des variables (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `READER_UID_FORMAT`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE` optionnelles, `CRON_SECRET`, `ESC_REGISTRY_*` hors app)
-- [ ] `Dockerfile` multi-stage, `init.sh`, `.dockerignore` (`.git`, `.github`, `node_modules`, `.next`, `tests`, `data/`, `docs/`, `Makefile`, `docker-compose.yml`, `*.md`)
-- [ ] `docker-compose.yml` dev (db, app, minio, createbuckets, mailpit)
-- [ ] `Makefile` avec toutes les cibles ci-dessus et l'aide auto-générée
-- [ ] `.env.example` commenté + `.env.test`
-- [ ] `bin/git-hooks/pre-commit` : ESLint + Prettier sur les fichiers indexés, `tsc --noEmit`
-- [ ] Drizzle : `drizzle.config.ts`, `src/db/index.ts`, dossier `drizzle/` pour les migrations ; scripts `package.json` appelés par le Makefile
-- [ ] Better Auth : tables générées + champ `must_change_credentials` (bool) sur `users`
-- [ ] Inscription publique **désactivée** (aucune création de compte possible depuis l'app)
-- [ ] Seed idempotent : crée le compte `admin` / `admin` s'il n'existe aucun utilisateur ; `must_change_credentials = true` ; email vide
-- [ ] `middleware.ts` :
+- [x] `create-next-app` (TS, Tailwind, App Router, src/), init shadcn/ui
+- [x] `src/env.ts` : validation Zod des variables (`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `READER_UID_FORMAT`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE` optionnelles, `CRON_SECRET`, `ESC_REGISTRY_*` hors app)
+- [x] `Dockerfile` multi-stage, `init.sh`, `.dockerignore` (`.git`, `.github`, `node_modules`, `.next`, `tests`, `data/`, `docs/`, `Makefile`, `docker-compose.yml`, `*.md`)
+- [x] `docker-compose.yml` dev (db, app, minio, createbuckets, mailpit)
+- [x] `Makefile` avec toutes les cibles ci-dessus et l'aide auto-générée
+- [x] `.env.example` commenté + `.env.test`
+- [x] `bin/git-hooks/pre-commit` : ESLint + Prettier sur les fichiers indexés, `tsc --noEmit`
+- [x] Drizzle : `drizzle.config.ts`, `src/db/index.ts`, dossier `drizzle/` pour les migrations ; scripts `package.json` appelés par le Makefile
+- [x] Better Auth : tables générées + champ `must_change_credentials` (bool) sur `users`
+- [x] Inscription publique **désactivée** (aucune création de compte possible depuis l'app)
+- [x] Seed idempotent : crée le compte `admin` / `admin` s'il n'existe aucun utilisateur ; `must_change_credentials = true` ; email vide
+- [x] `middleware.ts` :
   - non connecté → `/login` (sauf `/login`, `/forgot-password`, `/reset-password`, assets, manifest)
   - connecté + `must_change_credentials` + `NODE_ENV=production` → `/setup-account`
-- [ ] Helper serveur `requireAdmin()` appelé dans **chaque** Server Action / Route Handler (le middleware ne suffit pas), qui applique aussi la règle du changement obligatoire en prod
-- [ ] Page `/login` fidèle à la maquette (erreurs inline, état chargement du bouton, limitation des tentatives)
-- [ ] Page `/setup-account` (prod) : nouvel identifiant (optionnel), email (obligatoire), nouveau mot de passe + confirmation (≥ 10 caractères, différent de `admin`) → met `must_change_credentials = false`, invalide les autres sessions
-- [ ] Page `/forgot-password` : saisie de l'identifiant ou de l'email → email avec lien ; message neutre dans tous les cas (« Si un compte existe, un email a été envoyé ») ; si aucun email n'est encore configuré, message expliquant de relancer le seed / contacter le responsable technique
-- [ ] Page `/reset-password?token=…` : nouveau mot de passe + confirmation → connexion
-- [ ] Template d'email (FR, couleurs de l'unité, texte brut + HTML)
-- [ ] Section « Mon compte » dans Paramètres (plan 08) : changer email et mot de passe
-- [ ] Déconnexion (menu dans le header / SideNav)
-- [ ] Vitest configuré (`vitest.config.ts`), base `scout_wallet_test` sur le même conteneur `db`, `make init-test-db` / `make unittest`
-- [ ] `.github/workflows/pipeline_pull-request.yml` : lint, typecheck, tests (service Postgres)
-- [ ] README : `make init-project` puis http://localhost:3000
+- [x] Helper serveur `requireAdmin()` appelé dans **chaque** Server Action / Route Handler (le middleware ne suffit pas), qui applique aussi la règle du changement obligatoire en prod
+- [x] Page `/login` fidèle à la maquette (erreurs inline, état chargement du bouton, limitation des tentatives)
+- [x] Page `/setup-account` (prod) : nouvel identifiant (optionnel), email (obligatoire), nouveau mot de passe + confirmation (≥ 10 caractères, différent de `admin`) → met `must_change_credentials = false`, invalide les autres sessions
+- [x] Page `/forgot-password` : saisie de l'identifiant ou de l'email → email avec lien ; message neutre dans tous les cas (« Si un compte existe, un email a été envoyé ») ; si aucun email n'est encore configuré, message expliquant de relancer le seed / contacter le responsable technique
+- [x] Page `/reset-password?token=…` : nouveau mot de passe + confirmation → connexion
+- [x] Template d'email (FR, couleurs de l'unité, texte brut + HTML)
+- [ ] Section « Mon compte » dans Paramètres (plan 08) : changer email et mot de passe — **reporté au plan 08** (service `updateAccount` déjà prêt et testé)
+- [x] Déconnexion (menu dans le header / SideNav)
+- [x] Vitest configuré (`vitest.config.ts`), base `scout_wallet_test` sur le même conteneur `db`, `make init-test-db` / `make unittest`
+- [x] `.github/workflows/pipeline_pull-request.yml` : lint, typecheck, tests (service Postgres)
+- [x] README : `make init-project` puis http://localhost:3000
 
 ## Critères d'acceptation
 
@@ -111,3 +111,15 @@ scripts/                 tâches planifiées (run-daily-jobs.sh, run-database-ba
 - Prod : première connexion `admin` / `admin` → impossible d'accéder à autre chose que `/setup-account` tant que mot de passe + email ne sont pas définis (test).
 - « Mot de passe oublié » → email reçu (visible dans Mailpit en dev) → lien valide une seule fois, expiré après 1 h.
 - Une Server Action appelée sans session est refusée (test).
+
+## Écarts et décisions prises en cours de route
+
+- **Next.js 16.4** : `middleware.ts` est renommé `proxy.ts` (`src/proxy.ts`, runtime Node). Le proxy vérifie la session complète ; `requireAdmin()` reste la vraie garde.
+- **`cacheComponents` désactivé** : application entièrement dynamique derrière authentification.
+- **Conteneurs préfixés `sw-`** (`sw-app`, `sw-db`, `sw-minio`, `sw-mailpit`) et Postgres exposé sur **5433** : les noms `db` / `app` et le port 5432 sont déjà pris sur le poste de dev (autres projets). Le code est monté dans `/app` (HOME de l'utilisateur dans `/home/app`), `node_modules` et `.next` dans des volumes nommés.
+- **Email requis par Better Auth** : le seed crée `admin@scout-wallet.invalid` (domaine réservé). Tant que l'email vaut `…@scout-wallet.invalid`, il est considéré comme « non configuré » (`isPlaceholderEmail`) : « Mot de passe oublié » l'explique, et `/setup-account` impose un vrai email.
+- **Variable `ENFORCE_CREDENTIALS_CHANGE`** : vide = forcé seulement si `NODE_ENV=production`. Elle permet de tester le comportement prod (l'instance e2e la met à `true`, et le setup global Playwright passe réellement par `/setup-account`).
+- **Limitation des tentatives** : limiteur mémoire maison (`src/server/rate-limit.ts`, 8 essais / 10 min par IP + identifiant), car les appels `auth.api.*` côté serveur ne passent pas par le rate limit HTTP de Better Auth.
+- **Réinitialisation** : le lien pointe vers `/reset-password?token=…` (page maison). Better Auth consomme le jeton (usage unique, 1 h) et révoque toutes les sessions ; la page reconnecte ensuite automatiquement l'admin.
+- **Tests e2e** : Playwright dans un conteneur dédié (`make e2e`), contre une instance `sw-app-e2e` et une base `scout_wallet_e2e` séparées de la base de dev.
+- `make diagnostic` ajouté (lint + typecheck + tests).

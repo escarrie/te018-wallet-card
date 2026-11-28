@@ -1,0 +1,36 @@
+# dépendances
+/node_modules
+/.pnpm-store
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# tests
+/coverage
+/tests/logs
+/test-results
+/playwright-report
+/blob-report
+/tests/e2e/.auth
+
+# données locales (MinIO, uploads, sauvegardes)
+/data
+
+# env (seuls les modèles sont versionnés)
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.test
+
+# divers
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
+.claude/settings.local.json
+/dist-scripts

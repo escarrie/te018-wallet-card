@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Design system TE018 — tokens relevés dans les maquettes (plan 00).
+ * Couleurs de l'unité : bleu #1B3A8F / #2647B5, rouge #C8102E. Bois/kraft réservé aux visuels de carte.
+ * Pas de dark mode en V1 (usage extérieur, contraste maximal).
+ */
+:root {
+  --background: #f5f6f8;
+  --foreground: #161b26;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #161b26;
+  --popover: #ffffff;
+  --popover-foreground: #161b26;
+  --muted: #eef0f4;
+  --muted-foreground: #5b6372;
+  --label: #3b4456;
+  --border: #e1e4ea;
+  --input: #cdd2db;
+  --ring: #2647b5;
+  --primary: #2647b5;
+  --primary-foreground: #ffffff;
+  --primary-strong: #1b3a8f;
+  --primary-soft: #e8edfb;
+  --secondary: #e8edfb;
+  --secondary-foreground: #1b3a8f;
+  --accent: #e8edfb;
+  --accent-foreground: #1b3a8f;
+  --brand-red: #c8102e;
+  --success: #18794e;
+  --success-soft: #e3f4ea;
+  --warning: #8a5300;
+  --warning-soft: #fdf3e1;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --unit: #9f1239;
+  --unit-soft: #fcebec;
+  --wood: #c9925a;
+  --wood-border: #8a5a2b;
+  --wood-ink: #5c3612;
+  --engraved: #f3e6d6;
+  --engraved-ink: #6b3f17;
+  --on-primary-muted: #d5def7;
+  --radius: 16px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-label: var(--label);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand-red: var(--brand-red);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-unit: var(--unit);
+  --color-unit-soft: var(--unit-soft);
+  --color-wood: var(--wood);
+  --color-wood-border: var(--wood-border);
+  --color-wood-ink: var(--wood-ink);
+  --color-engraved: var(--engraved);
+  --color-engraved-ink: var(--engraved-ink);
+  --color-on-primary-muted: var(--on-primary-muted);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
+
+  --animate-scan-ring: scan-ring 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  --animate-bob: bob 2.4s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+
+  @keyframes scan-ring {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-4deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(-2deg);
+    }
+  }
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(38 71 181 / 0.35);
+    }
+    50% {
+      box-shadow: 0 0 0 14px rgb(38 71 181 / 0);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
