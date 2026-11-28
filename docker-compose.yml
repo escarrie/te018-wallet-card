@@ -1,0 +1,133 @@
+# Environnement de développement — `make start`
+# Les noms de conteneurs sont préfixés `sw-` pour ne pas entrer en conflit avec d'autres projets locaux.
+name: scout-wallet
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sw-db
+    restart: unless-stopped
+    ports:
+      - "${DB_HOST_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: scout
+      POSTGRES_PASSWORD: scout
+      POSTGRES_DB: scout_wallet
+      TZ: Europe/Brussels
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scout -d scout_wallet"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: dev
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    container_name: sw-app
+    restart: unless-stopped
+    ports:
+      - "${APP_HOST_PORT:-3000}:3000"
+    working_dir: /app
+    env_file: .env
+    environment:
+      TZ: Europe/Brussels
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./:/app:rw
+      - node-modules:/app/node_modules
+      - next-cache:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+
+  minio:
+    image: minio/minio
+    container_name: sw-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: scout
+      MINIO_ROOT_PASSWORD: scout-minio-123
+    volumes:
+      - ./data/minio:/data
+    command: minio server /data --console-address ":9001"
+
+  createbuckets:
+    image: minio/mc
+    container_name: sw-createbuckets
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      /usr/bin/mc alias set minio http://minio:9000 scout scout-minio-123;
+      /usr/bin/mc mb --ignore-existing minio/scout-wallet-photos;
+      /usr/bin/mc anonymous set download minio/scout-wallet-photos;
+      exit 0;
+      "
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: sw-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  # Instance dédiée aux tests end-to-end (base scout_wallet_e2e) — `make e2e`
+  app-e2e:
+    build:
+      context: .
+      target: dev
+      args:
+        USER_ID: ${USER_ID:-1000}
+        GROUP_ID: ${GROUP_ID:-1000}
+    container_name: sw-app-e2e
+    profiles: ["e2e"]
+    working_dir: /app
+    env_file: .env
+    environment:
+      TZ: Europe/Brussels
+      DATABASE_URL: postgres://scout:scout@db:5432/scout_wallet_e2e
+      BETTER_AUTH_URL: http://app-e2e:3000
+      S3_ENDPOINT: ""
+      UPLOADS_DIR: ./data/e2e-uploads
+      E2E_MODE: "1"
+    command: ["sh", "-c", "pnpm db:migrate && pnpm db:seed && exec pnpm dev"]
+    volumes:
+      - ./:/app:rw
+      - node-modules:/app/node_modules
+      - next-cache-e2e:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Runner Playwright (lancé à la demande : `make e2e`)
+  e2e:
+    image: mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION:-1.65.1}-noble
+    container_name: sw-e2e
+    profiles: ["e2e"]
+    working_dir: /work
+    environment:
+      E2E_BASE_URL: http://app-e2e:3000
+      E2E_DATABASE_URL: postgres://scout:scout@db:5432/scout_wallet_e2e
+      CI: "1"
+    volumes:
+      - ./:/work:rw
+      - node-modules:/work/node_modules
+    depends_on:
+      - app-e2e
+
+volumes:
+  db-data:
+  node-modules:
+  next-cache:
+  next-cache-e2e:
