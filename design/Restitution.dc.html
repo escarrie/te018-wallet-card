@@ -15,7 +15,7 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 button{font-family:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="width:390px;min-height:1000px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+<div style="width:{{rootW}};min-height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
   <header style="display:flex;align-items:center;gap:12px">
     <a href="Carte.dc.html" aria-label="Retour à la fiche" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
     <div style="flex:1;display:flex;flex-direction:column">
@@ -65,10 +65,10 @@ button{font-family:inherit;cursor:pointer}
   <a href="Main.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;text-align:center;padding:0 12px">{{cta}}</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":1000}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { motif: 'rendue', dest: 'refund' }; }
-  renderVals() {
+  _rv() {
     const bal = 13.5, back = 1;
     const f = (n) => n.toFixed(2).replace('.', ',') + ' €';
     const returned = this.state.motif === 'rendue', refund = this.state.dest === 'refund';
@@ -85,6 +85,7 @@ class Component extends DCLogic {
       cta: total > 0 ? 'Confirmer · ' + f(total) + ' rendus' : 'Confirmer la clôture'
     };
   }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '1000px' }); }
 }
 </script>
 </body>

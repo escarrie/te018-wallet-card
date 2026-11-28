@@ -14,7 +14,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
 a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#B42318;display:flex;flex-direction:column;padding:24px 20px">
+<div style="width:{{rootW}};height:{{rootH}};box-sizing:border-box;background:#B42318;display:flex;flex-direction:column;padding:24px 20px">
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#FFFFFF;text-align:center">
     <div style="width:120px;height:120px;border-radius:50%;background:#FFFFFF;color:#B42318;display:flex;align-items:center;justify-content:center"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div>
     <h1 style="margin:0;font-size:32px;font-weight:800">Carte bloquée</h1>
@@ -39,9 +39,10 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  _rv() { return {}; }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '844px' }); }
 }
 </script>
 </body>

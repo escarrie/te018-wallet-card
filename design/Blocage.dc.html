@@ -15,7 +15,7 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 button{font-family:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:18px">
+<div style="width:{{rootW}};height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:18px">
   <header style="display:flex;align-items:center;gap:12px">
     <a href="Carte.dc.html" aria-label="Retour à la fiche" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
     <h1 style="margin:0;font-size:20px;font-weight:700">Bloquer la carte</h1>
@@ -49,10 +49,10 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { r: 'Perdue' }; }
-  renderVals() {
+  _rv() {
     return { reasons: ['Perdue', 'Volée', 'Autre'].map((l) => {
       const on = this.state.r === l;
       return { label: l, on: on ? 'true' : 'false', pick: () => this.setState({ r: l }),
@@ -60,6 +60,7 @@ class Component extends DCLogic {
         dot: on ? 'border:7px solid #B42318;' : 'border:2px solid #9AA1AE;' };
     }) };
   }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '844px' }); }
 }
 </script>
 </body>

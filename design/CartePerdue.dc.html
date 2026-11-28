@@ -15,7 +15,7 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 button{font-family:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+<div style="width:{{rootW}};height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
   <header style="display:flex;align-items:center;gap:12px">
     <a href="CarteBloquee.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
     <div style="flex:1;display:flex;flex-direction:column"><h1 style="margin:0;font-size:20px;font-weight:700">Remplacer une carte perdue</h1><span style="font-size:13px;color:#5B6372">Noah Petit · Éclaireurs</span></div>
@@ -51,14 +51,15 @@ button{font-family:inherit;cursor:pointer}
   <a href="Transfert1.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:18px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8.5a5 5 0 0 1 0 7"></path><path d="M9.5 6a9 9 0 0 1 0 12"></path><path d="M13 3.5a13 13 0 0 1 0 17"></path></svg>Scanner la nouvelle carte</a>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { eng: false }; }
-  renderVals() {
+  _rv() {
     const on = 'background:#2647B5;color:#FFFFFF;border:2px solid #2647B5;', off = 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;';
     return { pickStd: () => this.setState({ eng: false }), pickEng: () => this.setState({ eng: true }),
       stdStyle: this.state.eng ? off : on, engStyle: this.state.eng ? on : off, price: this.state.eng ? '5,00 €' : '3,00 €' };
   }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '844px' }); }
 }
 </script>
 </body>

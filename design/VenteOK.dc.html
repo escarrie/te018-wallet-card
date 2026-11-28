@@ -17,7 +17,7 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
 .pop{animation:pop .5s ease-out both}.bar{animation:bar 4s linear infinite}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#18794E;display:flex;flex-direction:column;padding:24px 20px">
+<div style="width:{{rootW}};height:{{rootH}};box-sizing:border-box;background:#18794E;display:flex;flex-direction:column;padding:24px 20px">
   <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#FFFFFF;text-align:center">
     <div class="pop" style="width:140px;height:140px;border-radius:50%;background:#FFFFFF;color:#18794E;display:flex;align-items:center;justify-content:center"><svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
     <h1 style="margin:6px 0 0;font-size:30px;font-weight:800">Paiement validé</h1>
@@ -35,9 +35,10 @@ a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
-  renderVals() { return {}; }
+  _rv() { return {}; }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '844px' }); }
 }
 </script>
 </body>
