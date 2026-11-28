@@ -25,7 +25,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 |---|---|---|
 | 00 | [Design system & composants UI](done/00-design-system-ui.md) | — |
 | 01 | [Setup projet & authentification (compte admin unique)](done/01-setup-projet-auth.md) | — |
-| 02 | [Modèle de données & services transactionnels](todo/02-modele-donnees-services.md) ⚠️ **checkpoint : valider le schéma** | 01 |
+| 02 | [Modèle de données & services transactionnels](done/02-modele-donnees-services.md) ⚠️ **checkpoint : valider le schéma** | 01 |
 | 03 | [Scanner NFC / USB & normalisation UID](todo/03-scanner-nfc.md) | 01 |
 | 04 | [Accueil, scan, fiche carte, recharge, vente](todo/04-flux-carte-operations.md) | 00, 02, 03 |
 | 05 | [Création / vente / réattribution de carte](todo/05-creation-vente-carte.md) | 04 |
