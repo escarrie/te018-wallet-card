@@ -138,7 +138,7 @@ coverage:
 e2e:
 	printf "DROP DATABASE IF EXISTS scout_wallet_e2e WITH (FORCE);\nCREATE DATABASE scout_wallet_e2e;\n" | $(PSQL)
 	$(COMPOSE) --profile e2e up -d --force-recreate app-e2e
-	printf "Attente de l'instance e2e"; until docker exec sw-app-e2e wget -qO- http://localhost:3000/login >/dev/null 2>&1; do printf "."; sleep 3; done; echo
+	printf "Attente de l'instance e2e"; until docker exec sw-app-e2e wget -qO- http://127.0.0.1:3000/login >/dev/null 2>&1; do printf "."; sleep 3; done; echo
 	$(COMPOSE) --profile e2e run --rm e2e npx playwright test $(ARGS)
 
 ## 🛑 Arrête l'instance e2e
@@ -247,7 +247,7 @@ hooks-uninstall:
 ## [Jobs]
 ## ⏰ Lance le job quotidien (péremption + alertes) à la main
 daily-jobs:
-	docker exec $(APP_CONTAINER) sh -c 'wget -qO- --header="Authorization: Bearer $$CRON_SECRET" --post-data="" http://localhost:3000/api/cron/daily'; echo
+	docker exec $(APP_CONTAINER) sh -c 'wget -qO- --header="Authorization: Bearer $$CRON_SECRET" --post-data="" http://127.0.0.1:3000/api/cron/daily'; echo
 
 ## ⚖️  Vérifie la cohérence des soldes (cache vs journal)
 verify-balances:

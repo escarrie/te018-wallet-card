@@ -71,5 +71,9 @@ export const env = loadEnv();
 
 /** Le changement des identifiants admin est-il imposé à la première connexion ? (prod uniquement par défaut) */
 export function isCredentialsChangeEnforced(): boolean {
-  return env.ENFORCE_CREDENTIALS_CHANGE ?? env.NODE_ENV === "production";
+  // Lu à chaque appel (permet de basculer dans les tests).
+  const raw = process.env.ENFORCE_CREDENTIALS_CHANGE;
+  if (raw === "true" || raw === "1") return true;
+  if (raw === "false" || raw === "0") return false;
+  return process.env.NODE_ENV === "production";
 }

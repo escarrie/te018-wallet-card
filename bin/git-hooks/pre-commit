@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Hook pre-commit : ESLint + Prettier sur les fichiers indexés, puis tsc --noEmit (dans le conteneur sw-app).
+set -euo pipefail
+
+CONTAINER=sw-app
+if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER}$"; then
+  echo "pre-commit : le conteneur ${CONTAINER} ne tourne pas (make start)." >&2
+  exit 1
+fi
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|tsx|js|mjs|cjs|json|css)$' || true)
+if [ -n "${staged}" ]; then
+  lintable=$(echo "${staged}" | grep -E '\.(ts|tsx|js|mjs|cjs)$' || true)
+  if [ -n "${lintable}" ]; then
+    echo "▶ ESLint"
+    # shellcheck disable=SC2086
+    docker exec -i ${CONTAINER} pnpm exec eslint --max-warnings=0 ${lintable}
+  fi
+  echo "▶ Prettier"
+  # shellcheck disable=SC2086
+  docker exec -i ${CONTAINER} pnpm exec prettier --check --ignore-unknown ${staged}
+fi
+
+echo "▶ TypeScript"
+docker exec -i ${CONTAINER} pnpm typecheck
+echo "✅ pre-commit OK"

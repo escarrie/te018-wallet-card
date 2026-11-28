@@ -101,6 +101,7 @@ services:
       S3_ENDPOINT: ""
       UPLOADS_DIR: ./data/e2e-uploads
       E2E_MODE: "1"
+      ENFORCE_CREDENTIALS_CHANGE: "true"
     command: ["sh", "-c", "pnpm db:migrate && pnpm db:seed && exec pnpm dev"]
     volumes:
       - ./:/app:rw

@@ -33,8 +33,23 @@ function escapeHtml(s: string) {
 }
 
 /** Gabarit d'email aux couleurs de l'unité (bleu #1B3A8F / rouge #C8102E). */
-export function renderEmail({ title, paragraphs, cta }: { title: string; paragraphs: string[]; cta?: { label: string; url: string } }) {
-  const text = [title, "", ...paragraphs, ...(cta ? ["", `${cta.label} : ${cta.url}`] : []), "", "— Caisse TE018 · Les Scouts de Châtelineau"].join("\n");
+export function renderEmail({
+  title,
+  paragraphs,
+  cta,
+}: {
+  title: string;
+  paragraphs: string[];
+  cta?: { label: string; url: string };
+}) {
+  const text = [
+    title,
+    "",
+    ...paragraphs,
+    ...(cta ? ["", `${cta.label} : ${cta.url}`] : []),
+    "",
+    "— Caisse TE018 · Les Scouts de Châtelineau",
+  ].join("\n");
   const html = `<!doctype html><html lang="fr"><body style="margin:0;background:#F5F6F8;font-family:Inter,Arial,sans-serif;color:#161B26">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F6F8;padding:24px 0"><tr><td align="center">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E1E4EA">

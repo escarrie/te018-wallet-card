@@ -91,11 +91,7 @@ export class CredentialsChangeRequiredError extends Error {
 export async function requireAdmin(options: { allowPendingSetup?: boolean } = {}): Promise<Session> {
   const session = await getSession();
   if (!session) throw new UnauthorizedError();
-  if (
-    !options.allowPendingSetup &&
-    isCredentialsChangeEnforced() &&
-    session.user.mustChangeCredentials
-  ) {
+  if (!options.allowPendingSetup && isCredentialsChangeEnforced() && session.user.mustChangeCredentials) {
     throw new CredentialsChangeRequiredError();
   }
   return session;
@@ -105,11 +101,7 @@ export async function requireAdmin(options: { allowPendingSetup?: boolean } = {}
 export async function requireAdminPage(options: { allowPendingSetup?: boolean } = {}) {
   const session = await getSession();
   if (!session) redirect("/login");
-  if (
-    !options.allowPendingSetup &&
-    isCredentialsChangeEnforced() &&
-    session.user.mustChangeCredentials
-  ) {
+  if (!options.allowPendingSetup && isCredentialsChangeEnforced() && session.user.mustChangeCredentials) {
     redirect("/setup-account");
   }
   return session;
