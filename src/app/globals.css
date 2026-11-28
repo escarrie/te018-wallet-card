@@ -41,7 +41,7 @@
   --unit-soft: #fcebec;
   --wood: #c9925a;
   --wood-border: #8a5a2b;
-  --wood-ink: #5c3612;
+  --wood-ink: #4a2a0e; /* maquette #5C3612 foncé pour atteindre 4.5:1 */
   --engraved: #f3e6d6;
   --engraved-ink: #6b3f17;
   --on-primary-muted: #d5def7;
@@ -150,4 +150,13 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes success-countdown {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
 }

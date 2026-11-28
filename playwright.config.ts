@@ -34,14 +34,25 @@ export default defineConfig({
       },
       testIgnore: /.*\.desktop\.spec\.ts/,
     },
+    // Décision 9 : chaque écran est aussi vérifié en tablette portrait et sur PC.
     {
-      name: "desktop",
+      name: "tablette",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 820, height: 1180 },
+        hasTouch: true,
+        storageState: "tests/e2e/.auth/admin.json",
+      },
+      testIgnore: [/.*\.desktop\.spec\.ts/, /auth\.spec\.ts/],
+    },
+    {
+      name: "pc",
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1280, height: 800 },
         storageState: "tests/e2e/.auth/admin.json",
       },
-      testMatch: /.*\.desktop\.spec\.ts/,
+      testIgnore: [/auth\.spec\.ts/],
     },
   ],
 });

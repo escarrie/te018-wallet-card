@@ -40,28 +40,39 @@
 
 ## Tâches
 
-- [ ] Configurer les tokens dans `globals.css` (variables CSS shadcn) + `tailwind` theme
-- [ ] Installer les composants shadcn : button, input, label, form, dialog, sheet, tabs, badge, toast (sonner), select, switch, table, skeleton, alert
-- [ ] Composants métier (`src/components/`) :
-  - [ ] `AppHeader` (logo unité, titre, utilisateur connecté, bouton retour / paramètres)
-  - [ ] `BrandStripe` (bande bleu/rouge en haut des blocs bleus)
-  - [ ] `WoodCard` — visuel carte en bois (`#042`, texte gravé)
-  - [ ] `StatusBadge` (active, expire bientôt, bloquée, en stock, rendue, expirée)
-  - [ ] `Money` — formatage centimes → `13,50 €` (fonction pure `formatCents` testée, locale `fr-BE`)
-  - [ ] `AmountDisplay` (XXL) et `BalancePreview` (avant → après)
-  - [ ] `TransactionRow` (icône typée + libellé + méta + montant coloré) — mapping type → couleur/icône comme dans Historique
-  - [ ] `Stepper` (« Étape 2 sur 6 ») pour les flux 05 / 06
-  - [ ] `NumericKeypad` + `QuickAmounts` (5/10/20 €)
-  - [ ] `ChoiceCard` (radio en carte, utilisé pour motifs, gravure, destination du solde)
-  - [ ] `CardNumberSearch` (champ `#` + bouton loupe)
-  - [ ] `SideNav` (tablette/desktop, item actif en blanc)
-- [ ] États génériques : `LoadingState` (skeleton), `EmptyState`, `SuccessScreen` (retour visuel fort), `OfflineBanner`
-- [ ] Hook `useOnlineStatus()` + `OfflineBanner` global dans le layout ; contexte qui désactive les actions de vente/recharge
-- [ ] Layouts : mobile (header + contenu), tablette/desktop (SideNav 240 px + contenu fluide)
-- [ ] Page `/dev/ui` (dev uniquement) qui affiche tous les composants pour comparaison visuelle avec le canvas
+- [x] Configurer les tokens dans `globals.css` (variables CSS shadcn) + `tailwind` theme
+- [x] Installer les composants shadcn : button, input, label, form, dialog, sheet, tabs, badge, toast (sonner), select, switch, table, skeleton, alert
+- [x] Composants métier (`src/components/`) :
+  - [x] `AppHeader` (logo unité, titre, utilisateur connecté, bouton retour / paramètres)
+  - [x] `BrandStripe` (bande bleu/rouge en haut des blocs bleus)
+  - [x] `WoodCard` — visuel carte en bois (`#042`, texte gravé)
+  - [x] `StatusBadge` (active, expire bientôt, bloquée, en stock, rendue, expirée)
+  - [x] `Money` — formatage centimes → `13,50 €` (fonction pure `formatCents` testée, locale `fr-BE`)
+  - [x] `AmountDisplay` (XXL) et `BalancePreview` (avant → après)
+  - [x] `TransactionRow` (icône typée + libellé + méta + montant coloré) — mapping type → couleur/icône comme dans Historique
+  - [x] `Stepper` (« Étape 2 sur 6 ») pour les flux 05 / 06
+  - [x] `NumericKeypad` + `QuickAmounts` (5/10/20 €)
+  - [x] `ChoiceCard` (radio en carte, utilisé pour motifs, gravure, destination du solde)
+  - [x] `CardNumberSearch` (champ `#` + bouton loupe)
+  - [x] `SideNav` (tablette/desktop, item actif en blanc)
+- [x] États génériques : `LoadingState` (skeleton), `EmptyState`, `SuccessScreen` (retour visuel fort), `OfflineBanner`
+- [x] Hook `useOnlineStatus()` + `OfflineBanner` global dans le layout ; contexte qui désactive les actions de vente/recharge
+- [x] Layouts : mobile (header + contenu), tablette portrait ≥ 768 px et paysage ≥ 1024 px (SideNav 240 px + contenu fluide, gabarits 2 colonnes réutilisables) — décision 9
+- [x] Page `/dev/ui` (dev uniquement) qui affiche tous les composants pour comparaison visuelle avec le canvas
 
 ## Critères d'acceptation
+
+- Chaque composant et gabarit s'affiche correctement en mobile (390 px), tablette portrait (820 px) et paysage (1180 px).
 
 - Les écrans Main et Carte reconstruits avec ces composants sont visuellement fidèles aux maquettes à 390 px.
 - `formatCents` testé (0, négatifs, milliers `1 284,50 €`).
 - Contraste texte ≥ 4.5:1 sur tous les tokens utilisés pour du texte.
+
+## Écarts et décisions prises en cours de route
+
+- **Responsive mobile + tablette/PC (décision 9)** : demandé en cours de plan. Les maquettes tablette `Tab*` (31 écrans, page « Tablette & desktop » du canvas) ont été re-téléchargées dans `design/`. Gabarit : `ScreenLayout` = `ContextPanel` 380 px (maquette TabletContext) + écran mobile dans une colonne de 680 px dès 1024 px ; SideNav en barre d'icônes (76 px) en tablette portrait, complète (220 px) dès 1024 px, liens dans l'ordre de la maquette. `AuthShell` reprend TabLogin (panneau bleu 600 px + formulaire) dès 1024 px.
+- **`formatCents` maison** (pas `Intl`) : formatage identique serveur/navigateur (pas d'écart d'hydratation selon l'ICU). Espaces insécables, signe moins typographique `−`. `parseEuroToCents` (prévu au plan 08) écrit et testé ici.
+- **`--wood-ink` foncé** (`#4A2A0E` au lieu de `#5C3612`) pour que le texte gravé atteigne 4,5:1 sur le bois ; contraste de toutes les paires de tokens vérifié par `tests/unit/contrast.test.ts`.
+- **Référentiel partagé** `src/lib/domain.ts` (statuts, types de transaction, `affectsBalance`, sections) et `src/lib/transaction-display.ts` (pastilles/couleurs de l'historique), utilisés par les plans suivants.
+- Composants shadcn installés via `shadcn add` (import `cn` corrigé vers `@/lib/utils`, `next-themes` retiré du Toaster).
+- Tests e2e : projets Playwright `mobile` (390), `tablette` (820) et `pc` (1280). Note : Chromium force HTTPS sur l'hôte `app` (TLD `.app` en HSTS préchargé) → utiliser `sw-app` / `app-e2e`.

@@ -67,6 +67,23 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | État · expire bientôt / expirée / hors connexion | [CarteBientot](../design/CarteBientot.dc.html), [CarteExpiree](../design/CarteExpiree.dc.html), [HorsConnexion](../design/HorsConnexion.dc.html) (→ Carte scénarios) | 04, 09 |
 | T1 / T2 · Tablette caisse & vente | [TabletCaisse](../design/TabletCaisse.dc.html), [TabletVente](../design/TabletVente.dc.html) | 10 |
 | Composant · navigation latérale | [SideNav](../design/SideNav.dc.html) | 00 |
+| Composant · panneau de contexte (tablette / PC) | [TabletContext](../design/TabletContext.dc.html) | 00 |
+
+### Écrans tablette / PC (page « Tablette & desktop » du canvas, 1280 × 800)
+
+Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + écran mobile dans une colonne de 680 px (`ScreenLayout`). Sous 1024 px, l'écran mobile s'affiche seul (SideNav en barre d'icônes dès 768 px).
+
+| Écran tablette | Écran mobile réutilisé | Plan |
+|---|---|---|
+| [TabLogin](../design/TabLogin.dc.html) (mise en page propre : panneau bleu 600 px + formulaire) | Login | 01 |
+| [TabScan](../design/TabScan.dc.html), [TabErreurNFC](../design/TabErreurNFC.dc.html) | Scan, ErreurNFC | 03 |
+| [TabRecharge](../design/TabRecharge.dc.html), [TabCarteInconnue](../design/TabCarteInconnue.dc.html), [TabSoldeInsuffisant](../design/TabSoldeInsuffisant.dc.html), [TabVenteOK](../design/TabVenteOK.dc.html), [TabCarteBientot](../design/TabCarteBientot.dc.html), [TabCarteExpiree](../design/TabCarteExpiree.dc.html), [TabHorsConnexion](../design/TabHorsConnexion.dc.html), [TabChargement](../design/TabChargement.dc.html), [TabListeVide](../design/TabListeVide.dc.html) | Recharge, CarteInconnue, Vente, VenteOK, Carte, Chargement, ListeVide | 04 (00 pour les états) |
+| [TabCreation1](../design/TabCreation1.dc.html) … [TabCreation6](../design/TabCreation6.dc.html), [TabCreationOK](../design/TabCreationOK.dc.html), [TabCarteStock](../design/TabCarteStock.dc.html) | Creation1…6, CreationOK, CarteRestituee | 05 |
+| [TabBlocage](../design/TabBlocage.dc.html), [TabCarteBloquee](../design/TabCarteBloquee.dc.html), [TabCartePerdue](../design/TabCartePerdue.dc.html), [TabTransfert1](../design/TabTransfert1.dc.html), [TabTransfert2](../design/TabTransfert2.dc.html), [TabRestitution](../design/TabRestitution.dc.html) | Blocage, CarteBloquee, CartePerdue, Transfert1/2, Restitution | 06 |
+| [TabActivites](../design/TabActivites.dc.html), [TabActiviteDetail](../design/TabActiviteDetail.dc.html) | Activites, ActiviteDetail | 07 |
+| [TabProduitForm](../design/TabProduitForm.dc.html), [TabParametres](../design/TabParametres.dc.html) | ProduitForm, Parametres | 08 |
+| [TabletCaisse](../design/TabletCaisse.dc.html), [TabletVente](../design/TabletVente.dc.html) | (dédiés) | 10 |
+
 
 ## Décisions (prennent le pas sur `project.md`)
 
@@ -78,3 +95,4 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 6. **Débit manuel** — réutilise l'écran Recharge (onglet « Débiter »).
 7. **Organisation du projet calquée sur `~/workspace/pinggame/api-v2`** : tout tourne dans Docker (Dockerfile multi-stage `dev`/`prod`/`staging`, `init.sh`, docker-compose avec `db`/`app`/`minio`/`mailpit`), piloté par un **Makefile** (`make init-project`, `make unittest`, `make build-push-prod TAG=…`), hooks git, pipelines GitHub Actions. Détails : plans 01 et 10.
 8. **Paramètre « argent dormant » (12 mois)** — présent dans Paramètres sur la maquette, en plus des paramètres listés dans la spec.
+9. **Tous les écrans sont responsive mobile + tablette** (demande du 28/11/2026) — y compris ceux qui n'ont qu'une maquette mobile. Points de rupture : mobile < 768 px (maquettes 390 px), tablette portrait 768–1023 px, tablette paysage / desktop ≥ 1024 px. La SideNav apparaît dès 768 px ; sur tablette, les écrans mobiles passent en 2 colonnes quand c'est utile (fiche carte, recharge, vente avec panier fixe façon TabletVente, parcours de création). Les tests Playwright tournent en mobile, tablette portrait et tablette paysage.

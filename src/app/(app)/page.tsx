@@ -1,4 +1,4 @@
-import { logoutAction } from "./(auth)/actions";
+import { logoutAction } from "@/app/(auth)/actions";
 import { requireAdminPage } from "@/server/auth";
 
 // Accueil provisoire (remplacé par l'écran Main au plan 04).

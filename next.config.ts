@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   serverExternalPackages: ["sharp", "postgres"],
-  allowedDevOrigins: ["app-e2e", "app", "localhost"],
+  allowedDevOrigins: ["app-e2e", "sw-app", "localhost"],
   experimental: {
     serverActions: { bodySizeLimit: "6mb" },
   },
