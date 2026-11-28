@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gestion des produits (tablette / desktop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26;background:#F5F6F8}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button,select,input{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F5F6F8;display:flex;flex-wrap:wrap">
+  <div style="flex:1 1 220px;display:flex"><dc-import name="SideNav" active="produits" hint-size="100%,800px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px;display:flex;flex-direction:column;gap:16px">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+      <div style="flex:1 1 220px;display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:26px;font-weight:800">Produits</h1><span style="font-size:14px;color:#5B6372">11 produits · 10 actifs</span></div>
+      <a href="CategoriesDesk.dc.html" style="height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;font-size:14px;font-weight:600;color:#161B26;display:flex;align-items:center">Gérer les catégories</a>
+      <button style="height:44px;padding:0 16px;border-radius:12px;border:0;background:#2647B5;color:#FFFFFF;font-size:14px;font-weight:700;cursor:pointer">+ Nouveau produit</button>
+    </header>
+
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <section style="flex:999 1 520px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;overflow:hidden">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px;border-bottom:1px solid #EEF0F4">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.pick}}" style="height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;{{c.style}}">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;min-width:640px;border-collapse:collapse;font-size:14px">
+            <thead><tr style="text-align:left;color:#5B6372;font-size:12px;text-transform:uppercase;letter-spacing:.5px"><th style="padding:10px 16px;font-weight:600">Produit</th><th style="padding:10px 8px;font-weight:600">Activités</th><th style="padding:10px 8px;font-weight:600;text-align:right">Achat</th><th style="padding:10px 8px;font-weight:600;text-align:right">Vente</th><th style="padding:10px 8px;font-weight:600;text-align:right">Marge</th><th style="padding:10px 16px;font-weight:600;text-align:center">Actif</th></tr></thead>
+            <tbody>
+              <sc-for list="{{items}}" as="p" hint-placeholder-count="10">
+                <tr style="border-top:1px solid #EEF0F4;{{p.row}}">
+                  <td style="padding:10px 16px"><div style="display:flex;align-items:center;gap:12px"><span style="width:40px;height:40px;border-radius:11px;background:{{p.bg}};color:{{p.fg}};display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">{{p.initial}}</span><div style="display:flex;flex-direction:column"><span style="font-weight:600">{{p.name}}</span><span style="font-size:12px;color:#5B6372">{{p.cat}}</span></div></div></td>
+                  <td style="padding:10px 8px;font-size:12px;color:#3B4456">{{p.acts}}</td>
+                  <td style="padding:10px 8px;text-align:right;color:#5B6372;font-variant-numeric:tabular-nums">{{p.cost}}</td>
+                  <td style="padding:10px 8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">{{p.price}}</td>
+                  <td style="padding:10px 8px;text-align:right;color:#18794E;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums">{{p.margin}}</td>
+                  <td style="padding:10px 16px;text-align:center"><button onClick="{{p.toggle}}" role="switch" aria-checked="{{p.on}}" aria-label="Actif : {{p.name}}" style="width:44px;height:26px;border-radius:13px;border:0;padding:3px;display:inline-flex;cursor:pointer;{{p.track}}"><span style="width:20px;height:20px;border-radius:50%;background:#FFFFFF"></span></button></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside style="flex:1 1 300px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:17px;font-weight:700">Modifier · Bière 25 cl</h2>
+        <div style="display:flex;gap:12px;align-items:center"><span style="width:72px;height:72px;border-radius:16px;background:#E8EDFB;color:#1B3A8F;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;flex:none">B</span><button style="flex:1;height:44px;border-radius:12px;border:1.5px dashed #9AA1AE;background:#FFFFFF;font-size:14px;font-weight:600;color:#161B26;cursor:pointer">Importer une photo</button></div>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Nom<input value="Bière 25 cl" style="height:44px;border-radius:12px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:15px;font-weight:500;outline:none"></label>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Catégorie<select style="height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font-size:15px;color:#161B26"><option>Boissons</option><option>Snacks</option><option>Goodies</option></select></label>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Coût d'achat<input value="0,90 €" style="height:44px;border-radius:12px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:15px;outline:none;min-width:0"></label>
+          <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Prix de vente<input value="2,00 €" style="height:44px;border-radius:12px;border:2px solid #2647B5;padding:0 12px;font-size:15px;font-weight:700;outline:none;min-width:0"></label>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#E3F4EA;color:#14593A;font-size:14px;font-weight:600"><span>Marge</span><span>1,10 € · 55 %</span></div>
+        <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px"><legend style="font-size:13px;font-weight:700;padding:0;margin-bottom:6px">Vendu dans les activités</legend>
+          <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#2647B5;margin:0">Bar Pio</label>
+          <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" style="width:18px;height:18px;accent-color:#2647B5;margin:0">Bar Éclaireurs</label>
+        </fieldset>
+        <div style="display:flex;gap:8px;margin-top:4px"><button style="flex:1;height:46px;border-radius:12px;border:0;background:#2647B5;color:#FFFFFF;font-size:15px;font-weight:700;cursor:pointer">Enregistrer</button><button style="height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #F2A49C;background:#FFFFFF;color:#B42318;font-size:14px;font-weight:600;cursor:pointer">Supprimer</button></div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', off: { choco: false, ecusson: true } }; }
+  renderVals() {
+    const C = { Boissons: ['#E8EDFB', '#1B3A8F'], Snacks: ['#FCEBEC', '#9F1239'], Goodies: ['#EEF0F4', '#3B4456'] };
+    const d = [
+      ['biere', 'Bière 25 cl', 'Boissons', 0.9, 2, 'Bar Pio'], ['coca', 'Coca-Cola 33 cl', 'Boissons', 0.65, 1.5, 'Bar Pio'], ['icetea', 'Ice Tea pêche', 'Boissons', 0.6, 1.5, 'Bar Pio, Bar Éclaireurs'],
+      ['eau', 'Eau plate 50 cl', 'Boissons', 0.3, 1, 'Bar Pio, Bar Éclaireurs'], ['choco', 'Chocolat chaud', 'Boissons', 0.35, 1, 'Bar Éclaireurs'],
+      ['chips', 'Chips paprika', 'Snacks', 0.7, 1.5, 'Bar Pio'], ['cacahuetes', 'Cacahuètes salées', 'Snacks', 0.4, 1, 'Bar Pio'], ['gaufre', 'Gaufre de Liège', 'Snacks', 0.6, 1.2, 'Bar Pio, Bar Éclaireurs'],
+      ['barre', 'Barre chocolatée', 'Snacks', 0.45, 1, 'Bar Éclaireurs'], ['badge', 'Badge de l’unité', 'Goodies', 0.8, 2, 'Bar Éclaireurs'], ['ecusson', 'Écusson brodé', 'Goodies', 1.4, 2.5, '—']
+    ];
+    const f = (n) => n.toFixed(2).replace('.', ',') + ' €';
+    return {
+      cats: [['all', 'Toutes'], ['Boissons', 'Boissons'], ['Snacks', 'Snacks'], ['Goodies', 'Goodies']].map(([id, label]) => ({ label, pick: () => this.setState({ cat: id }),
+        style: this.state.cat === id ? 'background:#161B26;color:#FFFFFF;border:1.5px solid #161B26;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })),
+      items: d.filter((x) => this.state.cat === 'all' || x[2] === this.state.cat).map(([id, name, cat, cost, price, acts]) => {
+        const off = !!this.state.off[id]; const m = price - cost;
+        return { name, cat: off ? cat + ' · désactivé' : cat, acts, cost: f(cost), price: f(price), margin: f(m) + ' · ' + Math.round(m / price * 100) + ' %', initial: name.charAt(0), bg: C[cat][0], fg: C[cat][1],
+          row: off ? 'opacity:.55;' : (id === 'biere' ? 'background:#F5F7FE;' : ''), on: off ? 'false' : 'true',
+          track: off ? 'background:#CDD2DB;justify-content:flex-start;' : 'background:#2647B5;justify-content:flex-end;',
+          toggle: () => this.setState({ off: { ...this.state.off, [id]: !off } }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

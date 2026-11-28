@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paramètres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;min-height:1000px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <h1 style="margin:0;font-size:20px;font-weight:700">Paramètres</h1>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#5B6372;text-transform:uppercase;letter-spacing:1px">Vente des cartes</h2>
+    <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;overflow:hidden">
+      <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF0F4">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Prix de la carte</span><span style="font-size:13px;color:#5B6372">Carte en bois avec numéro gravé</span></span>
+        <span style="display:flex;align-items:center;width:104px;height:48px;border-radius:12px;border:1.5px solid #CDD2DB;padding:0 12px;box-sizing:border-box"><input value="3,00" inputmode="decimal" style="width:100%;border:0;outline:none;font-size:17px;font-weight:700;text-align:right;background:transparent"><span style="font-weight:700;color:#5B6372;margin-left:4px">€</span></span>
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF0F4">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Option gravure</span><span style="font-size:13px;color:#5B6372">Nom et/ou totem du jeune</span></span>
+        <span style="display:flex;align-items:center;width:104px;height:48px;border-radius:12px;border:1.5px solid #CDD2DB;padding:0 12px;box-sizing:border-box"><span style="font-weight:700;color:#5B6372;margin-right:2px">+</span><input value="2,00" inputmode="decimal" style="width:100%;border:0;outline:none;font-size:17px;font-weight:700;text-align:right;background:transparent"><span style="font-weight:700;color:#5B6372;margin-left:4px">€</span></span>
+      </label>
+      <div style="display:flex;justify-content:space-between;padding:12px 16px;background:#E8EDFB;color:#1B3A8F;font-size:14px;font-weight:600"><span>Carte gravée</span><span>5,00 € au total</span></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#5B6372;text-transform:uppercase;letter-spacing:1px">Retour d'une carte</h2>
+    <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;overflow:hidden">
+      <label style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Montant rendu</span><span style="font-size:13px;color:#5B6372">Rendu au détenteur quand il rapporte sa carte</span></span>
+        <span style="display:flex;align-items:center;width:104px;height:48px;border-radius:12px;border:1.5px solid #CDD2DB;padding:0 12px;box-sizing:border-box"><input value="1,00" inputmode="decimal" style="width:100%;border:0;outline:none;font-size:17px;font-weight:700;text-align:right;background:transparent"><span style="font-weight:700;color:#5B6372;margin-left:4px">€</span></span>
+      </label>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#5B6372;text-transform:uppercase;letter-spacing:1px">Péremption</h2>
+    <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF0F4">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Expiration après</span><span style="font-size:13px;color:#5B6372">sans aucune transaction</span></span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button onClick="{{decY}}" aria-label="Diminuer" style="width:44px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;font-size:20px;font-weight:700;cursor:pointer">−</button>
+          <span style="width:64px;text-align:center;font-size:16px;font-weight:800">{{years}} ans</span>
+          <button onClick="{{incY}}" aria-label="Augmenter" style="width:44px;height:44px;border-radius:12px;border:0;background:#E8EDFB;color:#1B3A8F;font-size:20px;font-weight:700;cursor:pointer">+</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #EEF0F4">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Alerte admins</span><span style="font-size:13px;color:#5B6372">avant l'expiration</span></span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button onClick="{{decM}}" aria-label="Diminuer" style="width:44px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;font-size:20px;font-weight:700;cursor:pointer">−</button>
+          <span style="width:64px;text-align:center;font-size:16px;font-weight:800">{{months}} mois</span>
+          <button onClick="{{incM}}" aria-label="Augmenter" style="width:44px;height:44px;border-radius:12px;border:0;background:#E8EDFB;color:#1B3A8F;font-size:20px;font-weight:700;cursor:pointer">+</button>
+        </div>
+      </div>
+      <p style="margin:0;padding:12px 16px;font-size:13px;line-height:1.5;color:#5B6372">Une carte expirée passe en statut « expirée » et son solde est reversé à l'unité. L'alerte laisse le temps de contacter la famille.</p>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <h2 style="margin:0;font-size:13px;font-weight:700;color:#5B6372;text-transform:uppercase;letter-spacing:1px">Tableau de bord</h2>
+    <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Argent dormant</span><span style="font-size:13px;color:#5B6372">Soldes sans activité depuis plus de</span></span>
+      <span style="font-size:16px;font-weight:800">12 mois</span>
+    </div>
+  </section>
+
+  <a href="Main.dc.html" style="margin-top:auto;height:58px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">Enregistrer les paramètres</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: 2, m: 2 }; }
+  renderVals() {
+    return { years: this.state.y, months: this.state.m,
+      decY: () => this.setState({ y: Math.max(1, this.state.y - 1) }), incY: () => this.setState({ y: Math.min(5, this.state.y + 1) }),
+      decM: () => this.setState({ m: Math.max(1, this.state.m - 1) }), incM: () => this.setState({ m: Math.min(6, this.state.m + 1) }) };
+  }
+}
+</script>
+</body>
+</html>

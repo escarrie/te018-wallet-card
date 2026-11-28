@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vente d'une carte — 4. Option gravure</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="Creation3.dc.html" aria-label="Étape précédente" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <h1 style="margin:0;font-size:20px;font-weight:700">Vente de la carte #057</h1>
+        <span style="font-size:13px;color:#5B6372">Étape 4 sur 6 · Option gravure</span>
+      </div>
+    </div>
+    <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+      <span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span>
+    </div>
+  </header>
+
+  <div role="radiogroup" aria-label="Type de carte" style="display:flex;flex-direction:column;gap:10px">
+    <button role="radio" aria-checked="{{stdOn}}" onClick="{{pickStd}}" style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#FFFFFF;text-align:left;cursor:pointer;color:#161B26;{{stdStyle}}">
+      <span style="width:24px;height:24px;border-radius:50%;box-sizing:border-box;flex:none;{{stdDot}}"></span>
+      <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:16px">Carte standard</span><span style="font-size:13px;color:#5B6372">Numéro gravé #057 uniquement</span></span>
+      <span style="font-size:22px;font-weight:800">3,00 €</span>
+    </button>
+    <button role="radio" aria-checked="{{engOn}}" onClick="{{pickEng}}" style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#FFFFFF;text-align:left;cursor:pointer;color:#161B26;{{engStyle}}">
+      <span style="width:24px;height:24px;border-radius:50%;box-sizing:border-box;flex:none;{{engDot}}"></span>
+      <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:16px">Carte gravée</span><span style="font-size:13px;color:#5B6372">+ nom et/ou totem · 3 € + 2 €</span></span>
+      <span style="font-size:22px;font-weight:800">5,00 €</span>
+    </button>
+  </div>
+
+  <sc-if value="{{engraved}}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:#FFFFFF;border:1px solid #E1E4EA">
+      <label for="grav" style="font-size:14px;font-weight:700">Texte à graver</label>
+      <input id="grav" value="Inès Lambert" maxlength="20" style="height:50px;border-radius:14px;border:2px solid #2647B5;padding:0 12px;font-size:16px;font-weight:600;outline:none">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div aria-hidden="true" style="width:132px;height:84px;border-radius:14px;background:#C9925A;border:2px solid #8A5A2B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5C3612;flex:none"><span style="font-size:20px;font-weight:800">#057</span><span style="font-size:12px;font-weight:700;letter-spacing:.5px">Inès Lambert</span></div>
+        <span style="font-size:13px;line-height:1.45;color:#5B6372">20 caractères max. Une carte gravée ne retourne pas en stock : elle est archivée si elle est rendue.</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <a href="Creation5.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Continuer · carte {{priceText}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { eng: true }; }
+  renderVals() {
+    const e = this.state.eng;
+    const on = 'border:2px solid #2647B5;box-shadow:0 0 0 3px #E8EDFB;', off = 'border:1.5px solid #CDD2DB;';
+    const dOn = 'border:7px solid #2647B5;', dOff = 'border:2px solid #9AA1AE;';
+    return { engraved: e, pickStd: () => this.setState({ eng: false }), pickEng: () => this.setState({ eng: true }),
+      stdOn: e ? 'false' : 'true', engOn: e ? 'true' : 'false', stdStyle: e ? off : on, engStyle: e ? on : off, stdDot: e ? dOff : dOn, engDot: e ? dOn : dOff,
+      priceText: e ? '5,00 €' : '3,00 €' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nouvelle carte — 1. Scanner un tag vierge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+@keyframes ring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+.r1{animation:ring 2.4s ease-out infinite}.r2{animation:ring 2.4s ease-out 1.2s infinite}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:20px">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="Main.dc.html" aria-label="Annuler la création" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <h1 style="margin:0;font-size:20px;font-weight:700">Vente d'une carte</h1>
+        <span style="font-size:13px;color:#5B6372">Étape 1 sur 6 · Scanner le tag</span>
+      </div>
+    </div>
+    <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+      <span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span>
+    </div>
+  </header>
+
+  <a href="Creation2.dc.html" aria-label="Simuler la détection du tag" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:28px;color:#161B26">
+    <div style="position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center">
+      <div class="r1" style="position:absolute;inset:0;border-radius:50%;border:2px solid #9DB2EE"></div>
+      <div class="r2" style="position:absolute;inset:0;border-radius:50%;border:2px solid #9DB2EE"></div>
+      <div style="width:130px;height:84px;border-radius:14px;background:#C9925A;border:2px dashed #8A5A2B;display:flex;align-items:center;justify-content:center;color:#5C3612;font-size:14px;font-weight:700">Tag vierge</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;text-align:center;padding:0 24px">
+      <h2 style="margin:0;font-size:24px;font-weight:800">Approchez la nouvelle carte</h2>
+      <p style="margin:0;font-size:15px;line-height:1.5;color:#5B6372">L'identifiant unique (UID) de la puce sera lu automatiquement.</p>
+    </div>
+  </a>
+
+  <div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#E8EDFB;color:#1B3A8F;font-size:14px;line-height:1.45">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+    <span>Un tag déjà enregistré sera refusé. Une carte « en stock » se revend directement depuis sa fiche.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

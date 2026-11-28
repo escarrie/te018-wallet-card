@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de bord (mobile)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+</style>
+</helmet>
+<div style="width:390px;min-height:1800px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 28px;gap:14px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <h1 style="flex:1;margin:0;font-size:20px;font-weight:700">Tableau de bord</h1>
+  </header>
+  <button style="height:48px;border-radius:14px;border:1.5px solid #CDD2DB;background:#FFFFFF;display:flex;align-items:center;gap:10px;padding:0 14px;font:600 15px Inter,sans-serif;color:#161B26;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2647B5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span style="flex:1;text-align:left">Toutes les activités · 27–29/11</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+
+  <section style="background:#1B3A8F;border-radius:22px;padding:18px;color:#FFFFFF;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden">
+    <div aria-hidden="true" style="position:absolute;top:0;left:0;right:0;height:8px;background:#2647B5;display:flex;align-items:center"><div style="height:3px;width:100%;background:#C8102E"></div></div>
+    <span style="font-size:13px;font-weight:600;color:#D5DEF7;margin-top:6px">Argent en circulation sur les cartes</span>
+    <span style="font-size:40px;font-weight:800;font-variant-numeric:tabular-nums">1 284,50 €</span>
+    <span style="font-size:13px;color:#D5DEF7">Soldes des 96 cartes actives</span>
+  </section>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#5B6372">Cartes vendues</span><span style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">112</span><span style="font-size:12px;color:#5B6372">cette saison · 47 gravées</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#5B6372">Revenus cartes</span><span style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">430,00 €</span><span style="font-size:12px;color:#5B6372">336 € cartes + 94 € gravures</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#5B6372">CA produits</span><span style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">412,30 €</span><span style="font-size:12px;color:#5B6372">286 ventes · activité</span></div>
+<div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#5B6372">Marge produits</span><span style="font-size:22px;font-weight:800;color:#18794E;font-variant-numeric:tabular-nums">231,80 €</span><span style="font-size:12px;color:#5B6372">56 % du CA</span></div>
+  </div>
+
+  <section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div style="background:#FCEBEC;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#7A1A2E">Reversé à l'unité</span><span style="font-size:22px;font-weight:800;color:#9F1239;font-variant-numeric:tabular-nums">61,30 €</span><span style="font-size:12px;color:#7A1A2E">38,10 € départs · 23,20 € péremptions</span></div>
+    <div style="background:#FDF3E1;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;font-weight:600;color:#6B4100">Argent dormant</span><span style="font-size:22px;font-weight:800;color:#8A5300;font-variant-numeric:tabular-nums">214,60 €</span><span style="font-size:12px;color:#6B4100">31 cartes inactives depuis +12 mois</span></div>
+  </section>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:16px;font-weight:700">Expirent bientôt</h2><span style="font-size:13px;font-weight:700;color:#8A5300">5 cartes · 2 mois</span></div>
+    <sc-for list="{{expiring}}" as="e" hint-placeholder-count="3">
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF0F4"><span style="font-weight:800;width:44px">{{e.num}}</span><div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600;font-size:14px">{{e.who}}</span><span style="font-size:12px;color:#8A5300">{{e.when}}</span></div><span style="font-weight:700;font-variant-numeric:tabular-nums">{{e.bal}}</span><a href="CarteBientot.dc.html" aria-label="Contacter le parent de {{e.who}}" style="width:40px;height:40px;border-radius:12px;background:#E8EDFB;color:#1B3A8F;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg></a></div>
+    </sc-for>
+  </section>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:16px;font-weight:700">État des cartes</h2>
+    <div role="img" aria-label="96 actives, 4 bloquées, 23 en stock, 18 rendues, 7 expirées" style="display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px"><span style="flex:96;background:#2647B5"></span><span style="flex:4;background:#C8102E"></span><span style="flex:23;background:#9DB2EE"></span><span style="flex:18;background:#6B7280"></span><span style="flex:7;background:#CDD2DB"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px"><div style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;color:#5B6372"><span style="width:10px;height:10px;border-radius:3px;background:#2647B5"></span>Actives</span><span style="font-size:20px;font-weight:800">96</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;color:#5B6372"><span style="width:10px;height:10px;border-radius:3px;background:#C8102E"></span>Bloquées</span><span style="font-size:20px;font-weight:800">4</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;color:#5B6372"><span style="width:10px;height:10px;border-radius:3px;background:#9DB2EE"></span>En stock</span><span style="font-size:20px;font-weight:800">23</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;color:#5B6372"><span style="width:10px;height:10px;border-radius:3px;background:#6B7280"></span>Rendues</span><span style="font-size:20px;font-weight:800">18</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;color:#5B6372"><span style="width:10px;height:10px;border-radius:3px;background:#CDD2DB"></span>Expirées</span><span style="font-size:20px;font-weight:800">7</span></div></div>
+  </section>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:16px;font-weight:700">Top des produits vendus</h2>
+    <sc-for list="{{top}}" as="t" hint-placeholder-count="5">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:600">{{t.name}}</span><span style="color:#5B6372;font-variant-numeric:tabular-nums">{{t.qty}} · {{t.ca}}</span></div>
+        <div style="height:8px;border-radius:4px;background:#EEF0F4"><div style="height:8px;border-radius:4px;background:#2647B5;width:{{t.pct}}"></div></div>
+      </div>
+    </sc-for>
+  </section>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:16px;font-weight:700">Ventes par catégorie</h2>
+    <div role="img" aria-label="Boissons 54 %, Snacks 38 %, Goodies 8 %" style="display:flex;height:28px;border-radius:8px;overflow:hidden;gap:2px">
+      <span style="flex:54;background:#1B3A8F"></span><span style="flex:38;background:#7D93D8"></span><span style="flex:8;background:#C8102E"></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:14px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:#1B3A8F"></span><span style="flex:1">Boissons</span><span style="font-weight:700;font-variant-numeric:tabular-nums">222,60 € · 54 %</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:#7D93D8"></span><span style="flex:1">Snacks</span><span style="font-weight:700;font-variant-numeric:tabular-nums">156,70 € · 38 %</span></div>
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:#C8102E"></span><span style="flex:1">Goodies</span><span style="font-weight:700;font-variant-numeric:tabular-nums">33,00 € · 8 %</span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { expiring: [
+      { num: '#042', who: 'Léo Dubois', when: 'expire le 30/01/2027', bal: '6,40 €' },
+      { num: '#015', who: 'Zoé Martin', when: 'expire le 08/02/2027', bal: '2,10 €' },
+      { num: '#088', who: 'Adam Renard', when: 'expire le 21/02/2027', bal: '11,00 €' }
+    ], top: [
+      { name: 'Coca-Cola 33 cl', qty: '68 ventes', ca: '102,00 €', pct: '100%' },
+      { name: 'Chips paprika', qty: '51 ventes', ca: '76,50 €', pct: '75%' },
+      { name: 'Ice Tea pêche', qty: '42 ventes', ca: '63,00 €', pct: '62%' },
+      { name: 'Gaufre de Liège', qty: '38 ventes', ca: '45,60 €', pct: '56%' },
+      { name: 'Eau plate 50 cl', qty: '31 ventes', ca: '31,00 €', pct: '46%' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rendre / clôturer une carte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;min-height:1000px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Carte.dc.html" aria-label="Retour à la fiche" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column">
+      <h1 style="margin:0;font-size:20px;font-weight:700">Clôturer la carte #042</h1>
+      <span style="font-size:13px;color:#5B6372">Léo Dubois · gravée · solde 13,50 €</span>
+    </div>
+  </header>
+
+  <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+    <legend style="font-size:16px;font-weight:700;padding:0;margin-bottom:8px">Motif</legend>
+    <sc-for list="{{motifs}}" as="m" hint-placeholder-count="2">
+      <button role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#FFFFFF;text-align:left;color:#161B26;{{m.style}}">
+        <span style="width:22px;height:22px;border-radius:50%;box-sizing:border-box;flex:none;{{m.dot}}"></span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:16px">{{m.label}}</span><span style="font-size:13px;color:#5B6372">{{m.help}}</span></span>
+      </button>
+    </sc-for>
+  </fieldset>
+
+  <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+    <legend style="font-size:16px;font-weight:700;padding:0;margin-bottom:8px">Solde de 13,50 €</legend>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <sc-for list="{{dests}}" as="d" hint-placeholder-count="2">
+        <button role="radio" aria-checked="{{d.on}}" onClick="{{d.pick}}" style="min-height:64px;padding:10px 12px;border-radius:16px;font-size:15px;font-weight:700;line-height:1.25;{{d.style}}">{{d.label}}</button>
+      </sc-for>
+    </div>
+  </fieldset>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px">
+    <sc-if value="{{returned}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#5B6372">Reprise de la carte</span><span style="font-weight:600;font-variant-numeric:tabular-nums">1,00 €</span></div>
+    </sc-if>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#5B6372">Solde remboursé</span><span style="font-weight:600;font-variant-numeric:tabular-nums">{{refund}}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span style="color:#5B6372">Reversé à l'unité</span><span style="font-weight:600;color:#9F1239;font-variant-numeric:tabular-nums">{{toUnit}}</span></div>
+    <div style="height:1px;background:#E1E4EA"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+      <span style="font-size:13px;font-weight:600;color:#5B6372;text-transform:uppercase;letter-spacing:1px">À rendre en espèces</span>
+      <span style="font-size:52px;font-weight:800;line-height:1.05;color:#1B3A8F;font-variant-numeric:tabular-nums">{{total}}</span>
+      <span style="font-size:13px;color:#5B6372">à Léo ou à Sophie Dubois (parent)</span>
+    </div>
+  </section>
+
+  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#E8EDFB;color:#1B3A8F;font-size:14px;line-height:1.45">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+    <span>{{fate}}</span>
+  </div>
+
+  <a href="Main.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;text-align:center;padding:0 12px">{{cta}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { motif: 'rendue', dest: 'refund' }; }
+  renderVals() {
+    const bal = 13.5, back = 1;
+    const f = (n) => n.toFixed(2).replace('.', ',') + ' €';
+    const returned = this.state.motif === 'rendue', refund = this.state.dest === 'refund';
+    const total = (returned ? back : 0) + (refund ? bal : 0);
+    const on = 'border:2px solid #2647B5;box-shadow:0 0 0 3px #E8EDFB;', off = 'border:1.5px solid #CDD2DB;';
+    return {
+      motifs: [['rendue', 'Carte rendue', 'Le jeune rapporte sa carte : 1,00 € lui est rendu'], ['depart', "Départ de l'unité", 'Le jeune quitte l’unité, la carte est clôturée']].map(([id, label, help]) => ({ label, help,
+        on: this.state.motif === id ? 'true' : 'false', pick: () => this.setState({ motif: id }), style: this.state.motif === id ? on : off,
+        dot: this.state.motif === id ? 'border:7px solid #2647B5;' : 'border:2px solid #9AA1AE;' })),
+      dests: [['refund', 'Rembourser au détenteur'], ['unit', "Reverser à l'unité"]].map(([id, label]) => ({ label, on: this.state.dest === id ? 'true' : 'false', pick: () => this.setState({ dest: id }),
+        style: this.state.dest === id ? 'background:#2647B5;color:#FFFFFF;border:2px solid #2647B5;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })),
+      returned, refund: f(refund ? bal : 0), toUnit: f(refund ? 0 : bal), total: f(total),
+      fate: 'Carte gravée : elle sera archivée (statut « rendue ») et ne pourra pas être revendue. Une carte non gravée retournerait en stock.',
+      cta: total > 0 ? 'Confirmer · ' + f(total) + ' rendus' : 'Confirmer la clôture'
+    };
+  }
+}
+</script>
+</body>
+</html>

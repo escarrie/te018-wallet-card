@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gestion des produits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;min-height:1180px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:14px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <h1 style="flex:1;margin:0;font-size:20px;font-weight:700">Produits</h1>
+    <a href="ProduitForm.dc.html" style="height:44px;padding:0 14px;border-radius:14px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ajouter</a>
+  </header>
+
+  <div style="display:flex;gap:8px;overflow-x:auto">
+    <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+      <button onClick="{{c.pick}}" style="flex:none;height:42px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;{{c.style}}">{{c.label}}</button>
+    </sc-for>
+  </div>
+
+  <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+    <sc-for list="{{items}}" as="p" hint-placeholder-count="8">
+      <li style="display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:#FFFFFF;border:1px solid #E1E4EA;{{p.dim}}">
+        <span style="width:52px;height:52px;border-radius:14px;background:{{p.bg}};color:{{p.fg}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none">{{p.initial}}</span>
+        <a href="ProduitForm.dc.html" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;color:#161B26">
+          <span style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{p.name}}</span>
+          <span style="font-size:12px;color:#5B6372">{{p.cat}} · achat {{p.cost}}</span>
+          <span style="font-size:12px;font-weight:600;color:{{p.marginColor}}">Marge {{p.margin}}</span>
+        </a>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          <span style="font-size:17px;font-weight:800;font-variant-numeric:tabular-nums">{{p.price}}</span>
+          <button onClick="{{p.toggle}}" role="switch" aria-checked="{{p.on}}" aria-label="Produit actif : {{p.name}}" style="width:48px;height:28px;border-radius:14px;border:0;padding:3px;display:flex;{{p.track}}"><span style="width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2)"></span></button>
+        </div>
+      </li>
+    </sc-for>
+  </ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', off: { choco: true } }; }
+  renderVals() {
+    const C = { Boissons: ['#E8EDFB', '#1B3A8F'], Snacks: ['#FCEBEC', '#9F1239'], Goodies: ['#EEF0F4', '#3B4456'] };
+    const data = [
+      ['coca', 'Coca-Cola 33 cl', 'Boissons', 0.65, 1.5], ['icetea', 'Ice Tea pêche', 'Boissons', 0.6, 1.5], ['eau', 'Eau plate 50 cl', 'Boissons', 0.3, 1],
+      ['jus', 'Jus de pomme', 'Boissons', 0.55, 1.2], ['choco', 'Chocolat chaud', 'Boissons', 0.35, 1],
+      ['chips', 'Chips paprika', 'Snacks', 0.7, 1.5], ['barre', 'Barre chocolatée', 'Snacks', 0.45, 1], ['gaufre', 'Gaufre de Liège', 'Snacks', 0.6, 1.2], ['bonbons', 'Sachet de bonbons', 'Snacks', 0.2, 0.5],
+      ['badge', 'Badge de l’unité', 'Goodies', 0.8, 2], ['ecusson', 'Écusson brodé', 'Goodies', 1.4, 2.5], ['porte', 'Porte-clés bois', 'Goodies', 1.6, 3]
+    ];
+    const f = (n) => n.toFixed(2).replace('.', ',') + ' €';
+    const cats = [['all', 'Toutes'], ['Boissons', 'Boissons'], ['Snacks', 'Snacks'], ['Goodies', 'Goodies']].map(([id, label]) => ({ label,
+      pick: () => this.setState({ cat: id }),
+      style: this.state.cat === id ? 'background:#161B26;color:#FFFFFF;border:1.5px solid #161B26;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' }));
+    const items = data.filter((d) => this.state.cat === 'all' || d[2] === this.state.cat).map(([id, name, cat, cost, price]) => {
+      const off = !!this.state.off[id]; const m = price - cost;
+      return { name: off ? name + ' · désactivé' : name, cat, cost: f(cost), price: f(price), initial: name.charAt(0), bg: C[cat][0], fg: C[cat][1],
+        margin: f(m) + ' · ' + Math.round(m / price * 100) + ' %', marginColor: off ? '#6B7280' : '#18794E',
+        on: off ? 'false' : 'true', dim: off ? 'opacity:.6;' : '',
+        track: off ? 'background:#CDD2DB;justify-content:flex-start;' : 'background:#2647B5;justify-content:flex-end;',
+        toggle: () => this.setState({ off: { ...this.state.off, [id]: !off } }) };
+    });
+    return { cats, items };
+  }
+}
+</script>
+</body>
+</html>

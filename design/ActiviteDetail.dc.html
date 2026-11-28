@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Détail d'activité — produits vendus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button,input,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;min-height:1320px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:14px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Activites.dc.html" aria-label="Retour aux activités" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <h1 style="flex:1;margin:0;font-size:20px;font-weight:700">Bar Pio</h1>
+  </header>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="aname" style="font-size:14px;font-weight:700">Nom de l'activité</label>
+      <input id="aname" value="Bar Pio" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 14px;font-size:16px;outline:none">
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="asec" style="font-size:14px;font-weight:700">Section</label>
+        <select id="asec" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font-size:15px;color:#161B26"><option>Pionniers</option><option>Éclaireurs</option><option>Louveteaux</option><option>Baladins</option><option>Staff d'Unité</option></select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="adate" style="font-size:14px;font-weight:700">Date</label>
+        <input id="adate" value="14/12/2026" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 12px;font-size:15px;outline:none;min-width:0">
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+      <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700;font-size:15px">Ouverte à la vente</span><span style="font-size:13px;color:#5B6372">Visible dans le sélecteur d'activité</span></span>
+      <input type="checkbox" checked role="switch" style="width:24px;height:24px;accent-color:#2647B5;margin:0">
+    </label>
+  </section>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between">
+    <h2 style="margin:0;font-size:17px;font-weight:700">Produits vendus</h2>
+    <span style="font-size:14px;font-weight:700;color:#2647B5">{{countText}}</span>
+  </div>
+  <p style="margin:-6px 0 0;font-size:13px;color:#5B6372">Cochez les produits du catalogue proposés à ce bar. Le prix est celui du catalogue.</p>
+
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+    <section style="display:flex;flex-direction:column;gap:6px">
+      <h3 style="margin:4px 0 0;font-size:13px;font-weight:700;color:#5B6372;text-transform:uppercase;letter-spacing:1px">{{g.name}}</h3>
+      <ul style="list-style:none;margin:0;padding:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:16px;overflow:hidden">
+        <sc-for list="{{g.items}}" as="p" hint-placeholder-count="4">
+          <li style="border-bottom:1px solid #EEF0F4">
+            <button onClick="{{p.toggle}}" role="checkbox" aria-checked="{{p.on}}" style="width:100%;display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:52px;border:0;background:transparent;text-align:left;cursor:pointer;color:#161B26">
+              <span style="width:24px;height:24px;border-radius:7px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none;color:#FFFFFF;{{p.box}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+              <span style="flex:1;font-size:15px;font-weight:600">{{p.name}}</span>
+              <span style="font-size:15px;font-weight:700;color:#3B4456;font-variant-numeric:tabular-nums">{{p.price}}</span>
+            </button>
+          </li>
+        </sc-for>
+      </ul>
+    </section>
+  </sc-for>
+
+  <a href="Activites.dc.html" style="margin-top:8px;height:58px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px">Enregistrer l'activité</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: { biere: 1, coca: 1, eau: 1, icetea: 1, chips: 1, cacahuetes: 1, gaufre: 1 } }; }
+  renderVals() {
+    const cat = {
+      Boissons: [['biere', 'Bière 25 cl', 2], ['coca', 'Coca-Cola 33 cl', 1.5], ['icetea', 'Ice Tea pêche', 1.5], ['eau', 'Eau plate 50 cl', 1], ['choco', 'Chocolat chaud', 1]],
+      Snacks: [['chips', 'Chips paprika', 1.5], ['cacahuetes', 'Cacahuètes salées', 1], ['gaufre', 'Gaufre de Liège', 1.2], ['bonbons', 'Sachet de bonbons', 0.5]],
+      Goodies: [['badge', 'Badge de l’unité', 2], ['porte', 'Porte-clés bois', 3]]
+    };
+    const sel = this.state.sel;
+    const f = (n) => n.toFixed(2).replace('.', ',') + ' €';
+    const groups = Object.keys(cat).map((name) => ({ name, items: cat[name].map(([id, n, pr]) => {
+      const on = !!sel[id];
+      return { name: n, price: f(pr), on: on ? 'true' : 'false',
+        box: on ? 'background:#2647B5;border:2px solid #2647B5;' : 'background:#FFFFFF;border:2px solid #9AA1AE;color:transparent;',
+        toggle: () => { const s = { ...sel }; if (on) delete s[id]; else s[id] = 1; this.setState({ sel: s }); } };
+    }) }));
+    return { groups, countText: Object.keys(sel).length + ' sélectionnés' };
+  }
+}
+</script>
+</body>
+</html>

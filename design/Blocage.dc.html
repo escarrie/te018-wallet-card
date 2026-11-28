@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bloquer une carte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:18px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Carte.dc.html" aria-label="Retour à la fiche" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <h1 style="margin:0;font-size:20px;font-weight:700">Bloquer la carte</h1>
+  </header>
+
+  <section style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#FFFFFF;border:1px solid #E1E4EA">
+    <span style="width:52px;height:52px;border-radius:16px;background:#FDECEC;color:#B42318;display:flex;align-items:center;justify-content:center;flex:none"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+    <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:22px;font-weight:800">#031</span><span style="font-size:14px;color:#5B6372">Noah · Éclaireurs</span></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:12px;color:#5B6372">Solde conservé</span><span style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">8,40 €</span></div>
+  </section>
+
+  <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+    <legend style="font-size:16px;font-weight:700;padding:0;margin-bottom:8px">Motif du blocage</legend>
+    <sc-for list="{{reasons}}" as="r" hint-placeholder-count="3">
+      <button onClick="{{r.pick}}" role="radio" aria-checked="{{r.on}}" style="display:flex;align-items:center;gap:14px;height:58px;padding:0 16px;border-radius:16px;text-align:left;font-size:16px;font-weight:600;{{r.style}}">
+        <span style="width:22px;height:22px;border-radius:50%;box-sizing:border-box;flex:none;{{r.dot}}"></span>{{r.label}}
+      </button>
+    </sc-for>
+    <label for="detail" style="font-size:14px;font-weight:600;color:#3B4456;margin-top:6px">Précision (optionnel)</label>
+    <input id="detail" placeholder="ex. perdue pendant le grand jeu" style="height:52px;border-radius:14px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 14px;font:500 15px Inter,sans-serif;outline:none">
+  </fieldset>
+
+  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#E8EDFB;color:#1B3A8F;font-size:14px;line-height:1.45">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+    <span>Plus aucun achat ne sera possible avec cette carte. Le solde sera transféré gratuitement sur une nouvelle carte, vendue au prix normal.</span>
+  </div>
+
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+    <a href="CarteBloquee.dc.html" style="height:60px;border-radius:18px;background:#B42318;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Bloquer la carte #031</a>
+    <a href="Carte.dc.html" style="height:48px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;color:#3B4456">Annuler</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { r: 'Perdue' }; }
+  renderVals() {
+    return { reasons: ['Perdue', 'Volée', 'Autre'].map((l) => {
+      const on = this.state.r === l;
+      return { label: l, on: on ? 'true' : 'false', pick: () => this.setState({ r: l }),
+        style: on ? 'background:#FFFFFF;border:2px solid #B42318;color:#161B26;' : 'background:#FFFFFF;border:1.5px solid #CDD2DB;color:#161B26;',
+        dot: on ? 'border:7px solid #B42318;' : 'border:2px solid #9AA1AE;' };
+    }) };
+  }
+}
+</script>
+</body>
+</html>

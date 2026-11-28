@@ -1,0 +1,80 @@
+# Plans d'implémentation — Scout Wallet (TE018)
+
+Source fonctionnelle : [`project.md`](../project.md)
+Maquettes : canvas Design « Porte-monnaie NFC — Unité scoute »
+→ https://claude.ai/artifact/UQMF5CmLgh9ftNCYdPcFi3
+Copie locale des maquettes (sources `.dc.html`, lecture seule) : [`design/`](../design/)
+
+## Organisation
+
+```
+plans/
+  README.md        ← ce fichier (index + correspondance maquettes ↔ plans)
+  todo/            ← plans à faire (un fichier = un lot livrable)
+  doing/           ← (à créer) plan en cours — déplacer le fichier ici
+  done/            ← (à créer) plans terminés
+```
+
+Chaque plan contient : objectif, dépendances, **maquettes liées** (lien canvas + fichier local), tâches cochables, critères d'acceptation.
+
+Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ftNCYdPcFi3#artboard-<Nom>` (ex. `#artboard-Carte`). Pour jouer le prototype depuis un écran : `#play-<Nom>`.
+
+## Ordre de livraison
+
+| # | Plan | Dépend de |
+|---|---|---|
+| 00 | [Design system & composants UI](todo/00-design-system-ui.md) | — |
+| 01 | [Setup projet & authentification (compte admin unique)](todo/01-setup-projet-auth.md) | — |
+| 02 | [Modèle de données & services transactionnels](todo/02-modele-donnees-services.md) ⚠️ **checkpoint : valider le schéma** | 01 |
+| 03 | [Scanner NFC / USB & normalisation UID](todo/03-scanner-nfc.md) | 01 |
+| 04 | [Accueil, scan, fiche carte, recharge, vente](todo/04-flux-carte-operations.md) | 00, 02, 03 |
+| 05 | [Création / vente / réattribution de carte](todo/05-creation-vente-carte.md) | 04 |
+| 06 | [Blocage, carte perdue, transfert, clôture](todo/06-blocage-transfert-cloture.md) | 04, 05 |
+| 07 | [Activités (points de vente)](todo/07-activites.md) | 02, 08 |
+| 08 | [Catégories, produits, paramètres](todo/08-catalogue-parametres.md) | 00, 02 |
+| 09 | [Tableau de bord, historique, péremption](todo/09-dashboard-historique-peremption.md) | 02, 04 |
+| 10 | [Tablette caisse, PWA & déploiement](todo/10-pwa-tablette-deploiement.md) | tout |
+
+00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
+
+## Correspondance maquettes ↔ plans
+
+| Écran (canvas) | Fichier | Plan |
+|---|---|---|
+| 1 · Connexion admin | [Login](../design/Login.dc.html) | 01 |
+| 2 · Accueil / scan | [Main](../design/Main.dc.html) | 04 |
+| 2b · Scan en cours | [Scan](../design/Scan.dc.html) | 03, 04 |
+| 3 · Fiche carte (scénarios active / bientôt / expirée / hors ligne) | [Carte](../design/Carte.dc.html) | 04 |
+| 4 · Recharge / débit manuel | [Recharge](../design/Recharge.dc.html) | 04 |
+| 5 · Vente de produits | [Vente](../design/Vente.dc.html) | 04 |
+| 6.1 → 6.7 · Vente d'une carte | [Creation1](../design/Creation1.dc.html) … [Creation6](../design/Creation6.dc.html), [CreationOK](../design/CreationOK.dc.html) | 05 |
+| 7.1 · Blocage | [Blocage](../design/Blocage.dc.html) | 06 |
+| 7.2 · Carte bloquée scannée | [CarteBloquee](../design/CarteBloquee.dc.html) | 06 |
+| 7.3 · Nouvelle carte + transfert gratuit | [CartePerdue](../design/CartePerdue.dc.html) | 06 |
+| 7.4 / 7.5 · Transfert | [Transfert1](../design/Transfert1.dc.html), [Transfert2](../design/Transfert2.dc.html) | 06 |
+| 8 · Rendre / clôturer | [Restitution](../design/Restitution.dc.html) | 06 |
+| 10a / 10b · Activités | [Activites](../design/Activites.dc.html), [ActiviteDetail](../design/ActiviteDetail.dc.html) | 07 |
+| 11 · Catégories (mobile) / D4 (desk) | [Categories](../design/Categories.dc.html), [CategoriesDesk](../design/CategoriesDesk.dc.html) | 08 |
+| 12 · Produits / 12b formulaire / D3 (desk) | [Produits](../design/Produits.dc.html), [ProduitForm](../design/ProduitForm.dc.html), [ProduitsDesk](../design/ProduitsDesk.dc.html) | 08 |
+| 15 · Paramètres | [Parametres](../design/Parametres.dc.html) | 08 |
+| 13 · Tableau de bord / D1 (desk) | [Dashboard](../design/Dashboard.dc.html), [DashboardDesk](../design/DashboardDesk.dc.html) | 09 |
+| 14 · Historique / D2 (desk) | [Historique](../design/Historique.dc.html), [HistoriqueDesk](../design/HistoriqueDesk.dc.html) | 09 |
+| État · carte inconnue | [CarteInconnue](../design/CarteInconnue.dc.html) | 04, 05 |
+| État · carte en stock | [CarteRestituee](../design/CarteRestituee.dc.html) | 05 |
+| État · NFC indisponible | [ErreurNFC](../design/ErreurNFC.dc.html) | 03 |
+| État · solde insuffisant | [SoldeInsuffisant](../design/SoldeInsuffisant.dc.html) (→ Vente scénario `insuffisant`) | 04 |
+| État · chargement / liste vide / succès | [Chargement](../design/Chargement.dc.html), [ListeVide](../design/ListeVide.dc.html), [VenteOK](../design/VenteOK.dc.html) | 00 |
+| État · expire bientôt / expirée / hors connexion | [CarteBientot](../design/CarteBientot.dc.html), [CarteExpiree](../design/CarteExpiree.dc.html), [HorsConnexion](../design/HorsConnexion.dc.html) (→ Carte scénarios) | 04, 09 |
+| T1 / T2 · Tablette caisse & vente | [TabletCaisse](../design/TabletCaisse.dc.html), [TabletVente](../design/TabletVente.dc.html) | 10 |
+| Composant · navigation latérale | [SideNav](../design/SideNav.dc.html) | 00 |
+
+## Décisions (prennent le pas sur `project.md`)
+
+1. **Activités (points de vente)** — **retenues, comme sur le design** (10a/10b, sélecteur sur l'accueil, filtre dashboard/historique). Modèle de données : plan 02 ; écrans : plan 07.
+2. **Couleurs de l'unité** — bleu/rouge TE018 (Scouts de Châtelineau) comme sur les maquettes, à la place des « verts forêt, beige/kraft » de la spec. Le bois/kraft reste réservé aux visuels de carte.
+3. **Un seul compte admin, pas de rôles** — pas de rôle `caisse`, **aucun écran de gestion des utilisateurs**. Toutes les fonctions sont accessibles une fois connecté (plan 01).
+4. **Identifiants initiaux `admin` / `admin`** — changement obligatoire (mot de passe + email) à la première connexion **en production uniquement** ; rien à faire en local / dev.
+5. **« Mot de passe oublié »** — envoi d'un email avec lien de réinitialisation (SMTP ; Mailpit en dev).
+6. **Débit manuel** — réutilise l'écran Recharge (onglet « Débiter »).
+7. **Organisation du projet calquée sur `~/workspace/pinggame/api-v2`** : tout tourne dans Docker (Dockerfile multi-stage `dev`/`prod`/`staging`, `init.sh`, docker-compose avec `db`/`app`/`minio`/`mailpit`), piloté par un **Makefile** (`make init-project`, `make unittest`, `make build-push-prod TAG=…`), hooks git, pipelines GitHub Actions. Détails : plans 01 et 10.
+8. **Paramètre « argent dormant » (12 mois)** — présent dans Paramètres sur la maquette, en plus des paramètres listés dans la spec.

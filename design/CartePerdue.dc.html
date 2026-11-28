@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Remplacer une carte perdue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="CarteBloquee.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column"><h1 style="margin:0;font-size:20px;font-weight:700">Remplacer une carte perdue</h1><span style="font-size:13px;color:#5B6372">Noah Petit · Éclaireurs</span></div>
+  </header>
+
+  <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+    <li style="display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:#FFFFFF;border:1px solid #E1E4EA">
+      <span style="width:32px;height:32px;border-radius:50%;background:#18794E;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">Carte #031 bloquée</span><span style="font-size:13px;color:#5B6372">Perdue · solde conservé 8,40 €</span></div>
+    </li>
+    <li style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:18px;background:#FFFFFF;border:2px solid #2647B5">
+      <span style="width:32px;height:32px;border-radius:50%;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">2</span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">Vendre une nouvelle carte</span><span style="font-size:13px;color:#5B6372">Prix normal. Les infos du jeune et du parent sont reprises.</span></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+          <button onClick="{{pickStd}}" style="height:58px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.3;{{stdStyle}}">Standard<br>3,00 €</button>
+          <button onClick="{{pickEng}}" style="height:58px;border-radius:14px;font-size:14px;font-weight:700;line-height:1.3;{{engStyle}}">Gravée<br>5,00 €</button>
+        </div>
+      </div>
+    </li>
+    <li style="display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:#FFFFFF;border:1px solid #E1E4EA">
+      <span style="width:32px;height:32px;border-radius:50%;background:#DCE1EA;color:#3B4456;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none">3</span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-weight:700">Transfert du solde</span><span style="font-size:13px;color:#5B6372">8,40 € vers la nouvelle carte</span></div>
+      <span style="padding:4px 10px;border-radius:999px;background:#E3F4EA;color:#18794E;font-size:13px;font-weight:700">Gratuit</span>
+    </li>
+  </ol>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#5B6372">À encaisser en espèces</span><span style="font-size:13px;color:#5B6372">Solde de la nouvelle carte : <b style="color:#18794E">8,40 €</b></span></div>
+    <span style="font-size:32px;font-weight:800;color:#1B3A8F;font-variant-numeric:tabular-nums">{{price}}</span>
+  </section>
+
+  <a href="Transfert1.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:18px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8.5a5 5 0 0 1 0 7"></path><path d="M9.5 6a9 9 0 0 1 0 12"></path><path d="M13 3.5a13 13 0 0 1 0 17"></path></svg>Scanner la nouvelle carte</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { eng: false }; }
+  renderVals() {
+    const on = 'background:#2647B5;color:#FFFFFF;border:2px solid #2647B5;', off = 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;';
+    return { pickStd: () => this.setState({ eng: false }), pickEng: () => this.setState({ eng: true }),
+      stdStyle: this.state.eng ? off : on, engStyle: this.state.eng ? on : off, price: this.state.eng ? '5,00 €' : '3,00 €' };
+  }
+}
+</script>
+</body>
+</html>

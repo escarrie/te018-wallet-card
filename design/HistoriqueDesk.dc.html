@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Historique global (tablette / desktop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26;background:#F5F6F8}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button,select,input{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F5F6F8;display:flex;flex-wrap:wrap">
+  <div style="flex:1 1 220px;display:flex"><dc-import name="SideNav" active="historique" hint-size="100%,800px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px;display:flex;flex-direction:column;gap:16px">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+      <h1 style="flex:1 1 200px;margin:0;font-size:26px;font-weight:800">Historique des transactions</h1>
+      <button style="height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;font-size:14px;font-weight:600;color:#161B26;cursor:pointer">Exporter CSV</button>
+    </header>
+
+    <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div style="flex:2 1 240px;display:flex;align-items:center;gap:8px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;padding:0 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6372" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input aria-label="Rechercher" placeholder="Carte, détenteur, motif…" style="flex:1;min-width:0;border:0;outline:none;font-size:14px"></div>
+        <select aria-label="Période" style="flex:1 1 150px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font-size:14px;font-weight:600;color:#161B26"><option>27/11 → 29/11</option><option>Aujourd'hui</option></select>
+        <select aria-label="Activité" style="flex:1 1 150px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font-size:14px;font-weight:600;color:#161B26"><option>Toutes les activités</option><option>Bar Éclaireurs</option><option>Bar Pio</option></select>
+        <select aria-label="Admin" style="flex:1 1 150px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font-size:14px;font-weight:600;color:#161B26"><option>Tous les admins</option><option>Castor</option><option>Hibou</option></select>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <span style="font-size:13px;font-weight:600;color:#5B6372;margin-right:4px">Type</span>
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="7">
+          <button onClick="{{t.pick}}" style="height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;{{t.style}}">{{t.label}}</button>
+        </sc-for>
+        <label style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;accent-color:#B42318;margin:0">Suspectes uniquement</label>
+      </div>
+    </section>
+
+    <div role="alert" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:#FDECEC;border:1.5px solid #F2A49C;color:#7A1A12;font-size:14px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17v.5"></path></svg>
+      <span style="flex:1 1 300px"><b>1 transaction suspecte :</b> la carte #018 a été débitée deux fois du même montant en 4 secondes.</span>
+      <a href="Carte.dc.html" style="font-weight:700;color:#B42318">Ouvrir la carte #018</a>
+    </div>
+
+    <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;overflow:hidden">
+      <div style="overflow-x:auto">
+        <table style="width:100%;min-width:860px;border-collapse:collapse;font-size:14px">
+          <thead><tr style="text-align:left;background:#F5F6F8;color:#5B6372;font-size:12px;text-transform:uppercase;letter-spacing:.5px">
+            <th style="padding:12px 16px;font-weight:600">Date</th><th style="padding:12px 8px;font-weight:600">Type</th><th style="padding:12px 8px;font-weight:600">Carte</th><th style="padding:12px 8px;font-weight:600">Détail</th><th style="padding:12px 8px;font-weight:600">Activité</th><th style="padding:12px 8px;font-weight:600">Admin</th><th style="padding:12px 16px;font-weight:600;text-align:right">Montant</th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+              <tr style="border-top:1px solid #EEF0F4;{{r.flag}}">
+                <td style="padding:12px 16px;color:#3B4456;white-space:nowrap">{{r.date}}</td>
+                <td style="padding:12px 8px"><span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;{{r.badge}}">{{r.type}}</span></td>
+                <td style="padding:12px 8px;font-weight:700;white-space:nowrap">{{r.card}}</td>
+                <td style="padding:12px 8px;color:#3B4456">{{r.detail}}</td>
+                <td style="padding:12px 8px;color:#5B6372">{{r.act}}</td>
+                <td style="padding:12px 8px;color:#5B6372">{{r.admin}}</td>
+                <td style="padding:12px 16px;text-align:right;font-weight:700;white-space:nowrap;color:{{r.color}};font-variant-numeric:tabular-nums">{{r.amount}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid #EEF0F4;font-size:14px;color:#5B6372"><span>{{countText}}</span><div style="display:flex;gap:6px"><button style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #E1E4EA;background:#FFFFFF;font-weight:600;color:#161B26;cursor:pointer">Précédent</button><button style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #E1E4EA;background:#FFFFFF;font-weight:600;color:#161B26;cursor:pointer">Suivant</button></div></div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 'Tout' }; }
+  renderVals() {
+    const B = { Vente: 'background:#EEF0F4;color:#161B26;', Recharge: 'background:#E3F4EA;color:#18794E;', Débit: 'background:#EEF0F4;color:#3B4456;', Transfert: 'background:#E8EDFB;color:#1B3A8F;', 'Vente de carte': 'background:#F3E6D6;color:#6B3F17;', Gravure: 'background:#F3E6D6;color:#6B3F17;', 'Retour de carte': 'background:#FDF3E1;color:#8A5300;', 'Reversement unité': 'background:#FCEBEC;color:#9F1239;', Péremption: 'background:#FCEBEC;color:#9F1239;' };
+    const data = [
+      ['28/11 16:02:14', 'Vente', '#018', 'Sacha · Coca-Cola', 'Bar Éclaireurs', 'Castor', '−1,50 €', true],
+      ['28/11 16:02:10', 'Vente', '#018', 'Sacha · Coca-Cola', 'Bar Éclaireurs', 'Castor', '−1,50 €', true],
+      ['28/11 15:42', 'Vente', '#042', 'Léo · Ice Tea, Gaufre', 'Bar Éclaireurs', 'Castor', '−2,70 €'],
+      ['28/11 15:31', 'Vente', '#064', 'Bière 25 cl ×2, Chips', 'Bar Pio', 'Faucon', '−5,50 €'],
+      ['28/11 15:10', 'Transfert', '#031 → #057', 'Carte perdue · transfert gratuit', '—', 'Hibou', '8,40 €'],
+      ['28/11 14:55', 'Vente de carte', '#057', 'Inès Lambert · espèces', '—', 'Castor', '+3,00 €'],
+      ['28/11 14:55', 'Gravure', '#057', '« Inès Lambert »', '—', 'Castor', '+2,00 €'],
+      ['28/11 14:55', 'Recharge', '#057', 'Recharge initiale', '—', 'Castor', '+10,00 €'],
+      ['28/11 12:30', 'Retour de carte', '#073', 'Non gravée → en stock · 1 € + 6,20 € rendus', '—', 'Hibou', '−7,20 €'],
+      ['28/11 11:40', 'Reversement unité', '#009', 'Départ de l’unité · solde reversé', '—', 'Hibou', '4,60 €'],
+      ['28/11 00:00', 'Péremption', '#021', '2 ans sans transaction · reversé', '—', 'Automatique', '3,10 €']
+    ];
+    const list = ['Tout', 'Vente', 'Recharge', 'Débit', 'Transfert', 'Vente de carte', 'Gravure', 'Retour de carte', 'Reversement unité', 'Péremption'];
+    const rows = data.filter((r) => this.state.t === 'Tout' || r[1] === this.state.t).map(([date, type, card, detail, act, admin, amount, sus]) => ({
+      date, type: sus ? type + ' · suspecte' : type, card, detail, act, admin, amount,
+      badge: sus ? 'background:#B42318;color:#FFFFFF;' : B[type], color: amount.startsWith('+') ? '#18794E' : '#161B26',
+      flag: sus ? 'background:#FFF6F5;box-shadow:inset 4px 0 0 #B42318;' : '' }));
+    return {
+      types: list.map((l) => ({ label: l, pick: () => this.setState({ t: l }), style: this.state.t === l ? 'background:#161B26;color:#FFFFFF;border:1.5px solid #161B26;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })),
+      rows, countText: rows.length + ' transactions affichées sur 412'
+    };
+  }
+}
+</script>
+</body>
+</html>

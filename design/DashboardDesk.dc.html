@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de bord (tablette / desktop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26;background:#F5F6F8}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F5F6F8;display:flex;flex-wrap:wrap">
+  <div style="flex:1 1 220px;display:flex"><dc-import name="SideNav" active="dashboard" hint-size="100%,800px"></dc-import></div>
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:28px 32px 40px;display:flex;flex-direction:column;gap:20px">
+    <header style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+      <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:26px;font-weight:800">Tableau de bord</h1><span style="font-size:14px;color:#5B6372">Mis à jour il y a 1 min</span></div>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5B6372">Activité<select style="height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font:600 14px Inter,sans-serif;color:#161B26;min-width:190px"><option>Toutes les activités</option><option>Bar Éclaireurs</option><option>Bar Pio</option></select></label>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5B6372">Période<select style="height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;padding:0 10px;font:600 14px Inter,sans-serif;color:#161B26;min-width:170px"><option>Week-end 27–29/11</option><option>Aujourd'hui</option><option>Ce mois</option></select></label>
+      <button style="align-self:flex-end;height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;font:600 14px Inter,sans-serif;color:#161B26;cursor:pointer">Exporter CSV</button>
+    </header>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+      <div style="background:#1B3A8F;color:#FFFFFF;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden"><div aria-hidden="true" style="position:absolute;top:0;left:0;right:0;height:6px;background:#2647B5;display:flex;align-items:center"><div style="height:2px;width:100%;background:#C8102E"></div></div><span style="font-size:13px;font-weight:600;color:#D5DEF7">En circulation</span><span style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums">1 284,50 €</span><span style="font-size:12px;color:#D5DEF7">sur 96 cartes actives</span></div>
+      <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#5B6372">Cartes vendues</span><span style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums">112</span><span style="font-size:12px;color:#5B6372">430,00 € · 336 € cartes + 94 € gravures</span></div>
+      <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#5B6372">Chiffre d'affaires</span><span style="font-size:28px;font-weight:800;font-variant-numeric:tabular-nums">412,30 €</span><span style="font-size:12px;color:#5B6372">286 ventes</span></div>
+      <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#5B6372">Marge</span><span style="font-size:28px;font-weight:800;color:#18794E;font-variant-numeric:tabular-nums">231,80 €</span><span style="font-size:12px;color:#5B6372">56 % du CA</span></div>
+      <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:#5B6372">Cartes</span><div style="display:flex;gap:14px;font-size:13px"><span><b style="font-size:22px">96</b> actives</span><span style="color:#B42318"><b style="font-size:22px">4</b> bloquées</span></div><span style="font-size:13px;color:#5B6372"><b>23</b> en stock · <b>18</b> rendues · <b>7</b> expirées</span></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <section style="flex:1 1 220px;background:#FCEBEC;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#7A1A2E">Soldes reversés à l'unité</span><span style="font-size:28px;font-weight:800;color:#9F1239;font-variant-numeric:tabular-nums">61,30 €</span><span style="font-size:13px;color:#7A1A2E">38,10 € départs · 23,20 € péremptions (7 cartes)</span></section>
+      <section style="flex:1 1 220px;background:#FDF3E1;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:#6B4100">Argent dormant</span><span style="font-size:28px;font-weight:800;color:#8A5300;font-variant-numeric:tabular-nums">214,60 €</span><span style="font-size:13px;color:#6B4100">31 cartes sans transaction depuis plus de 12 mois</span></section>
+      <section style="flex:2 1 420px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:700">Expirent dans les 2 mois</h2><span style="font-size:13px;font-weight:700;color:#8A5300">5 cartes · 31,80 €</span></div>
+        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tbody>
+          <tr style="border-top:1px solid #EEF0F4"><td style="padding:9px 4px;font-weight:800">#042</td><td style="padding:9px 4px">Léo Dubois</td><td style="padding:9px 4px;color:#5B6372">Sophie Dubois · 0470 12 34 56</td><td style="padding:9px 4px;color:#8A5300;white-space:nowrap">30/01/2027</td><td style="padding:9px 4px;text-align:right;font-weight:700">6,40 €</td></tr>
+          <tr style="border-top:1px solid #EEF0F4"><td style="padding:9px 4px;font-weight:800">#015</td><td style="padding:9px 4px">Zoé Martin</td><td style="padding:9px 4px;color:#5B6372">Marc Martin · 0496 44 18 02</td><td style="padding:9px 4px;color:#8A5300;white-space:nowrap">08/02/2027</td><td style="padding:9px 4px;text-align:right;font-weight:700">2,10 €</td></tr>
+          <tr style="border-top:1px solid #EEF0F4"><td style="padding:9px 4px;font-weight:800">#088</td><td style="padding:9px 4px">Adam Renard</td><td style="padding:9px 4px;color:#5B6372">Nadia Renard · nadia.r@exemple.be</td><td style="padding:9px 4px;color:#8A5300;white-space:nowrap">21/02/2027</td><td style="padding:9px 4px;text-align:right;font-weight:700">11,00 €</td></tr>
+        </tbody></table></div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <section style="flex:2 1 420px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0;font-size:17px;font-weight:700">Ventes d'aujourd'hui par heure</h2><span style="font-size:14px;color:#5B6372">112 ventes · 168,40 €</span></div>
+        <div role="img" aria-label="Ventes par heure, pic à 16 h" style="display:flex;align-items:flex-end;gap:8px;height:200px;border-bottom:1px solid #E1E4EA">
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="12">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end"><span style="font-size:11px;font-weight:700;color:#3B4456">{{h.v}}</span><div style="width:100%;max-width:36px;border-radius:6px 6px 0 0;background:{{h.color}};height:{{h.pct}}"></div></div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{hours}}" as="h" hint-placeholder-count="12"><span style="flex:1;text-align:center;font-size:11px;color:#5B6372">{{h.label}}</span></sc-for>
+        </div>
+      </section>
+      <section style="flex:1 1 280px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-size:17px;font-weight:700">Ventes par catégorie</h2>
+        <div role="img" aria-label="Boissons 54 %, Snacks 38 %, Goodies 8 %" style="display:flex;height:32px;border-radius:8px;overflow:hidden;gap:2px"><span style="flex:54;background:#1B3A8F"></span><span style="flex:38;background:#7D93D8"></span><span style="flex:8;background:#C8102E"></span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:#1B3A8F"></span><span style="flex:1">Boissons</span><b style="font-variant-numeric:tabular-nums">222,60 € · 54 %</b></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:#7D93D8"></span><span style="flex:1">Snacks</span><b style="font-variant-numeric:tabular-nums">156,70 € · 38 %</b></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:3px;background:#C8102E"></span><span style="flex:1">Goodies</span><b style="font-variant-numeric:tabular-nums">33,00 € · 8 %</b></div>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
+      <section style="flex:1 1 380px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:17px;font-weight:700">Top des produits vendus</h2>
+        <sc-for list="{{top}}" as="t" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:24px minmax(0,1fr) 90px 80px;gap:10px;align-items:center;font-size:14px">
+            <span style="font-weight:800;color:#5B6372">{{t.rank}}</span>
+            <div style="display:flex;flex-direction:column;gap:5px"><span style="font-weight:600">{{t.name}}</span><div style="height:6px;border-radius:3px;background:#EEF0F4"><div style="height:6px;border-radius:3px;background:#2647B5;width:{{t.pct}}"></div></div></div>
+            <span style="text-align:right;color:#5B6372">{{t.qty}}</span><b style="text-align:right;font-variant-numeric:tabular-nums">{{t.ca}}</b>
+          </div>
+        </sc-for>
+      </section>
+      <section style="flex:1 1 380px;min-width:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:17px;font-weight:700">Par activité</h2>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:14px">
+            <thead><tr style="text-align:left;color:#5B6372;font-size:12px;text-transform:uppercase;letter-spacing:.5px"><th style="padding:8px 4px;font-weight:600">Activité</th><th style="padding:8px 4px;font-weight:600;text-align:right">Ventes</th><th style="padding:8px 4px;font-weight:600;text-align:right">CA</th><th style="padding:8px 4px;font-weight:600;text-align:right">Marge</th></tr></thead>
+            <tbody>
+              <tr style="border-top:1px solid #EEF0F4"><td style="padding:12px 4px;font-weight:600">Bar Éclaireurs</td><td style="padding:12px 4px;text-align:right">174</td><td style="padding:12px 4px;text-align:right;font-weight:700">231,50 €</td><td style="padding:12px 4px;text-align:right;color:#18794E;font-weight:700">134,20 €</td></tr>
+              <tr style="border-top:1px solid #EEF0F4"><td style="padding:12px 4px;font-weight:600">Bar Pio</td><td style="padding:12px 4px;text-align:right">112</td><td style="padding:12px 4px;text-align:right;font-weight:700">180,80 €</td><td style="padding:12px 4px;text-align:right;color:#18794E;font-weight:700">97,60 €</td></tr>
+              <tr style="border-top:2px solid #E1E4EA"><td style="padding:12px 4px;font-weight:800">Total</td><td style="padding:12px 4px;text-align:right;font-weight:700">286</td><td style="padding:12px 4px;text-align:right;font-weight:800">412,30 €</td><td style="padding:12px 4px;text-align:right;color:#18794E;font-weight:800">231,80 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = [2, 4, 3, 12, 9, 5, 6, 14, 22, 18, 11, 6];
+    const max = Math.max(...v);
+    return {
+      hours: v.map((n, i) => ({ v: n, label: (9 + i) + 'h', pct: Math.round(n / max * 85) + '%', color: n === max ? '#1B3A8F' : '#9DB2EE' })),
+      top: [
+        { rank: 1, name: 'Coca-Cola 33 cl', qty: '68 ventes', ca: '102,00 €', pct: '100%' },
+        { rank: 2, name: 'Chips paprika', qty: '51 ventes', ca: '76,50 €', pct: '75%' },
+        { rank: 3, name: 'Ice Tea pêche', qty: '42 ventes', ca: '63,00 €', pct: '62%' },
+        { rank: 4, name: 'Gaufre de Liège', qty: '38 ventes', ca: '45,60 €', pct: '56%' },
+        { rank: 5, name: 'Bière 25 cl', qty: '19 ventes', ca: '38,00 €', pct: '28%' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

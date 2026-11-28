@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vente d'une carte — 3. Jeune et contact parent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;min-height:1060px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="Creation2.dc.html" aria-label="Étape précédente" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <h1 style="margin:0;font-size:20px;font-weight:700">Vente de la carte #057</h1>
+        <span style="font-size:13px;color:#5B6372">Étape 3 sur 6 · Jeune et contact parent</span>
+      </div>
+    </div>
+    <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+      <span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span>
+    </div>
+  </header>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <h2 style="margin:0;font-size:16px;font-weight:700">Le jeune</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Prénom<input value="Inès" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:16px;font-weight:500;outline:none;min-width:0"></label>
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Nom<input value="Lambert" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:16px;font-weight:500;outline:none;min-width:0"></label>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Totem <span style="font-weight:500;color:#5B6372">(si elle en a un)</span><input placeholder="ex. Hirondelle" style="height:50px;border-radius:14px;border:2px solid #2647B5;padding:0 12px;font-size:16px;font-weight:500;outline:none"></label>
+    <fieldset style="border:0;margin:0;padding:0">
+      <legend style="font-size:13px;font-weight:700;padding:0;margin-bottom:8px">Section</legend>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{sections}}" as="s" hint-placeholder-count="5">
+          <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;{{s.style}}">{{s.label}}</button>
+        </sc-for>
+      </div>
+    </fieldset>
+  </section>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-size:16px;font-weight:700">Contact d'un parent</h2><span style="font-size:13px;color:#5B6372">Pour un remboursement ou avant l'expiration de la carte</span></div>
+    <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Nom du parent<input value="Claire Lambert" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:16px;font-weight:500;outline:none"></label>
+    <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Téléphone<input type="tel" value="0478 25 61 90" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:16px;font-weight:500;outline:none"></label>
+    <label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700">Email <span style="font-weight:500;color:#5B6372">(optionnel)</span><input type="email" placeholder="parent@exemple.be" style="height:50px;border-radius:14px;border:1.5px solid #CDD2DB;padding:0 12px;font-size:16px;font-weight:500;outline:none"></label>
+  </section>
+
+  <a href="Creation4.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Continuer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sec: 'Louveteaux' }; }
+  renderVals() {
+    const list = ['Baladins', 'Louveteaux', 'Éclaireurs', 'Pionniers', "Staff d'Unité"];
+    return { sections: list.map((l) => ({ label: l, on: this.state.sec === l ? 'true' : 'false', pick: () => this.setState({ sec: l }),
+      style: this.state.sec === l ? 'background:#2647B5;color:#FFFFFF;border:1.5px solid #2647B5;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })) };
+  }
+}
+</script>
+</body>
+</html>

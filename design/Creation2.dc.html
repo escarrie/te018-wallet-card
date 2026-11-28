@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nouvelle carte — 2. Numéro gravé</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:20px">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="Creation1.dc.html" aria-label="Étape précédente" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <h1 style="margin:0;font-size:20px;font-weight:700">Vente d'une carte</h1>
+        <span style="font-size:13px;color:#5B6372">Étape 2 sur 6 · Numéro gravé</span>
+      </div>
+    </div>
+    <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px">
+      <span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#2647B5"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span><span style="height:6px;border-radius:3px;background:#DCE1EA"></span>
+    </div>
+  </header>
+
+  <div style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#E3F4EA">
+    <span style="width:44px;height:44px;border-radius:50%;background:#18794E;color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></span>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span style="font-weight:700;font-size:16px;color:#14593A">Tag détecté, jamais utilisé</span>
+      <span style="font:600 14px ui-monospace,monospace;color:#14593A">UID 04:7B:22:C1:9A:3E:80</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <label for="num" style="font-size:16px;font-weight:700">Numéro gravé sur la carte</label>
+    <div style="display:flex;align-items:center;gap:6px;height:84px;border-radius:20px;border:2px solid #2647B5;background:#FFFFFF;padding:0 20px">
+      <span style="font-size:44px;font-weight:800;color:#5B6372">#</span>
+      <input id="num" inputmode="numeric" value="057" style="flex:1;min-width:0;border:0;outline:none;background:transparent;font:800 44px Inter,sans-serif;letter-spacing:2px;color:#161B26">
+    </div>
+    <span style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#18794E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Numéro disponible</span>
+  </div>
+
+  <div style="display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:#FFFFFF;border:1px solid #E1E4EA">
+    <div aria-hidden="true" style="width:96px;height:62px;border-radius:12px;background:#C9925A;border:2px solid #8A5A2B;display:flex;align-items:center;justify-content:center;color:#5C3612;font-size:18px;font-weight:800;flex:none">#057</div>
+    <p style="margin:0;font-size:14px;line-height:1.45;color:#5B6372">Vérifiez que le numéro saisi correspond bien à la gravure, il sert à retrouver la carte sans NFC.</p>
+  </div>
+
+  <a href="Creation3.dc.html" style="margin-top:auto;height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Continuer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

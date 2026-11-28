@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>État — carte en stock (non gravée)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:16px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Fermer" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></a>
+    <h1 style="margin:0;font-size:20px;font-weight:700">Fiche carte</h1>
+  </header>
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div aria-hidden="true" style="width:92px;height:60px;border-radius:12px;background:#C9925A;border:2px solid #8A5A2B;display:flex;align-items:center;justify-content:center;color:#5C3612;font-size:18px;font-weight:800;opacity:.75">#073</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-size:38px;font-weight:800;line-height:1">#073</span><span style="font:500 12px ui-monospace,monospace;color:#5B6372">UID 04:3C:8E:57:A1:20:80</span></div>
+    </div>
+    <span style="align-self:flex-start;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#EEF0F4;color:#3B4456;font-size:14px;font-weight:700"><span style="width:8px;height:8px;border-radius:50%;background:#6B7280"></span>En stock · non gravée</span>
+    <div style="display:flex;flex-direction:column;gap:8px;font-size:15px">
+      <div style="display:flex;justify-content:space-between"><span style="color:#5B6372">Solde</span><span style="font-weight:700;font-variant-numeric:tabular-nums">0,00 €</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:#5B6372">Détenteur</span><span style="font-weight:600">Aucun</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:#5B6372">Rendue le</span><span style="font-weight:600">28/11 · Castor</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:#5B6372">Ancienne détentrice</span><span style="font-weight:600">Mila · 1,00 € + solde rendus</span></div>
+    </div>
+  </section>
+  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#E8EDFB;color:#1B3A8F;font-size:14px;line-height:1.45">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8v.5"></path></svg>
+    <span>Carte non gravée rendue : elle est retournée en stock et peut être revendue 3,00 € (5,00 € avec gravure).</span>
+  </div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+    <a href="Creation3.dc.html" style="height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Revendre cette carte</a>
+    <a href="Historique.dc.html" style="height:52px;border-radius:16px;background:#FFFFFF;border:1px solid #E1E4EA;color:#161B26;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px">Voir l'historique de la carte</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

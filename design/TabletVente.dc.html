@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tablette — vente avec panier latéral</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;background:#F5F6F8;display:flex">
+  <section style="flex:1;min-width:0;display:flex;flex-direction:column;padding:20px 24px;gap:16px">
+    <header style="display:flex;align-items:center;gap:14px">
+      <a href="TabletCaisse.dc.html" aria-label="Retour à la caisse" style="width:48px;height:48px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <h1 style="margin:0;font-size:24px;font-weight:800">Vente</h1>
+      <a href="Activites.dc.html" style="height:36px;padding:0 12px;border-radius:10px;background:#E8EDFB;color:#1B3A8F;font-size:14px;font-weight:700;display:flex;align-items:center">Bar Éclaireurs</a>
+      <div role="tablist" aria-label="Catégories" style="margin-left:auto;display:flex;gap:8px">
+        <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+          <button role="tab" onClick="{{c.pick}}" style="height:48px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;{{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+    </header>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-content:start">
+      <sc-for list="{{products}}" as="p" hint-placeholder-count="8">
+        <div style="position:relative">
+          <button onClick="{{p.add}}" aria-label="Ajouter {{p.name}}" style="width:100%;display:flex;flex-direction:column;gap:8px;padding:8px 8px 14px;border-radius:20px;background:#FFFFFF;text-align:left;{{p.border}}">
+            <span style="height:120px;border-radius:14px;background:{{p.bg}};color:{{p.fg}};display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800">{{p.initial}}</span>
+            <span style="font-size:16px;font-weight:600;color:#161B26;padding:0 4px">{{p.name}}</span>
+            <span style="font-size:20px;font-weight:800;color:#1B3A8F;padding:0 4px">{{p.price}}</span>
+          </button>
+          <sc-if value="{{p.inCart}}" hint-placeholder-val="{{ false }}">
+            <span style="position:absolute;top:-8px;right:-8px;min-width:36px;height:36px;border-radius:18px;background:#2647B5;color:#FFFFFF;border:3px solid #F5F6F8;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800">{{p.qty}}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <aside style="width:400px;flex:none;box-sizing:border-box;background:#FFFFFF;border-left:1px solid #E1E4EA;display:flex;flex-direction:column;padding:20px;gap:14px">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#F5F6F8">
+      <span style="width:64px;height:42px;border-radius:9px;background:#C9925A;border:2px solid #8A5A2B;color:#5C3612;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center">#042</span>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-weight:700">Léo · Éclaireurs</span><span style="font-size:13px;color:#5B6372">Solde 13,50 €</span></div>
+      <a href="Scan.dc.html" style="font-size:14px;font-weight:600">Changer</a>
+    </div>
+    <h2 style="margin:0;font-size:17px;font-weight:700">Panier</h2>
+    <ul style="list-style:none;margin:0;padding:0;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+        <li style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #EEF0F4">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600;font-size:15px">{{l.name}}</span><span style="font-size:13px;color:#5B6372">{{l.unit}}</span></div>
+          <button onClick="{{l.remove}}" aria-label="Retirer un {{l.name}}" style="width:44px;height:44px;border-radius:12px;border:1.5px solid #CDD2DB;background:#FFFFFF;font-size:22px;font-weight:700;color:#161B26">−</button>
+          <span style="width:28px;text-align:center;font-size:18px;font-weight:800">{{l.qty}}</span>
+          <button onClick="{{l.add}}" aria-label="Ajouter un {{l.name}}" style="width:44px;height:44px;border-radius:12px;border:0;background:#E8EDFB;font-size:22px;font-weight:700;color:#1B3A8F">+</button>
+          <span style="width:72px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">{{l.sub}}</span>
+        </li>
+      </sc-for>
+    </ul>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-top:8px;border-top:1px solid #E1E4EA">
+      <div style="display:flex;flex-direction:column"><span style="font-size:13px;color:#5B6372">Total · {{count}} article(s)</span><span style="font-size:36px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums">{{total}}</span></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end"><span style="font-size:13px;color:#5B6372">Solde restant</span><span style="font-size:22px;font-weight:800;color:{{restColor}};font-variant-numeric:tabular-nums">{{rest}}</span></div>
+    </div>
+    <sc-if value="{{insufficient}}" hint-placeholder-val="{{ false }}">
+      <div role="alert" style="padding:10px 12px;border-radius:12px;background:#FDECEC;color:#B42318;font-size:14px;font-weight:600">Solde insuffisant : il manque {{missing}}.</div>
+    </sc-if>
+    <a href="{{payHref}}" style="height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;{{payStyle}}">{{payText}}</a>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { cat: 'all', qty: { icetea: 1, gaufre: 2 } }; }
+  renderVals() {
+    const bal = 13.5;
+    const C = { drinks: ['#E8EDFB', '#1B3A8F'], snacks: ['#FCEBEC', '#9F1239'], goodies: ['#EEF0F4', '#3B4456'] };
+    const all = [['choco', 'Chocolat chaud', 1, 'drinks'], ['icetea', 'Ice Tea pêche', 1.5, 'drinks'], ['eau', 'Eau plate 50 cl', 1, 'drinks'], ['gaufre', 'Gaufre de Liège', 1.2, 'snacks'], ['barre', 'Barre chocolatée', 1, 'snacks'], ['badge', 'Badge de l’unité', 2, 'goodies']];
+    const qty = this.state.qty;
+    const f = (n) => n.toFixed(2).replace('.', ',') + ' €';
+    const setQ = (id, d) => () => { const q = { ...qty }; q[id] = Math.max(0, (q[id] || 0) + d); if (!q[id]) delete q[id]; this.setState({ qty: q }); };
+    const cats = [['all', 'Tout'], ['drinks', 'Boissons'], ['snacks', 'Snacks'], ['goodies', 'Goodies']].map(([id, label]) => ({ label, pick: () => this.setState({ cat: id }),
+      style: this.state.cat === id ? 'background:#1B3A8F;color:#FFFFFF;border:1.5px solid #1B3A8F;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' }));
+    const products = all.filter((p) => this.state.cat === 'all' || p[3] === this.state.cat).map(([id, name, price, cat]) => ({ name, price: f(price), initial: name.charAt(0), bg: C[cat][0], fg: C[cat][1], qty: qty[id] || 0, inCart: !!qty[id], border: qty[id] ? 'border:2px solid #2647B5;' : 'border:1px solid #E1E4EA;', add: setQ(id, 1) }));
+    let total = 0, count = 0; const lines = [];
+    all.forEach(([id, name, price]) => { if (qty[id]) { total += qty[id] * price; count += qty[id]; lines.push({ name, unit: f(price) + ' / pièce', qty: qty[id], sub: f(qty[id] * price), add: setQ(id, 1), remove: setQ(id, -1) }); } });
+    const insufficient = total > bal;
+    return { cats, products, lines, count, total: f(total), rest: insufficient ? '—' : f(bal - total), restColor: insufficient ? '#B42318' : '#18794E', insufficient, missing: f(total - bal),
+      payHref: insufficient || !count ? '#' : 'VenteOK.dc.html', payStyle: insufficient || !count ? 'background:#E1E4EA;color:#6B7280;pointer-events:none;' : 'background:#2647B5;color:#FFFFFF;',
+      payText: insufficient ? 'Paiement impossible' : 'Encaisser ' + f(total) };
+  }
+}
+</script>
+</body>
+</html>

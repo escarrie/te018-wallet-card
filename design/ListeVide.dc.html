@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>État — liste vide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161B26}
+a{color:#2647B5;text-decoration:none}a:hover{color:#1B3A8F}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:14px">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Carte.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column"><h1 style="margin:0;font-size:20px;font-weight:700">Vente · #042</h1><span style="font-size:13px;color:#5B6372">Léo · solde 13,50 €</span></div>
+    <span style="height:36px;padding:0 10px;border-radius:10px;background:#FCEBEC;color:#9F1239;font-size:13px;font-weight:700;display:flex;align-items:center">Bar Pio</span>
+  </header>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:0 16px">
+    <div style="width:112px;height:112px;border-radius:32px;background:#FFFFFF;border:2px dashed #CDD2DB;color:#9AA1AE;display:flex;align-items:center;justify-content:center"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"></path></svg></div>
+    <h2 style="margin:0;font-size:24px;font-weight:800">Aucun produit dans cette activité</h2>
+    <p style="margin:0;font-size:16px;line-height:1.5;color:#5B6372">Le Bar Pio n'a encore aucun produit. Ajoutez-en depuis le catalogue pour commencer à vendre.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <a href="ActiviteDetail.dc.html" style="height:60px;border-radius:18px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">Choisir les produits du bar</a>
+    <a href="Activites.dc.html" style="height:52px;border-radius:16px;background:#FFFFFF;border:1px solid #E1E4EA;color:#161B26;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px">Changer d'activité</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
