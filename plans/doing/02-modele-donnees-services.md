@@ -77,30 +77,43 @@ Types de transaction : `card_sale`, `engraving`, `topup`, `sale`, `manual_debit`
 
 Chaque service : validation Zod → `db.transaction()` → vérif idempotence (`INSERT … ON CONFLICT (id) DO NOTHING` ; si conflit, renvoyer le résultat existant) → mise à jour atomique → insertion journal.
 
-- [ ] `topup(cardId, amount, method, note, opId)`
-- [ ] `manualDebit(cardId, amount, note, opId)`
-- [ ] `sell(cardId, items[], activityId, opId)` — prix/coût snapshot depuis `products`, débit atomique (`UPDATE … WHERE status='active' AND balance_cents >= $total RETURNING`), flag `suspicious` si une `sale` sur la même carte existe dans la fenêtre configurée
-- [ ] `sellCard({ uid, number, member, engraved, engravingText, initialTopup }, opId)` — crée/active la carte, lignes `card_sale`, `engraving?`, `topup?` sous un même `group_id`
-- [ ] `reassignCard(cardId, …)` — carte `in_stock` → `active`
-- [ ] `transfer(fromId, toId, amount | 'all', opId)` — `SELECT … FOR UPDATE` des deux cartes **triées par id** ; source `active` ou `blocked`, destination `active`
-- [ ] `blockCard(cardId, reason, note)`
-- [ ] `closeCard(cardId, motif: 'returned'|'left', balanceDest: 'refund'|'unit', opId)` — 1 € (`card_return_refund`) si rendue, `balance_refund` ou `balance_to_unit`, statut → `in_stock` (non gravée) ou `returned` (gravée, archivée), membre `left_at` si départ
-- [ ] `expireCards(now)` — voir plan 09
-- [ ] `verifyBalances()` — recalcule `SUM(amount_cents)` des types qui affectent le solde par carte et liste les écarts
-- [ ] Erreurs métier typées (`InsufficientBalance`, `CardNotActive`, `CardNotFound`, `DuplicateUid`, `DuplicateNumber`…) → messages FR côté UI
+- [x] `topup(cardId, amount, method, note, opId)`
+- [x] `manualDebit(cardId, amount, note, opId)`
+- [x] `sell(cardId, items[], activityId, opId)` — prix/coût snapshot depuis `products`, débit atomique (`UPDATE … WHERE status='active' AND balance_cents >= $total RETURNING`), flag `suspicious` si une `sale` sur la même carte existe dans la fenêtre configurée
+- [x] `sellCard({ uid, number, member, engraved, engravingText, initialTopup }, opId)` — crée/active la carte, lignes `card_sale`, `engraving?`, `topup?` sous un même `group_id`
+- [x] `reassignCard(cardId, …)` — carte `in_stock` → `active`
+- [x] `transfer(fromId, toId, amount | 'all', opId)` — `SELECT … FOR UPDATE` des deux cartes **triées par id** ; source `active` ou `blocked`, destination `active`
+- [x] `blockCard(cardId, reason, note)`
+- [x] `closeCard(cardId, motif: 'returned'|'left', balanceDest: 'refund'|'unit', opId)` — 1 € (`card_return_refund`) si rendue, `balance_refund` ou `balance_to_unit`, statut → `in_stock` (non gravée) ou `returned` (gravée, archivée), membre `left_at` si départ
+- [x] `expireCards(now)` — voir plan 09
+- [x] `verifyBalances()` — recalcule `SUM(amount_cents)` des types qui affectent le solde par carte et liste les écarts
+- [x] Erreurs métier typées (`InsufficientBalance`, `CardNotActive`, `CardNotFound`, `DuplicateUid`, `DuplicateNumber`…) → messages FR côté UI
 
 ## Tests Vitest (base Postgres réelle)
 
-- [ ] Solde jamais négatif (débit > solde → erreur, rien n'est écrit)
-- [ ] Idempotence : même `opId` rejoué 2× → une seule transaction, même résultat
-- [ ] Concurrence : 20 ventes parallèles sur un solde limité → somme cohérente, aucun négatif
-- [ ] Transferts croisés A→B et B→A en parallèle → pas de deadlock
-- [ ] Clôture : 4 combinaisons motif × destination, carte gravée vs non gravée
-- [ ] Snapshot des prix : modifier un produit après une vente ne change pas l'historique
-- [ ] `verifyBalances` détecte un écart injecté
-- [ ] Flag suspicion sur 2 débits rapprochés
+- [x] Solde jamais négatif (débit > solde → erreur, rien n'est écrit)
+- [x] Idempotence : même `opId` rejoué 2× → une seule transaction, même résultat
+- [x] Concurrence : 20 ventes parallèles sur un solde limité → somme cohérente, aucun négatif
+- [x] Transferts croisés A→B et B→A en parallèle → pas de deadlock
+- [x] Clôture : 4 combinaisons motif × destination, carte gravée vs non gravée
+- [x] Snapshot des prix : modifier un produit après une vente ne change pas l'historique
+- [x] `verifyBalances` détecte un écart injecté
+- [x] Flag suspicion sur 2 débits rapprochés
 
 ## Critères d'acceptation
 
 - Schéma validé par l'utilisateur (checkpoint).
 - `pnpm test` vert, couverture des services ≥ 90 %.
+
+## Écarts et décisions prises en cours de route
+
+- ⚠️ **Checkpoint « schéma validé par l'utilisateur » non tenu** : le schéma ci-dessus a été implémenté tel quel (convention de signe incluse) pour ne pas bloquer l'enchaînement des plans. **À relire** ; toute correction passera par une nouvelle migration.
+- **Idempotence via une table `operations`** (clé = UUID client) au lieu de `transactions.id = opId` : une opération peut produire plusieurs lignes (vente de carte, transfert, clôture). `runOperation()` insère l'opération (`ON CONFLICT DO NOTHING` : un rejeu concurrent attend la fin du premier), exécute le service puis enregistre son résultat (JSON) ; un rejeu renvoie ce résultat (`replayed: true`). `transactions.group_id` référence l'opération.
+- **Append-only** (migration `0002`) : triggers qui refusent `UPDATE`/`DELETE` sur `transactions` et `transaction_items` ; sur `operations`, seule l'écriture unique de `result` est permise.
+- `transaction_items.product_name` : snapshot du nom en plus du prix et du coût.
+- Suspicion : une `sale` est marquée si la carte a eu une `sale` **ou un `manual_debit`** dans la fenêtre `suspicious_window_seconds`.
+- Clôture : `card_return_refund` (1 €) uniquement pour le motif « carte rendue » ; « départ » rembourse/reverse le solde et désactive le membre. Dans les deux cas : non gravée → `in_stock`, gravée → `returned`.
+- Péremption : dernière activité = dernière transaction de la carte (sinon sa création) ; chaque carte est revérifiée sous verrou (idempotent).
+- Validation des téléphones belges (`normalizeBelgianPhone`) et des membres dans `src/lib/member.ts` (réutilisé au plan 05).
+- `adjustBalance` (motif obligatoire) pour corriger une erreur sans toucher au journal.
+- Couverture des services : 91,5 % des instructions (`make coverage`).

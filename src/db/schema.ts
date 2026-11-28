@@ -2,7 +2,24 @@
  * Schéma Postgres (Drizzle).
  * Tables d'authentification : format attendu par Better Auth (adaptateur Drizzle, `usePlural`).
  */
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
+import { BLOCK_REASONS, CARD_STATUSES, PAYMENT_METHODS, SECTIONS, TRANSACTION_TYPES } from "../lib/domain";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -75,3 +92,226 @@ export const verifications = pgTable(
   },
   (t) => [index("verifications_identifier_idx").on(t.identifier)],
 );
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+export const cardStatusEnum = pgEnum("card_status", CARD_STATUSES);
+export const blockReasonEnum = pgEnum("block_reason", BLOCK_REASONS);
+export const sectionEnum = pgEnum("section", SECTIONS);
+export const transactionTypeEnum = pgEnum("transaction_type", TRANSACTION_TYPES);
+export const paymentMethodEnum = pgEnum("payment_method", PAYMENT_METHODS);
+export const assignmentEndReasonEnum = pgEnum("assignment_end_reason", ["returned", "left", "lost", "expired"]);
+
+const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+
+// ─── Membres (les « jeunes ») ───────────────────────────────────────────────
+
+export const members = pgTable(
+  "members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    totem: text("totem"),
+    section: sectionEnum("section"),
+    parentName: text("parent_name"),
+    parentPhone: text("parent_phone"),
+    parentEmail: text("parent_email"),
+    active: boolean("active").notNull().default(true),
+    leftAt: timestamp("left_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [index("members_name_idx").on(t.lastName, t.firstName)],
+);
+
+// ─── Cartes ─────────────────────────────────────────────────────────────────
+
+export const cards = pgTable(
+  "cards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** UID normalisé (hex minuscules sans séparateur). */
+    uid: text("uid").notNull().unique(),
+    /** Numéro gravé (#042 → 42). */
+    number: integer("number").notNull().unique(),
+    status: cardStatusEnum("status").notNull().default("in_stock"),
+    engraved: boolean("engraved").notNull().default(false),
+    engravingText: varchar("engraving_text", { length: 20 }),
+    memberId: uuid("member_id").references(() => members.id),
+    /** Cache du solde (source de vérité : le journal `transactions`, cf. verifyBalances). */
+    balanceCents: integer("balance_cents").notNull().default(0),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    blockedAt: timestamp("blocked_at", { withTimezone: true }),
+    blockedBy: text("blocked_by").references(() => users.id),
+    blockReason: blockReasonEnum("block_reason"),
+    blockNote: text("block_note"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [
+    check("cards_balance_non_negative", sql`${t.balanceCents} >= 0`),
+    check("cards_number_positive", sql`${t.number} > 0`),
+    index("cards_status_idx").on(t.status),
+    index("cards_last_used_at_idx").on(t.lastUsedAt),
+    index("cards_member_id_idx").on(t.memberId),
+  ],
+);
+
+/** Historique des détenteurs (une carte en stock peut être réattribuée). */
+export const cardAssignments = pgTable(
+  "card_assignments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cardId: uuid("card_id")
+      .notNull()
+      .references(() => cards.id),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => members.id),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    endReason: assignmentEndReasonEnum("end_reason"),
+  },
+  (t) => [
+    index("card_assignments_card_idx").on(t.cardId),
+    // Une seule attribution en cours par carte.
+    uniqueIndex("card_assignments_open_uq")
+      .on(t.cardId)
+      .where(sql`${t.endedAt} IS NULL`),
+  ],
+);
+
+// ─── Catalogue ──────────────────────────────────────────────────────────────
+
+export const categories = pgTable("categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  color: text("color"),
+  icon: text("icon"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  active: boolean("active").notNull().default(true),
+  createdAt,
+});
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categories.id),
+    name: text("name").notNull(),
+    costCents: integer("cost_cents").notNull().default(0),
+    priceCents: integer("price_cents").notNull(),
+    imageUrl: text("image_url"),
+    active: boolean("active").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt,
+  },
+  (t) => [
+    check("products_cost_non_negative", sql`${t.costCents} >= 0`),
+    check("products_price_non_negative", sql`${t.priceCents} >= 0`),
+    index("products_category_idx").on(t.categoryId),
+  ],
+);
+
+// ─── Activités (points de vente) ────────────────────────────────────────────
+
+export const activities = pgTable("activities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  section: sectionEnum("section"),
+  startsOn: date("starts_on"),
+  endsOn: date("ends_on"),
+  isOpen: boolean("is_open").notNull().default(false),
+  createdAt,
+});
+
+export const activityProducts = pgTable(
+  "activity_products",
+  {
+    activityId: uuid("activity_id")
+      .notNull()
+      .references(() => activities.id, { onDelete: "cascade" }),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+  },
+  (t) => [primaryKey({ columns: [t.activityId, t.productId] })],
+);
+
+// ─── Journal des opérations (append-only) ───────────────────────────────────
+
+/**
+ * Registre d'idempotence : une ligne par opération métier, `id` = UUID généré par le client.
+ * Un rejeu (double clic, retry réseau) retrouve l'opération et renvoie son résultat sans rien réécrire.
+ */
+export const operations = pgTable("operations", {
+  id: uuid("id").primaryKey(),
+  kind: text("kind").notNull(),
+  result: jsonb("result"),
+  userId: text("user_id").references(() => users.id),
+  createdAt,
+});
+
+export const transactions = pgTable(
+  "transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cardId: uuid("card_id").references(() => cards.id),
+    type: transactionTypeEnum("type").notNull(),
+    /** Effet signé sur le solde de la carte (ou sur la caisse pour les types hors solde). */
+    amountCents: integer("amount_cents").notNull(),
+    /** Solde de la carte après l'opération (null pour les mouvements hors solde). */
+    balanceAfterCents: integer("balance_after_cents"),
+    /** null = job automatique (péremption). */
+    userId: text("user_id").references(() => users.id),
+    relatedCardId: uuid("related_card_id").references(() => cards.id),
+    activityId: uuid("activity_id").references(() => activities.id),
+    paymentMethod: paymentMethodEnum("payment_method"),
+    note: text("note"),
+    suspicious: boolean("suspicious").notNull().default(false),
+    /** Opération d'origine (regroupe les lignes d'une même opération). */
+    groupId: uuid("group_id").references(() => operations.id),
+    createdAt,
+  },
+  (t) => [
+    index("transactions_card_created_idx").on(t.cardId, t.createdAt),
+    index("transactions_created_idx").on(t.createdAt),
+    index("transactions_type_idx").on(t.type),
+    index("transactions_group_idx").on(t.groupId),
+    index("transactions_activity_idx").on(t.activityId),
+  ],
+);
+
+export const transactionItems = pgTable(
+  "transaction_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    transactionId: uuid("transaction_id")
+      .notNull()
+      .references(() => transactions.id),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    /** Snapshot du nom au moment de la vente. */
+    productName: text("product_name").notNull(),
+    quantity: integer("quantity").notNull(),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    unitCostCents: integer("unit_cost_cents").notNull(),
+  },
+  (t) => [
+    check("transaction_items_quantity_positive", sql`${t.quantity} > 0`),
+    index("transaction_items_tx_idx").on(t.transactionId),
+    index("transaction_items_product_idx").on(t.productId),
+  ],
+);
+
+// ─── Paramètres ─────────────────────────────────────────────────────────────
+
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: text("updated_by").references(() => users.id),
+});

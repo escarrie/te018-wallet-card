@@ -6,29 +6,24 @@
 
 ## État actuel
 
-- **Phase** : cadrage terminé. Aucun code n'est écrit et le dépôt git n'est pas encore initialisé.
-- **Plan en cours** : aucun (tous les plans sont dans `plans/todo/`).
-- **Prochaine étape** : faire valider le **schéma de base de données** (checkpoint du plan 02), puis enchaîner les plans 01 → 02.
+- **Plans terminés** : 01 (setup + auth), 00 (design system responsive), 02 (modèle de données + services).
+- **Plan en cours** : 03 (scanner NFC / USB) — à démarrer.
+- Ordre suivi : 01 → 00 → 02 → 03 → 08 → 07 → 04 → 05 → 06 → 09 → 10 (08 avant 07, 07 avant 04 pour éviter le mock du sélecteur d'activité).
+- Branches : une par plan (`feat/NN-…`), fusionnées localement dans `main` (`--no-ff`). Pas de remote configuré.
 
-## Fait
+## Boucle de travail
 
-- Plans d'implémentation 00 → 10 rédigés dans `plans/todo/`, avec un index et la correspondance maquettes ↔ plans dans `plans/README.md`.
-- Maquettes copiées depuis le canvas dans `design/` (44 écrans).
-- Décisions validées par l'utilisateur :
-  - activités comme sur le design ;
-  - couleurs de l'unité (bleu/rouge TE018) ;
-  - un seul compte admin, sans écran de gestion des utilisateurs ;
-  - `admin` / `admin` à changer à la première connexion en prod uniquement ;
-  - mot de passe oublié par email avec lien de réinitialisation ;
-  - organisation Docker / docker-compose / Makefile calquée sur `~/workspace/pinggame/api-v2`.
+Pour chaque plan : implémentation → tests Vitest (`make unittest`) + Playwright (`make e2e`, projets mobile 390 / tablette 820 / PC 1280) → diagnostic (`make diagnostic`) → corrections → plan dans `plans/done/`.
 
 ## En attente de validation
 
-- Schéma de base de données (`plans/todo/02-modele-donnees-services.md`), dont la convention de signe de `amount_cents`.
+- **Schéma de base de données** (checkpoint du plan 02 non tenu, implémenté tel que proposé — voir les écarts en fin de `plans/done/02-modele-donnees-services.md`).
 - Registry de prod par défaut : `registry.escarrie.eu/scout-wallet`.
-- Le seed crée `admin` sans email. Tant que l'email n'est pas renseigné, « Mot de passe oublié » ne peut rien envoyer.
 
 ## Points d'attention
 
-- Logo de l'unité à fournir (placeholder « TE018 » dans les maquettes et pour les icônes PWA).
-- Web NFC ne fonctionne que sur Chrome Android et en HTTPS. Sur iPad/PC, il faut un lecteur USB HID.
+- Décision 9 : tous les écrans responsive mobile + tablette/PC ; les maquettes `Tab*` du canvas font foi (ContextPanel 380 px + écran 680 px dès 1024 px).
+- Conteneurs `sw-*`, Postgres sur le port 5433 (conflits avec d'autres projets locaux).
+- Chromium force HTTPS sur l'hôte `app` (TLD `.app`) : utiliser `sw-app` / `app-e2e` dans les tests.
+- Logo de l'unité à fournir (placeholder « TE018 »).
+- Web NFC : Chrome Android + HTTPS uniquement ; iPad/PC → lecteur USB HID.

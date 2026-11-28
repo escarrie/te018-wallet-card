@@ -11,6 +11,10 @@ import * as schema from "./schema";
 import { DEFAULT_ADMIN_PASSWORD, DEFAULT_ADMIN_USERNAME, placeholderEmailFor } from "../lib/account";
 import { seedDefaults } from "./seed-defaults";
 
+const log = (msg: string) => {
+  if (!process.env.VITEST) console.log(msg);
+};
+
 export async function seed(url: string) {
   const client = postgres(url, { max: 1, onnotice: () => {} });
   const db = drizzle(client, { schema });
@@ -35,9 +39,9 @@ export async function seed(url: string) {
           password: await hashPassword(DEFAULT_ADMIN_PASSWORD),
         });
       });
-      console.log("👤 Compte admin créé (admin / admin)");
+      log("👤 Compte admin créé (admin / admin)");
     } else {
-      console.log("👤 Un compte existe déjà : aucun changement");
+      log("👤 Un compte existe déjà : aucun changement");
     }
     await seedDefaults(db);
   } finally {
