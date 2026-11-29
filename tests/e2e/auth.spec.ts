@@ -37,7 +37,8 @@ test.describe("authentification", () => {
     await page.waitForURL((u) => u.pathname === "/");
     await page.goto("/setup-account");
     await expect(page).toHaveURL((u) => u.pathname === "/");
-    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await page.goto("/settings");
+    await page.getByRole("region", { name: "Mon compte" }).getByRole("button", { name: "Se déconnecter" }).click();
     await expect(page).toHaveURL(/\/login/);
     await page.goto("/");
     await expect(page).toHaveURL(/\/login/);

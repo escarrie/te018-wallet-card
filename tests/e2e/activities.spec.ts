@@ -41,7 +41,7 @@ test.describe("activités", () => {
     await card.getByRole("button", { name: "Vendre pour cette activité" }).click();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByTestId("current-activity")).toContainText(name);
+    await expect(page.getByTestId("current-activity").filter({ visible: true })).toContainText(name);
     await page.goto("/activities");
     await expect(card).toHaveAttribute("data-current", "true");
     await expect(card).toContainText("Activité en cours sur cet appareil");
@@ -67,11 +67,11 @@ test.describe("activités", () => {
         .locator(`[data-testid=activity-card][data-name="${name}"]`)
         .getByRole("button", { name: "Vendre pour cette activité" })
         .click();
-      await expect(page.getByTestId("current-activity")).toContainText(name);
+      await expect(page.getByTestId("current-activity").filter({ visible: true })).toContainText(name);
     }
     await phone1.reload();
-    await expect(phone1.getByTestId("current-activity")).toContainText(a);
-    await expect(phone2.getByTestId("current-activity")).toContainText(b);
+    await expect(phone1.getByTestId("current-activity").filter({ visible: true })).toContainText(a);
+    await expect(phone2.getByTestId("current-activity").filter({ visible: true })).toContainText(b);
   });
 
   test("une activité fermée quitte le sélecteur, son historique reste consultable", async ({ page }) => {
@@ -82,11 +82,13 @@ test.describe("activités", () => {
       .locator(`[data-testid=activity-card][data-name="${name}"]`)
       .getByRole("button", { name: "Vendre pour cette activité" })
       .click();
-    await expect(page.getByTestId("current-activity")).toContainText(name);
+    await expect(page.getByTestId("current-activity").filter({ visible: true })).toContainText(name);
 
     await sql`UPDATE activities SET is_open = false WHERE id = ${id}`;
     await page.reload();
-    await expect(page.getByTestId("current-activity")).toContainText("Aucune activité choisie");
+    await expect(page.getByTestId("current-activity").filter({ visible: true })).toContainText(
+      "Aucune activité choisie",
+    );
     await page.goto("/activities");
     await expect(page.locator(`[data-testid=activity-card][data-name="${name}"]`)).toHaveCount(0);
     const row = page.locator(`[data-testid=activity-other][data-name="${name}"]`);

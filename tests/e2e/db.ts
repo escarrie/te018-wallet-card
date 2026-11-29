@@ -30,3 +30,40 @@ export async function insertCard(
     INSERT INTO cards (uid, number, status) VALUES (${uid}, ${number}, ${opts.status ?? "active"}) RETURNING id`;
   return { id: card.id, uid, number };
 }
+
+/** Carte active avec un solde cohérent avec le journal (recharge initiale) et un détenteur. */
+export async function insertFundedCard(balanceCents: number, opts: { firstName?: string; createdAt?: Date } = {}) {
+  const [member] = await sql<{ id: string }[]>`
+    INSERT INTO members (first_name, last_name, section, parent_name, parent_phone)
+    VALUES (${opts.firstName ?? "Léo"}, 'Dubois', 'eclaireurs', 'Sophie Dubois', '0470123456') RETURNING id`;
+  const uid = randomUid();
+  const number = uniqueNumber();
+  const createdAt = opts.createdAt ?? new Date();
+  const [card] = await sql<{ id: string }[]>`
+    INSERT INTO cards (uid, number, status, member_id, balance_cents, last_used_at, created_at)
+    VALUES (${uid}, ${number}, 'active', ${member.id}, ${balanceCents}, ${createdAt}, ${createdAt}) RETURNING id`;
+  if (balanceCents > 0) {
+    await sql`INSERT INTO transactions (card_id, type, amount_cents, balance_after_cents, payment_method, created_at)
+      VALUES (${card.id}, 'topup', ${balanceCents}, ${balanceCents}, 'cash', ${createdAt})`;
+  }
+  return { id: card.id, uid, number };
+}
+
+/** Activité ouverte avec des produits (catégorie dédiée). */
+export async function insertActivityWithProducts(name: string, products: { name: string; priceCents: number }[]) {
+  const [cat] = await sql<
+    { id: string }[]
+  >`INSERT INTO categories (name, sort_order, color) VALUES (${`Cat ${name}`}, 0, 'blue') RETURNING id`;
+  const [activity] = await sql<
+    { id: string }[]
+  >`INSERT INTO activities (name, section, is_open) VALUES (${name}, 'eclaireurs', true) RETURNING id`;
+  const ids: string[] = [];
+  for (const p of products) {
+    const [row] = await sql<
+      { id: string }[]
+    >`INSERT INTO products (category_id, name, price_cents, cost_cents) VALUES (${cat.id}, ${p.name}, ${p.priceCents}, 0) RETURNING id`;
+    await sql`INSERT INTO activity_products (activity_id, product_id) VALUES (${activity.id}, ${row.id})`;
+    ids.push(row.id);
+  }
+  return { activityId: activity.id, productIds: ids };
+}

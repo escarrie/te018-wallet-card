@@ -131,7 +131,10 @@ export function ProductsManager({
           title="Aucune catégorie"
           description="Créez d'abord une catégorie (Boissons, Snacks…) pour y ranger vos produits."
           actions={
-            <Link href="/categories" className="flex h-12 items-center rounded-lg bg-primary px-5 font-bold text-white">
+            <Link
+              href="/categories"
+              className="flex h-12 items-center justify-center rounded-lg bg-primary px-5 font-bold text-white"
+            >
               Créer une catégorie
             </Link>
           }

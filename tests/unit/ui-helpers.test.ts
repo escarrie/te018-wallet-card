@@ -57,3 +57,20 @@ describe("catalogue (affichage)", async () => {
     expect(categoryColor("red").fg).toBe("#9F1239");
   });
 });
+
+describe("uuidv4 (repli hors contexte sécurisé)", async () => {
+  const { uuidv4 } = await import("@/lib/uuid");
+  it("format v4, même sans crypto.randomUUID", () => {
+    const re = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(uuidv4()).toMatch(re);
+    const original = globalThis.crypto.randomUUID;
+    Object.defineProperty(globalThis.crypto, "randomUUID", { value: undefined, configurable: true });
+    try {
+      const ids = new Set(Array.from({ length: 50 }, () => uuidv4()));
+      expect(ids.size).toBe(50);
+      for (const id of ids) expect(id).toMatch(re);
+    } finally {
+      Object.defineProperty(globalThis.crypto, "randomUUID", { value: original, configurable: true });
+    }
+  });
+});
