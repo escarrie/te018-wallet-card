@@ -167,6 +167,20 @@ test.describe("paramètres", () => {
     await sql`UPDATE settings SET value = '0'::jsonb WHERE key = 'card_cost_cents'`;
   });
 
+  test("mise en page tablette / PC (maquette TabParametres)", async ({ page }, info) => {
+    await page.goto("/settings");
+    const panel = page.getByTestId("context-panel");
+    if (info.project.name === "pc") {
+      await expect(panel).toBeVisible();
+      await expect(panel).toContainText("Une modification ne s'applique qu'aux ventes et échéances futures.");
+    } else {
+      await expect(panel).toBeHidden();
+    }
+    // Champs montant à largeur fixe, quel que soit l'écran.
+    const box = await page.getByLabel("Prix de la carte").locator("..").boundingBox();
+    expect(Math.round(box?.width ?? 0)).toBe(104);
+  });
+
   test("mon compte : mot de passe actuel vérifié", async ({ page }) => {
     await page.goto("/settings");
     await page.getByLabel("Mot de passe actuel").fill("pas-le-bon-mot-de-passe");

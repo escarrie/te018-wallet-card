@@ -1,4 +1,5 @@
 import { AppHeader } from "@/components/app-header";
+import { ScreenLayout } from "@/components/context-panel";
 import { Page } from "@/components/page";
 import { isPlaceholderEmail, requireAdminPage } from "@/server/auth";
 import { getSettings } from "@/server/services/settings";
@@ -12,10 +13,21 @@ export default async function SettingsPage() {
   const settings = await getSettings();
   const email = isPlaceholderEmail(session.user.email) ? "" : session.user.email;
   return (
-    <Page size="narrow" className="lg:max-w-[720px]">
-      <AppHeader title="Paramètres" backHref="/" />
-      <SettingsForm initial={settings} />
-      <AccountSection username={session.user.username ?? ""} email={email} />
-    </Page>
+    // Tablette / PC (maquette TabParametres) : panneau de contexte 380 px + colonne de 680 px.
+    <ScreenLayout
+      context={{
+        kicker: "Administration",
+        title: "Paramètres",
+        subtitle: "Prix des cartes, montant rendu au retour et règles de péremption.",
+        note: "Une modification ne s'applique qu'aux ventes et échéances futures.",
+        tone: "warn",
+      }}
+    >
+      <Page>
+        <AppHeader title="Paramètres" backHref="/" />
+        <SettingsForm initial={settings} />
+        <AccountSection username={session.user.username ?? ""} email={email} />
+      </Page>
+    </ScreenLayout>
   );
 }

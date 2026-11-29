@@ -38,17 +38,18 @@ function EuroRow({
 }) {
   return (
     <label htmlFor={id} className={`flex items-center gap-3 px-4 py-3.5 ${last ? "" : "border-b border-[#EEF0F4]"}`}>
-      <span className="flex flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-bold">{label}</span>
         <span className="text-[13px] text-muted-foreground">{hint}</span>
       </span>
       <span
-        className={`flex h-12 w-[104px] items-center rounded-md border-[1.5px] px-3 ${error ? "border-danger" : "border-[#CDD2DB]"}`}
+        className={`flex h-12 w-[104px] max-w-[104px] shrink-0 items-center rounded-md border-[1.5px] px-3 ${error ? "border-danger" : "border-[#CDD2DB]"}`}
       >
         {prefix && <span className="mr-0.5 font-bold text-muted-foreground">{prefix}</span>}
         <input
           id={id}
           inputMode="decimal"
+          size={6}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={error}

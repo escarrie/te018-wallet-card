@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { sql } from "./db";
+import { sql, insertActivityWithProducts } from "./db";
 
 const uniq = (label: string) => `${label} ${test.info().project.name} ${Date.now() % 100000}`;
 
@@ -96,5 +96,24 @@ test.describe("activités", () => {
     await row.click();
     await expect(page).toHaveURL(new RegExp(`/activities/${id}$`));
     await expect(page.getByLabel("Nom de l'activité")).toHaveValue(name);
+  });
+
+  test("retirer l'activité en cours avec le badge X rouge", async ({ page }) => {
+    const name = `Bar retrait ${Date.now()}`;
+    await insertActivityWithProducts(name, [{ name: "Sirop", priceCents: 100 }]);
+    await page.goto("/activities");
+    await page
+      .locator(`[data-testid=activity-card][data-name="${name}"]`)
+      .getByRole("button", { name: "Vendre pour cette activité" })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+    const banner = page.getByTestId("current-activity").filter({ visible: true });
+    await expect(banner).toContainText(name);
+    await page
+      .getByRole("button", { name: `Retirer l'activité en cours (${name})` })
+      .filter({ visible: true })
+      .click();
+    await expect(banner).toContainText("Aucune activité choisie");
+    await expect(page).toHaveURL(/\/$/);
   });
 });

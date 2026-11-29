@@ -22,6 +22,13 @@ export async function saveActivityAction(id: string | null, input: ActivityInput
 }
 
 /** Choix de l'activité où vend cet appareil (refusé si l'activité est fermée). */
+/** Retire l'activité en cours de cet appareil (badge X du bandeau « Activité en cours »). */
+export async function clearActivityAction() {
+  await requireAdmin();
+  await setCurrentActivityCookie(null);
+  revalidatePath("/", "layout");
+}
+
 export async function selectActivityAction(formData: FormData) {
   await requireAdmin();
   const id = z.string().uuid().parse(formData.get("activityId"));
