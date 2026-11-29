@@ -21,12 +21,16 @@ test.describe("scanner (lecteur USB clavier)", () => {
     await expect(page).toHaveURL(new RegExp(`/cards/unknown\\?uid=${uid.toLowerCase()}`));
   });
 
-  test("carte connue → fiche ; carte bloquée → alerte", async ({ page }) => {
+  test("carte active → vente ; carte en stock → fiche ; carte bloquée → alerte", async ({ page }) => {
     const active = await insertCard();
+    const stock = await insertCard({ status: "in_stock" });
     const blocked = await insertCard({ status: "blocked" });
     await page.goto("/scan");
     await usbScan(page, active.uid.toUpperCase().match(/../g)!.join(":"));
-    await expect(page).toHaveURL(new RegExp(`/cards/${active.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/cards/${active.id}/sell$`));
+    await page.goto("/scan");
+    await usbScan(page, stock.uid);
+    await expect(page).toHaveURL(new RegExp(`/cards/${stock.id}$`));
     await page.goto("/scan");
     await usbScan(page, blocked.uid);
     await expect(page).toHaveURL(new RegExp(`/cards/${blocked.id}/blocked$`));
@@ -50,7 +54,7 @@ test.describe("scanner (lecteur USB clavier)", () => {
     await page.goto("/");
     await expect(page.getByTestId("scanner-listener")).toBeAttached();
     await usbScan(page, card.uid);
-    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}/sell$`));
   });
 
   test("une saisie dans un champ de recherche n'est pas interceptée", async ({ page }) => {
@@ -65,7 +69,7 @@ test.describe("scanner (lecteur USB clavier)", () => {
 });
 
 test.describe("saisie manuelle du numéro", () => {
-  test("numéro existant → fiche ; inconnu → message", async ({ page }) => {
+  test("numéro existant → vente ; inconnu → message", async ({ page }) => {
     const card = await insertCard();
     await page.goto("/scan");
     await page.getByRole("button", { name: "Saisir le numéro à la main" }).click();
@@ -74,7 +78,7 @@ test.describe("saisie manuelle du numéro", () => {
     await expect(appAlert(page)).toContainText("introuvable");
     await page.getByLabel("Numéro de la carte").fill(`#${card.number}`);
     await page.getByRole("button", { name: "Ouvrir" }).click();
-    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}/sell$`));
   });
 
   test("/cards/find : redirection ou « carte introuvable »", async ({ page }) => {
@@ -87,7 +91,7 @@ test.describe("saisie manuelle du numéro", () => {
 });
 
 test.describe("Web NFC (simulé)", () => {
-  test("lecture NFC → fiche de la carte", async ({ page }) => {
+  test("lecture NFC → vente de produits", async ({ page }) => {
     const card = await insertCard();
     const serial = card.uid.match(/../g)!.join(":");
     await page.addInitScript((serialNumber) => {
@@ -105,7 +109,7 @@ test.describe("Web NFC (simulé)", () => {
     await page.goto("/scan");
     await expect(page.getByTestId("scan-screen")).toHaveAttribute("data-mode", "webnfc");
     await expect(page.getByText("NFC actif")).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}$`));
+    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}/sell$`));
   });
 
   test("permission refusée → écran NFC indisponible avec explication", async ({ page }) => {
