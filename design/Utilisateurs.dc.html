@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Gestion des utilisateurs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:{{rootW}};min-height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:14px;font-family:Inter,system-ui,sans-serif;color:#161B26">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Parametres.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column"><h1 style="margin:0;font-size:20px;font-weight:700">Utilisateurs</h1><span style="font-size:13px;color:#5B6372">Réservé au staff d'unité</span></div>
+    <a href="UtilisateurForm.dc.html" style="height:44px;padding:0 14px;border-radius:14px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;font-weight:700;font-size:14px;text-decoration:none">+ Inviter</a>
+  </header>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div style="background:#1B3A8F;color:#FFFFFF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#D5DEF7">Staff d'unité</span><span style="font-size:24px;font-weight:800">3</span><span style="font-size:12px;color:#D5DEF7">accès complet</span></div>
+    <div style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#5B6372">Animateurs</span><span style="font-size:24px;font-weight:800">11</span><span style="font-size:12px;color:#5B6372">caisse et cartes</span></div>
+  </div>
+
+  <div role="tablist" aria-label="Filtrer par rôle" style="display:flex;gap:8px">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button role="tab" onClick="{{t.pick}}" style="height:40px;padding:0 14px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer;{{t.style}}">{{t.label}}</button>
+    </sc-for>
+  </div>
+
+  <ul style="list-style:none;margin:0;padding:0;background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;overflow:hidden">
+    <sc-for list="{{users}}" as="u" hint-placeholder-count="7">
+      <li style="border-bottom:1px solid #EEF0F4">
+        <a href="UtilisateurForm.dc.html" style="display:flex;align-items:center;gap:12px;padding:12px 14px;color:#161B26;text-decoration:none;opacity:{{u.op}}">
+          <span style="width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none;{{u.avatar}}">{{u.initials}}</span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="font-weight:700;font-size:15px">{{u.name}}</span>
+            <span style="font-size:12px;color:#5B6372;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{u.meta}}</span>
+          </div>
+          <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;{{u.badge}}">{{u.role}}</span>
+        </a>
+      </li>
+    </sc-for>
+  </ul>
+
+  <section style="background:#FFFFFF;border:1px solid #E1E4EA;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.45">
+    <h2 style="margin:0;font-size:15px;font-weight:700">Qui peut faire quoi ?</h2>
+    <div style="display:flex;gap:10px"><span style="padding:3px 8px;border-radius:999px;background:#1B3A8F;color:#FFFFFF;font-size:11px;font-weight:700;height:fit-content;white-space:nowrap">Staff d'unité</span><span style="color:#3B4456">Tout, y compris paramètres, prix, utilisateurs, reversements à l'unité et exports.</span></div>
+    <div style="display:flex;gap:10px"><span style="padding:3px 8px;border-radius:999px;background:#E8EDFB;color:#1B3A8F;font-size:11px;font-weight:700;height:fit-content;white-space:nowrap">Animateur</span><span style="color:#3B4456">Caisse : vendre, recharger, débiter, vendre une carte, bloquer, transférer, clôturer. Consulte cartes et historique.</span></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { t: 'all' }; }
+  _rv() {
+    const staff = { role: "Staff d'unité", badge: 'background:#1B3A8F;color:#FFFFFF;', avatar: 'background:#1B3A8F;color:#FFFFFF;' };
+    const anim = { role: 'Animateur', badge: 'background:#E8EDFB;color:#1B3A8F;', avatar: 'background:#E8EDFB;color:#1B3A8F;' };
+    const all = [
+      { ...staff, k: 'staff', initials: 'CA', name: 'Castor (vous)', meta: 'castor@te018.be · en ligne', op: '1' },
+      { ...staff, k: 'staff', initials: 'HI', name: 'Hibou', meta: 'Trésorier · il y a 2 h', op: '1' },
+      { ...staff, k: 'staff', initials: 'MA', name: 'Marmotte', meta: 'Animatrice d’unité · hier', op: '1' },
+      { ...anim, k: 'anim', initials: 'FA', name: 'Faucon', meta: 'Pionniers · Bar Pio · il y a 20 min', op: '1' },
+      { ...anim, k: 'anim', initials: 'EC', name: 'Écureuil', meta: 'Éclaireurs · il y a 3 j', op: '1' },
+      { ...anim, k: 'anim', initials: 'KO', name: 'Koala', meta: 'Louveteaux · invitation envoyée', op: '1' },
+      { ...anim, k: 'anim', initials: 'RA', name: 'Raton', meta: 'Baladins · compte désactivé', op: '.5' }
+    ];
+    return {
+      tabs: [['all', 'Tous'], ['staff', "Staff d'unité"], ['anim', 'Animateurs']].map(([id, label]) => ({ label, pick: () => this.setState({ t: id }),
+        style: this.state.t === id ? 'background:#161B26;color:#FFFFFF;border:1.5px solid #161B26;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })),
+      users: all.filter((u) => this.state.t === 'all' || u.k === this.state.t)
+    };
+  }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '1100px' }); }
+}
+</script>
+</body>
+</html>

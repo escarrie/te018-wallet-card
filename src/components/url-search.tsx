@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { cn } from "@/lib/utils";
 
 function useUrlPatch() {
   const router = useRouter();
@@ -19,8 +20,18 @@ function useUrlPatch() {
   return { patch, pending, params };
 }
 
-/** Recherche (carte #042, détenteur, produit, motif) : appliquée à la validation ou après une courte pause. */
-export function HistorySearch({ initial, placeholder }: { initial: string; placeholder: string }) {
+/** Recherche dans l'URL (`?q=`) : appliquée à la validation ou quand le champ perd le focus (historique, liste des cartes). */
+export function UrlSearch({
+  initial,
+  placeholder,
+  label = "Rechercher une carte",
+  className,
+}: {
+  initial: string;
+  placeholder: string;
+  label?: string;
+  className?: string;
+}) {
   const { patch, pending } = useUrlPatch();
   const [value, setValue] = useState(initial);
   return (
@@ -30,7 +41,10 @@ export function HistorySearch({ initial, placeholder }: { initial: string; place
         e.preventDefault();
         patch("q", value.trim() || null);
       }}
-      className="flex h-12 min-w-0 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-[#CDD2DB] bg-surface px-3.5 lg:h-11 lg:flex-[2_1_240px] lg:rounded-xl"
+      className={cn(
+        "flex h-12 min-w-0 shrink-0 items-center gap-2.5 rounded-[14px] border-[1.5px] border-[#CDD2DB] bg-surface px-3.5",
+        className,
+      )}
     >
       <Search className="size-[18px] shrink-0 text-muted-foreground" aria-hidden />
       <input
@@ -38,7 +52,7 @@ export function HistorySearch({ initial, placeholder }: { initial: string; place
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => value.trim() !== initial && patch("q", value.trim() || null)}
-        aria-label="Rechercher une carte"
+        aria-label={label}
         aria-busy={pending}
         placeholder={placeholder}
         data-scanner-ignore
