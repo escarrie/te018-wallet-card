@@ -42,6 +42,7 @@ export async function insertFundedCard(balanceCents: number, opts: { firstName?:
   const [card] = await sql<{ id: string }[]>`
     INSERT INTO cards (uid, number, status, member_id, balance_cents, last_used_at, created_at)
     VALUES (${uid}, ${number}, 'active', ${member.id}, ${balanceCents}, ${createdAt}, ${createdAt}) RETURNING id`;
+  await sql`INSERT INTO card_assignments (card_id, member_id, assigned_at) VALUES (${card.id}, ${member.id}, ${createdAt})`;
   if (balanceCents > 0) {
     await sql`INSERT INTO transactions (card_id, type, amount_cents, balance_after_cents, payment_method, created_at)
       VALUES (${card.id}, 'topup', ${balanceCents}, ${balanceCents}, 'cash', ${createdAt})`;

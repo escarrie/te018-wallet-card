@@ -73,6 +73,29 @@ export function CardDetailView({
           </div>
         </div>
       )}
+      {card.status === "blocked" && (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-2xl border border-[#F3B8B0] bg-danger-soft p-3.5 text-sm text-[#7A1A12]"
+        >
+          <b className="flex items-center gap-2 text-[15px]">
+            <AlertTriangle className="size-[20px]" aria-hidden />
+            Carte bloquée : aucune vente possible
+          </b>
+          {card.balanceCents > 0 && (
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              {card.member && (
+                <Link href={`/cards/${card.id}/replace`} className="font-bold text-primary">
+                  Nouvelle carte + transfert
+                </Link>
+              )}
+              <Link href={`/transfer?from=${card.id}`} className="font-bold text-primary">
+                Transférer le solde
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
       {card.status === "expired" && (
         <div
           role="alert"
