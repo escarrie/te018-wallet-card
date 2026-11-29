@@ -1,0 +1,98 @@
+# Exemple de déploiement en production.
+#   cp .env.prod.example .env.prod   (puis remplir les secrets)
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+# Base vide au premier démarrage : migrations + seed (`admin` / `admin`), changement des identifiants imposé.
+name: scout-wallet
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://${POSTGRES_USER:-scout}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requis}@db:5432/${POSTGRES_DB:-scout_wallet}
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET requis}
+  BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL requis (https://…)}
+  ENFORCE_CREDENTIALS_CHANGE: ${ENFORCE_CREDENTIALS_CHANGE:-}
+  READER_UID_FORMAT: ${READER_UID_FORMAT:-hex}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  MAIL_FROM: ${MAIL_FROM:-Caisse TE018 <no-reply@example.be>}
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET_NAME: ${S3_BUCKET_NAME:-}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+  S3_PATH_STYLE: ${S3_PATH_STYLE:-true}
+  UPLOADS_DIR: /app/data/uploads
+  CRON_SECRET: ${CRON_SECRET:?CRON_SECRET requis}
+  TZ: Europe/Brussels
+
+services:
+  app:
+    image: ${DOCKER_REGISTRY:-registry.escarrie.eu}/scout-wallet:${APP_TAG:-latest}
+    restart: unless-stopped
+    environment: *app-env
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-3000}:3000" # derrière un reverse proxy HTTPS (Caddy / Traefik)
+    volumes:
+      - uploads:/app/data/uploads # photos produits si S3 n'est pas configuré
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/login >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-scout}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-scout_wallet}
+      TZ: Europe/Brussels
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scout} -d ${POSTGRES_DB:-scout_wallet}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Tâches planifiées (même image) : péremption à 02:00, sauvegarde pg_dump à 03:00 (Europe/Brussels).
+  cron:
+    image: ${DOCKER_REGISTRY:-registry.escarrie.eu}/scout-wallet:${APP_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      APP_URL: http://app:3000
+      BACKUP_DIR: /backups
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+    command:
+      ["sh", "-c", "sh scripts/run-daily-jobs.sh --loop & RUN_AT=03:00 sh scripts/run-database-backup.sh --loop & wait"]
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Optionnel : stockage S3 des photos (sinon volume `uploads`). `--profile minio`
+  minio:
+    image: minio/minio:latest
+    profiles: ["minio"]
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-scout}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-change-me-minio}
+    volumes:
+      - minio:/data
+
+volumes:
+  pgdata:
+  uploads:
+  minio:
