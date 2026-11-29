@@ -30,6 +30,17 @@ describe("clôture : montants à rendre", async () => {
       closeTotals({ motive: "returned", destination: "refund", balanceCents: 1350, returnRefundCents: 100 }),
     ).toEqual({ reprise: 100, refund: 1350, toUnit: 0, total: 1450 });
   });
+  it("carte gravée rendue : caution non rendue, seul le solde est remboursé", () => {
+    expect(
+      closeTotals({
+        motive: "returned",
+        destination: "refund",
+        balanceCents: 1350,
+        returnRefundCents: 100,
+        engraved: true,
+      }),
+    ).toEqual({ reprise: 0, refund: 1350, toUnit: 0, total: 1350 });
+  });
   it("départ, solde reversé à l'unité → rien à rendre", () => {
     expect(closeTotals({ motive: "left", destination: "unit", balanceCents: 1350, returnRefundCents: 100 })).toEqual({
       reprise: 0,

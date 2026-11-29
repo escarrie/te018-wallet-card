@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { SECTION_LABELS, SECTIONS, type Section } from "@/lib/domain";
+import { SECTION_LABELS, SECTIONS, type Section, toggleSection } from "@/lib/domain";
 import { formatBelgianPhone } from "@/lib/member";
 import { cn } from "@/lib/utils";
 import { updateMemberAction } from "./actions";
@@ -15,7 +15,7 @@ interface MemberValues {
   firstName: string;
   lastName: string;
   totem: string | null;
-  section: Section | null;
+  sections: Section[];
   parentName: string | null;
   parentPhone: string | null;
   parentEmail: string | null;
@@ -28,7 +28,7 @@ export function MemberForm({ cardId, memberId, initial }: { cardId: string; memb
     firstName: initial.firstName,
     lastName: initial.lastName,
     totem: initial.totem ?? "",
-    section: (initial.section ?? "") as Section | "",
+    sections: initial.sections ?? [],
     parentName: initial.parentName ?? "",
     parentPhone: initial.parentPhone ? formatBelgianPhone(initial.parentPhone) : "",
     parentEmail: initial.parentEmail ?? "",
@@ -44,7 +44,7 @@ export function MemberForm({ cardId, memberId, initial }: { cardId: string; memb
         e.preventDefault();
         setErrors({});
         start(async () => {
-          const res = await updateMemberAction(cardId, memberId, { ...v, section: v.section || undefined });
+          const res = await updateMemberAction(cardId, memberId, v);
           if (!res.ok) {
             setErrors(res.fieldErrors ?? { form: res.error });
             return;
@@ -90,11 +90,11 @@ export function MemberForm({ cardId, memberId, initial }: { cardId: string; memb
               <button
                 key={s}
                 type="button"
-                aria-pressed={v.section === s}
-                onClick={() => set({ section: v.section === s ? "" : s })}
+                aria-pressed={v.sections.includes(s)}
+                onClick={() => set({ sections: toggleSection(v.sections, s) })}
                 className={cn(
                   "h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold",
-                  v.section === s ? "border-primary bg-primary text-white" : "border-[#CDD2DB] bg-surface",
+                  v.sections.includes(s) ? "border-primary bg-primary text-white" : "border-[#CDD2DB] bg-surface",
                 )}
               >
                 {SECTION_LABELS[s]}

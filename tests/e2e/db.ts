@@ -34,8 +34,8 @@ export async function insertCard(
 /** Carte active avec un solde cohérent avec le journal (recharge initiale) et un détenteur. */
 export async function insertFundedCard(balanceCents: number, opts: { firstName?: string; createdAt?: Date } = {}) {
   const [member] = await sql<{ id: string }[]>`
-    INSERT INTO members (first_name, last_name, section, parent_name, parent_phone)
-    VALUES (${opts.firstName ?? "Léo"}, 'Dubois', 'eclaireurs', 'Sophie Dubois', '0470123456') RETURNING id`;
+    INSERT INTO members (first_name, last_name, sections, parent_name, parent_phone)
+    VALUES (${opts.firstName ?? "Léo"}, 'Dubois', '{eclaireurs}', 'Sophie Dubois', '0470123456') RETURNING id`;
   const uid = randomUid();
   const number = uniqueNumber();
   const createdAt = opts.createdAt ?? new Date();

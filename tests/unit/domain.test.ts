@@ -47,3 +47,17 @@ describe("dates", () => {
     expect(addMonths(new Date(2024, 10, 10), 24).getFullYear()).toBe(2026);
   });
 });
+
+describe("sections multiples", async () => {
+  const { formatSections, toggleSection } = await import("@/lib/domain");
+  it("formate dans l'ordre de l'unité", () => {
+    expect(formatSections(["pionniers", "baladins"])).toBe("Baladins, Pionniers");
+    expect(formatSections([])).toBe("");
+    expect(formatSections(null)).toBe("");
+  });
+  it("ajoute / retire une section en gardant l'ordre", () => {
+    expect(toggleSection([], "eclaireurs")).toEqual(["eclaireurs"]);
+    expect(toggleSection(["pionniers"], "baladins")).toEqual(["baladins", "pionniers"]);
+    expect(toggleSection(["baladins", "pionniers"], "baladins")).toEqual(["pionniers"]);
+  });
+});

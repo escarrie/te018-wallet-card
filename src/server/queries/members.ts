@@ -14,7 +14,7 @@ export async function searchMembers(q: string, limit = 8) {
       firstName: members.firstName,
       lastName: members.lastName,
       totem: members.totem,
-      section: members.section,
+      sections: members.sections,
       parentName: members.parentName,
       activeCards: sql<number>`(select count(*)::int from cards c where c.member_id = "members"."id" and c.status = 'active')`,
     })

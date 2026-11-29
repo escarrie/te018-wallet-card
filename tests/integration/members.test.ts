@@ -16,7 +16,7 @@ describe("membres", () => {
       firstName: "Inès",
       lastName: "Lambert",
       totem: "Hirondelle",
-      section: "louveteaux",
+      sections: ["louveteaux", "staff"],
     });
     expect(await searchMembers("i")).toEqual([]);
     expect((await searchMembers("hiron")).map((m) => m.firstName)).toEqual(["Inès"]);

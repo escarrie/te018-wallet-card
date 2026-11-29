@@ -27,7 +27,7 @@ const base: CardListItem = {
   firstName: "Léo",
   lastName: "Dubois",
   totem: "Renard",
-  section: "eclaireurs",
+  sections: ["eclaireurs"],
 };
 
 describe("parseCardListParams / cardListQuery", () => {
@@ -82,7 +82,7 @@ describe("libellés de ligne", () => {
     ).toBe("Éclaireurs · perdue le 27/11/2026");
     expect(
       cardMetaLabel(
-        { ...base, status: "in_stock", engraved: false, section: null, closedAt: new Date("2026-11-28T10:00:00Z") },
+        { ...base, status: "in_stock", engraved: false, sections: [], closedAt: new Date("2026-11-28T10:00:00Z") },
         now,
       ),
     ).toBe("Non gravée · rendue le 28/11/2026");

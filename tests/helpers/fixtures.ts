@@ -29,7 +29,7 @@ export async function makeCard(userId: string, balanceCents = 0, opts: { engrave
     {
       uid: randomUid(),
       number,
-      member: { firstName: "Léo", lastName: `Dubois${number}`, section: "eclaireurs" },
+      member: { firstName: "Léo", lastName: `Dubois${number}`, sections: ["eclaireurs"] },
       engraved: opts.engraved ?? false,
       engravingText: opts.engraved ? `#${number} Léo` : undefined,
       initialTopupCents: balanceCents,

@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/live-refresh";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { CardDetailView } from "@/components/card/card-detail-view";
@@ -22,6 +23,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/car
   const [previous, settings] = closed ? await Promise.all([lastEndedAssignment(id), getSettings()]) : [null, null];
   return (
     <CaisseLayout panel={<CaissePanel activity={activity} recent={recent} currentCardId={card.id} />}>
+      <LiveRefresh />
       <CardDetailView
         card={card}
         previous={previous}

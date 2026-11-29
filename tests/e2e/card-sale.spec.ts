@@ -31,7 +31,10 @@ test.describe("vente d'une carte", () => {
     // 6.3 Jeune + parent (téléphone invalide d'abord)
     await page.getByLabel("Prénom").fill("Inès");
     await page.getByLabel("Nom", { exact: true }).fill("Lambert");
+    // Une carte peut être liée à plusieurs sections.
     await page.getByRole("button", { name: "Louveteaux" }).click();
+    await page.getByRole("button", { name: "Staff d'Unité" }).click();
+    await expect(page.getByRole("button", { name: "Louveteaux" })).toHaveAttribute("aria-pressed", "true");
     await page.getByLabel("Nom du parent").fill("Claire Lambert");
     await page.getByLabel("Téléphone").fill("123");
     await page.getByRole("button", { name: "Continuer" }).click();
@@ -63,6 +66,10 @@ test.describe("vente d'une carte", () => {
     >`SELECT id, balance_cents, engraved FROM cards WHERE number = ${number}`;
     expect(cards).toHaveLength(1);
     expect(cards[0]).toMatchObject({ balance_cents: 1000, engraved: true });
+    const [member] = await sql<
+      { sections: string[] }[]
+    >`SELECT m.sections::text[] AS sections FROM members m JOIN cards c ON c.member_id = m.id WHERE c.number = ${number}`;
+    expect(member.sections).toEqual(["louveteaux", "staff"]);
     const tx = await sql<
       { type: string; amount_cents: number }[]
     >`SELECT type, amount_cents FROM transactions WHERE card_id = ${cards[0].id} ORDER BY type`;

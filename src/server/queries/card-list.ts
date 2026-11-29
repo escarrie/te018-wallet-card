@@ -61,7 +61,7 @@ export async function listCards(p: CardListParams, now: Date = new Date()) {
         firstName: members.firstName,
         lastName: members.lastName,
         totem: members.totem,
-        section: members.section,
+        sections: members.sections,
       })
       .from(cards)
       .leftJoin(members, eq(members.id, cards.memberId))
@@ -89,6 +89,7 @@ export async function listCards(p: CardListParams, now: Date = new Date()) {
     return {
       ...r,
       lastActivity,
+      sections: r.sections ?? [],
       expiring: Boolean(r.expiring),
       expiresAt: r.expiring ? addMonths(lastActivity, s.expiry_months) : null,
     };

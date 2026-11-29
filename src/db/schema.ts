@@ -113,7 +113,11 @@ export const members = pgTable(
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull(),
     totem: text("totem"),
-    section: sectionEnum("section"),
+    /** Sections du membre (une carte peut être liée à plusieurs sections : fratrie, animateur…). */
+    sections: sectionEnum("sections")
+      .array()
+      .notNull()
+      .default(sql`'{}'::section[]`),
     parentName: text("parent_name"),
     parentPhone: text("parent_phone"),
     parentEmail: text("parent_email"),

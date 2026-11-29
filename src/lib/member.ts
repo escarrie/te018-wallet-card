@@ -35,7 +35,7 @@ export const newMemberSchema = z.object({
   firstName: z.string().trim().min(1, "Le prénom est obligatoire").max(60),
   lastName: z.string().trim().min(1, "Le nom est obligatoire").max(60),
   totem: optionalText(40),
-  section: z.enum(SECTIONS).optional(),
+  sections: z.array(z.enum(SECTIONS)).max(SECTIONS.length).default([]),
   parentName: optionalText(120),
   parentPhone: z
     .string()

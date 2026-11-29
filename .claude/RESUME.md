@@ -7,7 +7,7 @@
 ## État actuel
 
 - **Tous les plans sont terminés** : 01 (setup + auth), 00 (design system), 02 (données + services), 03 (scanner), 08 (catalogue + paramètres), 07 (activités), 04 (caisse), 05 (vente de carte), 06 (blocage / transfert / clôture), 09 (tableau de bord / historique / péremption), 10 (PWA / tablette / déploiement), 11 (coût d'achat des cartes), 12 (retrait de l'activité en cours, Paramètres tablette), 13 (le scan ouvre la vente de produits), 14 (liste des cartes), fusionnés dans `main`.
-- **Plan en cours** : aucun. **Prochain : 15 (gestion des utilisateurs)**, en attente des réponses aux « Questions à trancher » du plan (il remplace la décision 3, compte admin unique).
+- **Plan en cours** : aucun. Plans 16 (actualisation en direct, SSE + LISTEN/NOTIFY) et 17 (sections multiples, caution des cartes gravées) livrés et fusionnés dans `main` (POC : suite e2e complète et image de prod non vérifiées pour le 16). À faire ensuite : 15 (utilisateurs) et 18 (sauvegarde / restauration), chacun en attente des « Questions à trancher » de son plan.
 - Derniers résultats : `make diagnostic` OK (unitaires + intégration), `make e2e` OK (mobile, tablette, PC).
 - Ordre suivi : 01 → 00 → 02 → 03 → 08 → 07 → 04 → 05 → 06 → 09 → 10 (08 avant 07, 07 avant 04 pour éviter le mock du sélecteur d'activité).
 - Branches : une par plan (`feat/NN-…`), fusionnées localement dans `main` (`--no-ff`). Pas de remote configuré.

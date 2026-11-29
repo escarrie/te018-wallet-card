@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/live-refresh";
 import { CreditCard, Plus } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
@@ -109,7 +110,8 @@ export default async function CardsPage({ searchParams }: PageProps<"/cards">) {
         tone: "warn",
       }}
     >
-      <Page gap="gap-3">
+      <Page size="wide" gap="gap-3 lg:gap-4">
+        <LiveRefresh />
         <AppHeader
           title="Cartes"
           subtitle={summary}
@@ -128,7 +130,10 @@ export default async function CardsPage({ searchParams }: PageProps<"/cards">) {
 
         <UrlSearch key={params.q} initial={params.q} placeholder="Numéro, prénom, totem, parent…" />
 
-        <nav aria-label="Filtrer par statut" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-0.5 md:mx-0 md:px-0">
+        <nav
+          aria-label="Filtrer par statut"
+          className="-mx-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 py-0.5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
+        >
           {CARD_FILTERS.map((f) => {
             const active = params.filter === f;
             return (
@@ -159,7 +164,10 @@ export default async function CardsPage({ searchParams }: PageProps<"/cards">) {
             }
           />
         ) : (
-          <ul className="flex flex-col gap-2" aria-label="Cartes">
+          <ul
+            className="grid grid-cols-1 gap-2 md:grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] lg:gap-3"
+            aria-label="Cartes"
+          >
             {items.map((c) => (
               <CardRow key={c.id} card={c} now={now} />
             ))}
