@@ -1,6 +1,6 @@
 import { ArrowLeft, Settings } from "lucide-react";
 import { UnitLogo } from "@/components/brand";
-import { IconLink } from "@/components/icon-button";
+import { IconButton, IconLink } from "@/components/icon-button";
 
 /** En-tête d'écran : bouton retour, titre (+ sous-titre), action à droite. */
 export function AppHeader({
@@ -8,17 +8,25 @@ export function AppHeader({
   subtitle,
   backHref,
   backLabel = "Retour",
+  onBack,
   right,
 }: {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   backHref?: string;
   backLabel?: string;
+  /** Retour géré côté client (étape précédente d'un parcours) ; prioritaire sur `backHref`. */
+  onBack?: () => void;
   right?: React.ReactNode;
 }) {
   return (
     <header className="flex items-center gap-3">
-      {backHref && (
+      {onBack && (
+        <IconButton label="Étape précédente" onClick={onBack}>
+          <ArrowLeft className="size-[22px]" aria-hidden />
+        </IconButton>
+      )}
+      {!onBack && backHref && (
         <IconLink href={backHref} label={backLabel}>
           <ArrowLeft className="size-[22px]" aria-hidden />
         </IconLink>

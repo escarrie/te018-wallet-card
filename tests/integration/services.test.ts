@@ -492,3 +492,41 @@ describe("verifyBalances", () => {
     ]);
   });
 });
+
+describe("remplacement d'une carte perdue", () => {
+  it("8,40 € : nouvelle carte 3 €, solde transféré, ancienne bloquée à 0 €, un seul encaissement", async () => {
+    const { replaceLostCard } = await import("@/server/services/replace");
+    const old = await makeCard(admin, 840, { number: 31 });
+    await blockCard({ cardId: old.cardId, reason: "lost" }, op(admin));
+    const ctx = op(admin);
+    const r = await replaceLostCard({ oldCardId: old.cardId, uid: randomUid(), number: 57 }, ctx);
+    expect(r).toMatchObject({ transferredCents: 840, balanceCents: 840, totalCashCents: 300, newNumber: 57 });
+    const [o] = await db.select().from(cards).where(eq(cards.id, old.cardId));
+    expect(o).toMatchObject({ status: "blocked", balanceCents: 0 });
+    const [n] = await db.select().from(cards).where(eq(cards.id, r.newCardId));
+    expect(n).toMatchObject({ status: "active", balanceCents: 840, memberId: old.memberId });
+    // Une seule opération : vente de carte + transferts dans le même groupe.
+    const rows = await db.select().from(transactions).where(eq(transactions.groupId, ctx.opId));
+    expect(rows.map((t) => t.type).sort()).toEqual(["card_sale", "transfer_in", "transfer_out"]);
+    const [assignment] = await db.select().from(cardAssignments).where(eq(cardAssignments.cardId, old.cardId));
+    expect(assignment.endReason).toBe("lost");
+    // Rejeu : pas de doublon.
+    const again = await replaceLostCard({ oldCardId: old.cardId, uid: randomUid(), number: 58 }, ctx);
+    expect(again.newCardId).toBe(r.newCardId);
+    expect((await verifyBalances()).discrepancies).toEqual([]);
+  });
+
+  it("refusé si l'ancienne carte n'est pas bloquée ; numéro déjà pris → rien n'est écrit", async () => {
+    const { replaceLostCard } = await import("@/server/services/replace");
+    const old = await makeCard(admin, 500, { number: 40 });
+    await expect(
+      replaceLostCard({ oldCardId: old.cardId, uid: randomUid(), number: 41 }, op(admin)),
+    ).rejects.toMatchObject({ code: "TRANSFER_SOURCE_INVALID" });
+    await blockCard({ cardId: old.cardId, reason: "stolen" }, op(admin));
+    await expect(
+      replaceLostCard({ oldCardId: old.cardId, uid: randomUid(), number: 40 }, op(admin)),
+    ).rejects.toMatchObject({ code: "DUPLICATE_NUMBER" });
+    expect(await balanceOf(old.cardId)).toBe(500);
+    expect(await db.select().from(cards)).toHaveLength(1);
+  });
+});

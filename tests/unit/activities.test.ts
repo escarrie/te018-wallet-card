@@ -22,3 +22,20 @@ describe("activités", () => {
     expect(sectionBadge(null).label).toBe("Unité");
   });
 });
+
+describe("clôture : montants à rendre", async () => {
+  const { closeTotals } = await import("@/lib/card-lifecycle");
+  it("carte rendue, 13,50 € remboursés → 14,50 €", () => {
+    expect(
+      closeTotals({ motive: "returned", destination: "refund", balanceCents: 1350, returnRefundCents: 100 }),
+    ).toEqual({ reprise: 100, refund: 1350, toUnit: 0, total: 1450 });
+  });
+  it("départ, solde reversé à l'unité → rien à rendre", () => {
+    expect(closeTotals({ motive: "left", destination: "unit", balanceCents: 1350, returnRefundCents: 100 })).toEqual({
+      reprise: 0,
+      refund: 0,
+      toUnit: 1350,
+      total: 0,
+    });
+  });
+});

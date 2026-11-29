@@ -29,7 +29,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 03 | [Scanner NFC / USB & normalisation UID](done/03-scanner-nfc.md) | 01 |
 | 04 | [Accueil, scan, fiche carte, recharge, vente](done/04-flux-carte-operations.md) | 00, 02, 03 |
 | 05 | [Création / vente / réattribution de carte](done/05-creation-vente-carte.md) | 04 |
-| 06 | [Blocage, carte perdue, transfert, clôture](todo/06-blocage-transfert-cloture.md) | 04, 05 |
+| 06 | [Blocage, carte perdue, transfert, clôture](done/06-blocage-transfert-cloture.md) | 04, 05 |
 | 07 | [Activités (points de vente)](done/07-activites.md) | 02, 08 |
 | 08 | [Catégories, produits, paramètres](done/08-catalogue-parametres.md) | 00, 02 |
 | 09 | [Tableau de bord, historique, péremption](todo/09-dashboard-historique-peremption.md) | 02, 04 |

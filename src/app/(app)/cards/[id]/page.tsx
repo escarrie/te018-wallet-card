@@ -10,13 +10,14 @@ import { getSettings } from "@/server/services/settings";
 
 export const metadata = { title: "Fiche carte" };
 
-export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
+export default async function CardPage({ params, searchParams }: PageProps<"/cards/[id]">) {
   await requireAdminPage();
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
   const [card, activity, recent] = await Promise.all([getCardDetail(id), getCurrentActivity(), recentCards()]);
   if (!card) notFound();
-  if (card.status === "blocked") redirect(`/cards/${id}/blocked`);
+  // Une carte bloquée scannée affiche l'alerte ; `?fiche=1` (lien « Voir la fiche ») montre la fiche.
+  if (card.status === "blocked" && (await searchParams).fiche !== "1") redirect(`/cards/${id}/blocked`);
   const closed = card.status === "in_stock" || card.status === "returned";
   const [previous, settings] = closed ? await Promise.all([lastEndedAssignment(id), getSettings()]) : [null, null];
   return (

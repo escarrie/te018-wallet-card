@@ -1,7 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { cards, members } from "@/db/schema";
+import { cards, members, users } from "@/db/schema";
 import { SECTION_LABELS } from "@/lib/domain";
 
 /** En-tête léger d'une carte pour les écrans d'opération (« Léo · Éclaireurs »). */
@@ -35,4 +35,22 @@ export async function getCardHeader(id: string) {
     firstName: m?.firstName ?? null,
     section: m?.section ?? null,
   };
+}
+
+/** Infos de blocage (écran « Carte bloquée ») : motif, précision, date, auteur. */
+export async function getBlockInfo(id: string) {
+  const [row] = await db
+    .select({
+      blockedAt: cards.blockedAt,
+      reason: cards.blockReason,
+      note: cards.blockNote,
+      by: users.name,
+      username: users.username,
+    })
+    .from(cards)
+    .leftJoin(users, eq(users.id, cards.blockedBy))
+    .where(eq(cards.id, id));
+  return row
+    ? { blockedAt: row.blockedAt, reason: row.reason, note: row.note, by: row.username ?? row.by ?? null }
+    : null;
 }
