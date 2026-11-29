@@ -1,7 +1,5 @@
 import { z } from "zod";
-
-/** Formats d'UID envoyés par les lecteurs USB (cf. plan 03). */
-export const READER_UID_FORMATS = ["hex", "hex-reversed", "decimal", "decimal-reversed"] as const;
+import { READER_UID_FORMATS } from "./lib/uid";
 
 const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
 const optionalString = z.preprocess(emptyToUndefined, z.string().optional());

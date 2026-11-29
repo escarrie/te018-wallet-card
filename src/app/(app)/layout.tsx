@@ -1,6 +1,8 @@
 import { GlobalOfflineBanner } from "@/components/global-offline-banner";
+import { ReaderConfigProvider } from "@/components/scanner/reader-config";
 import { SideNav } from "@/components/side-nav";
 import { OnlineStatusProvider } from "@/hooks/use-online-status";
+import { env } from "@/env";
 import { requireAdminPage } from "@/server/auth";
 
 /** Layout des écrans connectés : mobile (contenu seul) ; tablette ≥ 768 px et desktop (SideNav : barre d'icônes en portrait, 220 px dès 1024 px). */
@@ -9,13 +11,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const username = session.user.username ?? session.user.name;
   return (
     <OnlineStatusProvider>
-      <div className="flex min-h-dvh">
-        <SideNav username={username} className="sticky top-0 hidden h-dvh md:flex" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          <GlobalOfflineBanner />
-          {children}
+      <ReaderConfigProvider format={env.READER_UID_FORMAT}>
+        <div className="flex min-h-dvh">
+          <SideNav username={username} className="sticky top-0 hidden h-dvh md:flex" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <GlobalOfflineBanner />
+            {children}
+          </div>
         </div>
-      </div>
+      </ReaderConfigProvider>
     </OnlineStatusProvider>
   );
 }
