@@ -6,7 +6,7 @@
 
 ## État actuel
 
-- **Tous les plans sont terminés** : 01 (setup + auth), 00 (design system), 02 (données + services), 03 (scanner), 08 (catalogue + paramètres), 07 (activités), 04 (caisse), 05 (vente de carte), 06 (blocage / transfert / clôture), 09 (tableau de bord / historique / péremption), 10 (PWA / tablette / déploiement).
+- **Tous les plans sont terminés** : 01 (setup + auth), 00 (design system), 02 (données + services), 03 (scanner), 08 (catalogue + paramètres), 07 (activités), 04 (caisse), 05 (vente de carte), 06 (blocage / transfert / clôture), 09 (tableau de bord / historique / péremption), 10 (PWA / tablette / déploiement), 11 (coût d'achat des cartes).
 - **Plan en cours** : aucun. Toute nouvelle fonctionnalité passe par un nouveau plan `plans/todo/NN-…`.
 - Derniers résultats : `make diagnostic` OK (unitaires + intégration), `make e2e` OK (mobile, tablette, PC).
 - Ordre suivi : 01 → 00 → 02 → 03 → 08 → 07 → 04 → 05 → 06 → 09 → 10 (08 avant 07, 07 avant 04 pour éviter le mock du sélecteur d'activité).

@@ -127,6 +127,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const router = useRouter();
   const [card, setCard] = useState(centsToInput(initial.card_price_cents));
   const [engraving, setEngraving] = useState(centsToInput(initial.engraving_price_cents));
+  const [cost, setCost] = useState(centsToInput(initial.card_cost_cents));
   const [refund, setRefund] = useState(centsToInput(initial.return_refund_cents));
   const [expiryYears, setExpiryYears] = useState(Math.max(1, Math.round(initial.expiry_months / 12)));
   const [alertMonths, setAlertMonths] = useState(initial.expiry_alert_months);
@@ -136,11 +137,12 @@ export function SettingsForm({ initial }: { initial: Settings }) {
 
   const cardCents = parseEuroToCents(card);
   const engravingCents = parseEuroToCents(engraving);
+  const costCents = parseEuroToCents(cost);
   const refundCents = parseEuroToCents(refund);
 
   function save() {
     setError(undefined);
-    if (cardCents === null || engravingCents === null || refundCents === null) {
+    if (cardCents === null || engravingCents === null || costCents === null || refundCents === null) {
       setError("Montant invalide : utilisez par exemple 3,00.");
       return;
     }
@@ -148,6 +150,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
       const res = await saveSettingsAction({
         card_price_cents: cardCents,
         engraving_price_cents: engravingCents,
+        card_cost_cents: costCents,
         return_refund_cents: refundCents,
         expiry_months: expiryYears * 12,
         expiry_alert_months: alertMonths,
@@ -197,6 +200,25 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           <span className="tabular-nums">
             {cardCents !== null && engravingCents !== null
               ? `${formatCents(cardCents + engravingCents)} au total`
+              : "—"}
+          </span>
+        </div>
+        <EuroRow
+          id="card_cost"
+          label="Coût d'achat d'une carte"
+          hint="Carte en bois vierge + puce NFC, payée par l'unité"
+          value={cost}
+          onChange={setCost}
+          error={costCents === null}
+        />
+        <div
+          className="flex items-center justify-between gap-3 bg-success-soft px-4 py-3 text-sm font-semibold text-[#14593A]"
+          data-testid="card-margin"
+        >
+          <span className="min-w-0">Marge par carte vendue</span>
+          <span className="shrink-0 text-right whitespace-nowrap tabular-nums">
+            {cardCents !== null && costCents !== null
+              ? `${formatCents(cardCents - costCents)}${engravingCents !== null ? ` · gravée ${formatCents(cardCents + engravingCents - costCents)}` : ""}`
               : "—"}
           </span>
         </div>

@@ -56,6 +56,8 @@ async function insertCardSaleLines(
     groupId: string;
     activityId?: string;
     now: Date;
+    /** Carte physique neuve (coût d'achat compté) ; false pour la revente d'une carte en stock, déjà achetée. */
+    newCard: boolean;
   },
 ) {
   const s = await getSettings(tx);
@@ -67,7 +69,14 @@ async function insertCardSaleLines(
     createdAt: args.now,
   };
   const rows: (typeof transactions.$inferInsert)[] = [
-    { ...base, type: "card_sale", amountCents: s.card_price_cents, paymentMethod: "cash" },
+    {
+      ...base,
+      type: "card_sale",
+      amountCents: s.card_price_cents,
+      // Snapshot du coût d'achat (marge cartes) : changer le paramètre ne réécrit pas les ventes passées.
+      costCents: args.newCard ? s.card_cost_cents : 0,
+      paymentMethod: "cash",
+    },
   ];
   if (args.engraved)
     rows.push({ ...base, type: "engraving", amountCents: s.engraving_price_cents, paymentMethod: "cash" });
@@ -134,6 +143,7 @@ export async function sellCardTx(
   await openAssignment(tx, cardId, memberId, now);
   const totals = await insertCardSaleLines(tx, {
     cardId,
+    newCard: true,
     engraved: data.engraved,
     initialTopupCents: data.initialTopupCents,
     userId: ctx.userId,
@@ -185,6 +195,7 @@ export async function reassignCard(input: z.input<typeof reassignSchema>, ctx: O
     await openAssignment(tx, card.id, memberId, now);
     const totals = await insertCardSaleLines(tx, {
       cardId: card.id,
+      newCard: false,
       engraved: data.engraved,
       initialTopupCents: data.initialTopupCents,
       userId: ctx.userId,

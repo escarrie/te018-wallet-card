@@ -117,6 +117,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <span className={sub}>
             {formatCents(d.cardRevenue.cardsCents)} cartes + {formatCents(d.cardRevenue.engravingCents)} gravures
           </span>
+          <span className={sub} data-testid="kpi-card-margin">
+            Marge {formatCents(d.cardRevenue.marginCents)} · coût {formatCents(d.cardRevenue.costCents)}
+          </span>
         </section>
         <section className={tile}>
           <span className={kicker}>CA produits</span>

@@ -4,6 +4,8 @@ import { z } from "zod";
 export const settingsSchema = z.object({
   card_price_cents: z.number().int().min(0).max(100_00),
   engraving_price_cents: z.number().int().min(0).max(100_00),
+  /** Coût d'achat d'une carte vierge (bois + puce) : marge sur la vente des cartes. */
+  card_cost_cents: z.number().int().min(0).max(100_00),
   return_refund_cents: z.number().int().min(0).max(100_00),
   expiry_months: z.number().int().min(1).max(120),
   expiry_alert_months: z.number().int().min(0).max(24),
@@ -17,6 +19,7 @@ export type SettingKey = keyof Settings;
 export const SETTINGS_DEFAULTS: Settings = {
   card_price_cents: 300,
   engraving_price_cents: 200,
+  card_cost_cents: 0,
   return_refund_cents: 100,
   expiry_months: 24,
   expiry_alert_months: 2,

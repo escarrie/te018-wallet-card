@@ -49,7 +49,13 @@ describe("tableau de bord", () => {
     const d = await getDashboard({ period: "today" });
     expect(d.circulation).toEqual({ totalCents: 2000 - 420, cards: 1 });
     expect(d.cardsSold).toEqual({ count: 3, engraved: 1 });
-    expect(d.cardRevenue).toEqual({ cardsCents: 900, engravingCents: 200, totalCents: 1100 });
+    expect(d.cardRevenue).toEqual({
+      cardsCents: 900,
+      engravingCents: 200,
+      totalCents: 1100,
+      costCents: 0,
+      marginCents: 1100,
+    });
     expect(d.products).toMatchObject({ revenueCents: 570, sales: 2, itemsRevenueCents: 570 });
     // Marge : coca (150−60)×3 + gaufre (120−50)×1 = 270 + 70
     expect(d.products.marginCents).toBe(340);
@@ -141,5 +147,32 @@ describe("historique global", () => {
     const s = await suspiciousSummary(f);
     expect(s).toMatchObject({ count: 1, cardNumber: 18, sameAmount: true });
     expect((await listHistory({ ...f, suspect: true })).rows).toHaveLength(1);
+  });
+});
+
+describe("coût d'achat des cartes", () => {
+  it("snapshot à la vente : 1,20 € × 2 → marge 5,60 € ; changer le coût ne modifie pas le passé ; revente = coût 0", async () => {
+    const { updateSettings } = await import("@/server/services/settings");
+    const { closeCard, reassignCard } = await import("@/server/services/cards");
+    await updateSettings({ card_cost_cents: 120 }, admin);
+    await makeCard(admin, 0); // standard 3 €
+    const engraved = await makeCard(admin, 0, { engraved: true }); // 3 € + 2 €
+    let d = await getDashboard({ period: "today" });
+    expect(d.cardRevenue).toMatchObject({ totalCents: 800, costCents: 240, marginCents: 560 });
+
+    await updateSettings({ card_cost_cents: 150 }, admin);
+    d = await getDashboard({ period: "today" });
+    expect(d.cardRevenue).toMatchObject({ costCents: 240, marginCents: 560 });
+
+    // Carte non gravée rendue puis revendue : pas de nouveau coût d'achat.
+    const std = await makeCard(admin, 0);
+    await closeCard({ cardId: std.cardId, motive: "returned", balanceDestination: "refund" }, op(admin));
+    await reassignCard(
+      { cardId: std.cardId, member: { firstName: "Mila", lastName: "Renard" }, engraved: false, initialTopupCents: 0 },
+      op(admin),
+    );
+    const sales = await db.select().from(transactions).where(eq(transactions.cardId, std.cardId));
+    expect(sales.filter((t) => t.type === "card_sale").map((t) => t.costCents)).toEqual([150, 0]);
+    expect(engraved.cardId).toBeTruthy();
   });
 });

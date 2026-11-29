@@ -262,6 +262,8 @@ export const transactions = pgTable(
     type: transactionTypeEnum("type").notNull(),
     /** Effet signé sur le solde de la carte (ou sur la caisse pour les types hors solde). */
     amountCents: integer("amount_cents").notNull(),
+    /** Coût pour l'unité au moment de l'opération (`card_sale` : coût d'achat de la carte ; null = sans objet). */
+    costCents: integer("cost_cents"),
     /** Solde de la carte après l'opération (null pour les mouvements hors solde). */
     balanceAfterCents: integer("balance_after_cents"),
     /** null = job automatique (péremption). */
