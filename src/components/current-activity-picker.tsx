@@ -13,7 +13,7 @@ export function CurrentActivityPicker({ activity }: { activity: { name: string; 
       >
         <span className="flex flex-1 flex-col">
           <span className="text-xs">Aucune activité choisie</span>
-          <span className="text-base font-bold">Choisir l&apos;activité où vous vendez</span>
+          <span className="text-base font-bold">Où vendez-vous ?</span>
         </span>
         <span className="text-sm font-semibold">Choisir</span>
       </Link>
