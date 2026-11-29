@@ -1,4 +1,4 @@
-import { AlertTriangle, Clock, Phone } from "lucide-react";
+import { AlertTriangle, Clock, Info, Phone } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { EngravedBadge, StatusBadge } from "@/components/status-badge";
@@ -19,7 +19,16 @@ function initials(first: string, last: string) {
 }
 
 /** Fiche carte (maquettes Carte / CarteBientot / CarteExpiree / HorsConnexion ; TabletCaisse dès 1024 px). */
-export function CardDetailView({ card }: { card: CardDetail }) {
+export function CardDetailView({
+  card,
+  previous,
+  prices,
+}: {
+  card: CardDetail;
+  /** Dernière attribution terminée (carte en stock / rendue). */
+  previous?: { firstName: string; lastName: string; endedAt: Date | null; endReason: string | null } | null;
+  prices?: { card: number; engraving: number };
+}) {
   const soon = card.expiry?.soon ?? false;
   const badge = soon ? "expiring" : card.status;
   const member = card.member;
@@ -84,23 +93,15 @@ export function CardDetailView({ card }: { card: CardDetail }) {
       )}
       {(card.status === "returned" || card.status === "in_stock") && (
         <div
-          role="alert"
-          className="flex items-start gap-3 rounded-2xl border border-border bg-muted p-3.5 text-[#3B4456]"
+          role="note"
+          className="flex items-start gap-3 rounded-2xl bg-primary-soft p-3.5 text-sm text-primary-strong"
         >
-          <AlertTriangle className="mt-0.5 size-[22px] shrink-0" aria-hidden />
-          <div className="flex flex-col gap-1 text-sm">
-            <b className="text-[15px]">{card.status === "in_stock" ? "Carte en stock" : "Carte rendue et archivée"}</b>
-            <span>
-              {card.status === "in_stock"
-                ? "Aucun détenteur : elle peut être revendue à un nouveau jeune."
-                : "Carte gravée rendue : elle ne peut plus être utilisée."}
-            </span>
-            {card.status === "in_stock" && (
-              <Link href={`/cards/new?reassign=${card.id}`} className="mt-1 font-bold text-primary">
-                Revendre cette carte
-              </Link>
-            )}
-          </div>
+          <Info className="mt-0.5 size-[18px] shrink-0" aria-hidden />
+          <span>
+            {card.status === "in_stock"
+              ? `Carte non gravée rendue : elle est retournée en stock et peut être revendue ${formatCents(prices?.card ?? 0)} (${formatCents((prices?.card ?? 0) + (prices?.engraving ?? 0))} avec gravure).`
+              : "Carte gravée rendue : elle est archivée et ne peut plus être utilisée ni revendue."}
+          </span>
         </div>
       )}
 
@@ -164,6 +165,52 @@ export function CardDetailView({ card }: { card: CardDetail }) {
       </section>
 
       {card.status === "active" && <CardActions cardId={card.id} />}
+      {(card.status === "in_stock" || card.status === "returned") && (
+        <section
+          className="flex flex-col rounded-[20px] border border-border bg-surface px-4 py-1"
+          data-testid="previous-holder"
+        >
+          <div className="flex justify-between gap-3 border-b border-[#EEF0F4] py-3 text-[15px]">
+            <span className="text-muted-foreground">Détenteur</span>
+            <span className="font-semibold">Aucun</span>
+          </div>
+          {previous && (
+            <>
+              <div className="flex justify-between gap-3 border-b border-[#EEF0F4] py-3 text-[15px]">
+                <span className="text-muted-foreground">Rendue le</span>
+                <span className="font-semibold">{previous.endedAt ? formatDate(previous.endedAt) : "—"}</span>
+              </div>
+              <div className="flex justify-between gap-3 py-3 text-[15px]">
+                <span className="text-muted-foreground">Ancien détenteur</span>
+                <span className="text-right font-semibold">
+                  {previous.firstName} {previous.lastName}
+                  {previous.endReason === "left"
+                    ? " · départ"
+                    : previous.endReason === "returned"
+                      ? " · carte rendue"
+                      : ""}
+                </span>
+              </div>
+            </>
+          )}
+        </section>
+      )}
+      {card.status === "in_stock" && (
+        <div className="flex flex-col gap-2.5 lg:flex-row">
+          <Link
+            href={`/cards/new?reassign=${card.id}`}
+            className="flex h-[58px] flex-1 items-center justify-center rounded-xl bg-primary text-[17px] font-bold text-white"
+          >
+            Revendre cette carte
+          </Link>
+          <Link
+            href={`/history?card=${card.id}`}
+            className="flex h-[52px] flex-1 items-center justify-center rounded-2xl border border-border bg-surface text-[15px] font-semibold lg:h-[58px]"
+          >
+            Voir l&apos;historique de la carte
+          </Link>
+        </div>
+      )}
 
       {/* Détenteur */}
       {member && (

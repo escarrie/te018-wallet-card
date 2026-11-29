@@ -9,6 +9,7 @@ export async function getCardHeader(id: string) {
   const [row] = await db
     .select({
       id: cards.id,
+      uid: cards.uid,
       number: cards.number,
       status: cards.status,
       balanceCents: cards.balanceCents,
@@ -25,6 +26,7 @@ export async function getCardHeader(id: string) {
   const fullName = m ? `${m.firstName} ${m.lastName}` : "Aucun détenteur";
   return {
     id: row.id,
+    uid: row.uid,
     number: row.number,
     status: row.status,
     balanceCents: row.balanceCents,
