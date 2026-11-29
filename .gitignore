@@ -34,3 +34,7 @@ npm-debug.log*
 .pnpm-debug.log*
 .claude/settings.local.json
 /dist-scripts
+
+# Production (docker-compose.prod.yml)
+.env.prod
+backups/

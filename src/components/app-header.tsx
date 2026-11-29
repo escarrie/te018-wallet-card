@@ -1,5 +1,6 @@
 import { ArrowLeft, Settings } from "lucide-react";
 import { UnitLogo } from "@/components/brand";
+import { KioskToggle } from "@/components/caisse/kiosk-toggle";
 import { IconButton, IconLink } from "@/components/icon-button";
 
 /** En-tête d'écran : bouton retour, titre (+ sous-titre), action à droite. */
@@ -49,6 +50,7 @@ export function HomeHeader({ username }: { username: string }) {
         <span className="text-[17px] font-bold">Caisse de l&apos;unité</span>
         <span className="text-[13px] text-muted-foreground">Connecté : {username}</span>
       </div>
+      <KioskToggle compact />
       <IconLink href="/settings" label="Paramètres">
         <Settings className="size-[22px]" aria-hidden />
       </IconLink>

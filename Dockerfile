@@ -53,6 +53,8 @@ COPY --from=build --chown=app /app/public ./public
 COPY --from=build --chown=app /app/drizzle ./drizzle
 COPY --from=build --chown=app /app/dist-scripts ./dist-scripts
 COPY --chown=app init.sh ./init.sh
+# Tâches planifiées (service `cron` du compose de prod) : péremption quotidienne, sauvegarde pg_dump.
+COPY --chown=app scripts/lib-schedule.sh scripts/run-daily-jobs.sh scripts/run-database-backup.sh ./scripts/
 RUN mkdir -p /app/data/uploads
 EXPOSE 3000
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { KioskToggle } from "./kiosk-toggle";
 import { CardNumberSearch } from "@/components/card-number-search";
 import { CurrentActivityPicker } from "@/components/current-activity-picker";
 import { formatCardNumber } from "@/components/wood-card";
@@ -53,6 +54,7 @@ export function CaissePanel({
           </ul>
         </>
       )}
+      <KioskToggle className="mt-auto" />
     </section>
   );
 }
