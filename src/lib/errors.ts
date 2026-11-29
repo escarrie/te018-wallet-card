@@ -16,6 +16,11 @@ export const DOMAIN_ERROR_MESSAGES = {
   TRANSFER_SOURCE_INVALID: "La carte source doit être active ou bloquée.",
   TRANSFER_DESTINATION_INVALID: "La carte de destination doit être active.",
   MEMBER_NOT_FOUND: "Jeune introuvable.",
+  CATEGORY_NOT_FOUND: "Catégorie introuvable.",
+  CATEGORY_NOT_EMPTY: "Cette catégorie contient encore des produits : déplacez ou désactivez-les d'abord.",
+  PRODUCT_NOT_FOUND: "Produit introuvable.",
+  PRODUCT_ALREADY_SOLD: "Ce produit a déjà été vendu : désactivez-le plutôt (son historique est conservé).",
+  INVALID_IMAGE: "Image invalide : JPEG, PNG, WebP ou HEIC, 5 Mo maximum.",
   OPERATION_CONFLICT: "Cette opération a déjà été enregistrée avec d'autres données.",
 } as const;
 

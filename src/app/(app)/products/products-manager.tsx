@@ -1,0 +1,316 @@
+"use client";
+
+import { Plus, Search } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useOptimistic, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { AppHeader } from "@/components/app-header";
+import { ProductThumb } from "@/components/product-thumb";
+import { EmptyState } from "@/components/states";
+import { ToggleSwitch } from "@/components/toggle-switch";
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/use-media-query";
+import { formatCents } from "@/lib/money";
+import { marginLabel } from "@/lib/product-display";
+import { cn } from "@/lib/utils";
+import { toggleProductAction } from "./actions";
+import { ProductForm, type ProductFormData } from "./product-form";
+
+export interface ProductItem extends ProductFormData {
+  id: string;
+  priceCents: number;
+  categoryName: string;
+  activityNames: string[];
+}
+
+type Filter = { kind: "all" } | { kind: "inactive" } | { kind: "category"; id: string };
+
+/** Écran Produits : liste filtrable (catégorie, inactifs, recherche) ; panneau d'édition sur PC (maquette ProduitsDesk). */
+export function ProductsManager({
+  products,
+  categories,
+  activities,
+}: {
+  products: ProductItem[];
+  categories: { id: string; name: string; color: string | null }[];
+  activities: { id: string; name: string }[];
+}) {
+  const router = useRouter();
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const [filter, setFilter] = useState<Filter>({ kind: "all" });
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | "new" | null>(null);
+  const [, start] = useTransition();
+  const [optimistic, setOptimistic] = useOptimistic(products, (list, { id, active }: { id: string; active: boolean }) =>
+    list.map((p) => (p.id === id ? { ...p, active } : p)),
+  );
+
+  const q = query.trim().toLocaleLowerCase("fr-BE");
+  const visible = optimistic.filter((p) => {
+    if (filter.kind === "inactive" && p.active) return false;
+    if (filter.kind === "category" && p.categoryId !== filter.id) return false;
+    return !q || p.name.toLocaleLowerCase("fr-BE").includes(q);
+  });
+  const activeCount = optimistic.filter((p) => p.active).length;
+
+  function toggle(p: ProductItem, active: boolean) {
+    start(async () => {
+      setOptimistic({ id: p.id, active });
+      const res = await toggleProductAction(p.id, active);
+      if (!res.ok) toast.error(res.error);
+      else toast.success(active ? `${p.name} : disponible à la vente` : `${p.name} : masqué de la vente`);
+      router.refresh();
+    });
+  }
+
+  const chips: { key: string; label: string; on: boolean; pick: () => void }[] = [
+    { key: "all", label: "Tous", on: filter.kind === "all", pick: () => setFilter({ kind: "all" }) },
+    ...categories.map((c) => ({
+      key: c.id,
+      label: c.name,
+      on: filter.kind === "category" && filter.id === c.id,
+      pick: () => setFilter({ kind: "category", id: c.id }),
+    })),
+    { key: "inactive", label: "Inactifs", on: filter.kind === "inactive", pick: () => setFilter({ kind: "inactive" }) },
+  ];
+
+  const selected: ProductFormData | null =
+    selectedId === "new"
+      ? {
+          id: null,
+          name: "",
+          categoryId: filter.kind === "category" ? filter.id : (categories[0]?.id ?? ""),
+          costCents: 0,
+          priceCents: null,
+          active: true,
+          imageUrl: null,
+          activityIds: [],
+          sold: false,
+        }
+      : (optimistic.find((p) => p.id === selectedId) ?? optimistic[0] ?? null);
+
+  const chipBar = (
+    <div className="flex gap-2 overflow-x-auto lg:flex-wrap" role="group" aria-label="Filtrer les produits">
+      {chips.map((c) => (
+        <button
+          key={c.key}
+          type="button"
+          onClick={c.pick}
+          aria-pressed={c.on}
+          className={cn(
+            "h-[42px] flex-none rounded-full px-3.5 text-sm font-semibold lg:h-9 lg:text-[13px]",
+            c.on ? "bg-primary-strong text-white" : "border border-border bg-surface text-foreground",
+          )}
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const search = (
+    <label className="flex h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 lg:w-64">
+      <Search className="size-[18px] text-muted-foreground" aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Rechercher un produit"
+        aria-label="Rechercher un produit"
+        data-scanner-ignore
+        className="min-w-0 flex-1 bg-transparent text-[15px] outline-none"
+      />
+    </label>
+  );
+
+  if (categories.length === 0) {
+    return (
+      <>
+        <AppHeader title="Produits" backHref="/" />
+        <EmptyState
+          title="Aucune catégorie"
+          description="Créez d'abord une catégorie (Boissons, Snacks…) pour y ranger vos produits."
+          actions={
+            <Link href="/categories" className="flex h-12 items-center rounded-lg bg-primary px-5 font-bold text-white">
+              Créer une catégorie
+            </Link>
+          }
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      {/* Mobile / tablette portrait (maquette Produits) */}
+      <div className="flex flex-col gap-3.5 lg:hidden">
+        <AppHeader
+          title="Produits"
+          backHref="/"
+          right={
+            <Link
+              href="/products/new"
+              className="flex h-11 items-center gap-1.5 rounded-[14px] bg-primary px-3.5 text-[15px] font-bold text-white"
+            >
+              <Plus className="size-[18px]" aria-hidden />
+              Ajouter
+            </Link>
+          }
+        />
+        {chipBar}
+        {search}
+        {visible.length === 0 ? (
+          <EmptyState title="Aucun produit" description="Aucun produit ne correspond à ce filtre." />
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {visible.map((p) => (
+              <li
+                key={p.id}
+                data-testid="product-row"
+                data-name={p.name}
+                className={cn(
+                  "flex items-center gap-3 rounded-[18px] border border-border bg-surface p-2.5",
+                  !p.active && "opacity-60",
+                )}
+              >
+                <ProductThumb name={p.name} imageUrl={p.imageUrl} color={p.categoryColor} className="size-[52px]" />
+                <Link href={`/products/${p.id}`} className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <span className="truncate text-[15px] font-bold">{p.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {p.categoryName} · achat {formatCents(p.costCents)}
+                  </span>
+                  <span className={cn("text-xs font-semibold", p.active ? "text-success" : "text-[#6B7280]")}>
+                    Marge {marginLabel(p.priceCents, p.costCents)}
+                  </span>
+                </Link>
+                <div className="flex flex-col items-end gap-1.5">
+                  <span className="text-[17px] font-extrabold tabular-nums">{formatCents(p.priceCents)}</span>
+                  <ToggleSwitch checked={p.active} onChange={(v) => toggle(p, v)} label={`Produit actif : ${p.name}`} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* PC / tablette paysage (maquette ProduitsDesk) */}
+      <div className="hidden flex-col gap-4 lg:flex">
+        <header className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-1 flex-col gap-0.5">
+            <h1 className="text-[26px] font-extrabold">Produits</h1>
+            <span className="text-sm text-muted-foreground">
+              {optimistic.length} produit{optimistic.length > 1 ? "s" : ""} · {activeCount} actif
+              {activeCount > 1 ? "s" : ""}
+            </span>
+          </div>
+          {search}
+          <Link
+            href="/categories"
+            className="flex h-11 items-center rounded-md border-[1.5px] border-[#CDD2DB] bg-surface px-4 text-sm font-semibold"
+          >
+            Gérer les catégories
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSelectedId("new")}
+            className="h-11 rounded-md bg-primary px-4 text-sm font-bold text-white"
+          >
+            + Nouveau produit
+          </button>
+        </header>
+        <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-4">
+          <section className="min-w-0 overflow-hidden rounded-[18px] border border-border bg-surface">
+            <div className="border-b border-[#EEF0F4] px-4 py-3.5">{chipBar}</div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
+                <thead>
+                  <tr className="text-left text-xs tracking-[.5px] text-muted-foreground uppercase">
+                    <th className="px-4 py-2.5 font-semibold">Produit</th>
+                    <th className="px-2 py-2.5 font-semibold">Activités</th>
+                    <th className="px-2 py-2.5 text-right font-semibold">Achat</th>
+                    <th className="px-2 py-2.5 text-right font-semibold">Prix</th>
+                    <th className="px-2 py-2.5 text-right font-semibold">Marge</th>
+                    <th className="px-4 py-2.5 text-center font-semibold">Actif</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((p) => (
+                    <tr
+                      key={p.id}
+                      onClick={() => setSelectedId(p.id)}
+                      className={cn(
+                        "cursor-pointer border-t border-[#EEF0F4] hover:bg-background",
+                        selected?.id === p.id && "bg-primary-soft hover:bg-primary-soft",
+                        !p.active && "opacity-60",
+                      )}
+                    >
+                      <td className="px-4 py-2.5">
+                        <div className="flex items-center gap-3">
+                          <ProductThumb
+                            name={p.name}
+                            imageUrl={p.imageUrl}
+                            color={p.categoryColor}
+                            className="size-10 rounded-[11px]"
+                            textClassName="text-base"
+                          />
+                          <div className="flex min-w-0 flex-col">
+                            <button
+                              type="button"
+                              className="truncate text-left font-bold"
+                              onClick={() => setSelectedId(p.id)}
+                            >
+                              {p.name}
+                            </button>
+                            <span className="text-xs text-muted-foreground">{p.categoryName}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-2 py-2.5 text-xs text-[#3B4456]">{p.activityNames.join(", ") || "—"}</td>
+                      <td className="px-2 py-2.5 text-right text-muted-foreground tabular-nums">
+                        {formatCents(p.costCents)}
+                      </td>
+                      <td className="px-2 py-2.5 text-right font-bold tabular-nums">{formatCents(p.priceCents)}</td>
+                      <td className="px-2 py-2.5 text-right font-semibold whitespace-nowrap text-success tabular-nums">
+                        {marginLabel(p.priceCents, p.costCents)}
+                      </td>
+                      <td className="px-4 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                        <span className="inline-flex">
+                          <ToggleSwitch
+                            size="sm"
+                            checked={p.active}
+                            onChange={(v) => toggle(p, v)}
+                            label={`Actif : ${p.name}`}
+                          />
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {visible.length === 0 && (
+                <p className="p-6 text-center text-sm text-muted-foreground">
+                  Aucun produit ne correspond à ce filtre.
+                </p>
+              )}
+            </div>
+          </section>
+          {isDesktop && selected && (
+            <aside className="flex flex-col gap-3 rounded-[18px] border border-border bg-surface p-[18px]">
+              <h2 className="text-[17px] font-bold">
+                {selected.id ? `Modifier · ${selected.name}` : "Nouveau produit"}
+              </h2>
+              <ProductForm
+                key={selected.id ?? "new"}
+                product={selected}
+                categories={categories}
+                activities={activities}
+                variant="panel"
+                onSaved={(id) => setSelectedId(id)}
+              />
+            </aside>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

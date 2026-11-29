@@ -41,3 +41,19 @@ describe("numéro de carte", () => {
     expect(formatCardNumber(null)).toBe("#—");
   });
 });
+
+describe("catalogue (affichage)", async () => {
+  const { categoryColor, initialOf, productCountLabel } = await import("@/lib/catalog");
+  const { marginLabel, centsToInput } = await import("@/lib/product-display");
+  it("marge, saisie, libellés", () => {
+    expect(marginLabel(150, 65)).toBe("0,85 € · 57 %");
+    expect(centsToInput(150)).toBe("1,50");
+    expect(centsToInput(null)).toBe("");
+    expect(productCountLabel(0)).toBe("Aucun produit");
+    expect(productCountLabel(1)).toBe("1 produit");
+    expect(productCountLabel(5)).toBe("5 produits");
+    expect(initialOf(" éclair")).toBe("É");
+    expect(categoryColor("inconnue").label).toBe("Ardoise");
+    expect(categoryColor("red").fg).toBe("#9F1239");
+  });
+});

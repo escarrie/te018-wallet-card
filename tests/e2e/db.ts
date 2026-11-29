@@ -1,8 +1,12 @@
 import { randomBytes } from "node:crypto";
 import postgres from "postgres";
 
-/** Accès direct à la base e2e pour préparer des données de test. */
-export const sql = postgres(process.env.E2E_DATABASE_URL!, { max: 2, onnotice: () => {} });
+/**
+ * Accès direct à la base e2e pour préparer des données de test.
+ * Client partagé par toutes les specs du worker : ne jamais appeler `sql.end()` dans une spec
+ * (les connexions inactives se ferment seules).
+ */
+export const sql = postgres(process.env.E2E_DATABASE_URL!, { max: 2, idle_timeout: 2, onnotice: () => {} });
 
 let counter = 0;
 

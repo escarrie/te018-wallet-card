@@ -9,9 +9,11 @@ import { runOperation } from "./operation";
 import { getSettings } from "./settings";
 
 /** Date de dernière activité d'une carte : dernière transaction, sinon création. */
+// Colonnes qualifiées en dur : sur une requête mono-table, Drizzle écrit `"id"` sans le nom de la table
+// (qui désignerait alors `t.id` dans la sous-requête).
 export const lastActivitySql = sql<Date>`coalesce(
-  (select max(t.created_at) from ${transactions} t where t.card_id = ${cards.id}),
-  ${cards.createdAt}
+  (select max(t.created_at) from ${transactions} t where t.card_id = "cards"."id"),
+  "cards"."created_at"
 )`;
 
 export interface ExpireResult {
