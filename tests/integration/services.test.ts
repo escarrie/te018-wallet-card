@@ -468,6 +468,19 @@ describe("péremption", () => {
   });
 });
 
+describe("péremption — dernière activité", () => {
+  it("une carte ancienne mais utilisée récemment n'expire pas", async () => {
+    const card = await makeCard(admin, 500);
+    // Carte créée il y a 3 ans, mais transaction (recharge) aujourd'hui.
+    await db
+      .update(cards)
+      .set({ createdAt: sql`now() - interval '36 months'` as unknown as Date })
+      .where(eq(cards.id, card.cardId));
+    await topup({ cardId: card.cardId, amountCents: 100 }, op(admin));
+    expect((await expireCards()).expired).toEqual([]);
+  });
+});
+
 describe("verifyBalances", () => {
   it("détecte un écart injecté dans le cache", async () => {
     const card = await makeCard(admin, 1000);

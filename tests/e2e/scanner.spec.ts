@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { insertCard, randomUid, sql } from "./db";
+import { insertCard, randomUid } from "./db";
 import { appAlert } from "./helpers";
 
 /** Simule un lecteur USB : frappe très rapide puis Entrée. */
@@ -11,10 +11,6 @@ async function usbScan(page: Page, text: string) {
   await page.keyboard.type(text, { delay: 0 });
   await page.keyboard.press("Enter");
 }
-
-test.afterAll(async () => {
-  await sql.end();
-});
 
 test.describe("scanner (lecteur USB clavier)", () => {
   test("carte inconnue → écran carte inconnue avec l'UID normalisé", async ({ page }) => {
