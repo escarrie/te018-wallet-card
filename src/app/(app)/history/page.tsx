@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { Page } from "@/components/page";
 import { TransactionRow } from "@/components/transaction-row";
+import { UrlSearch } from "@/components/url-search";
 import { UrlSelect } from "@/components/url-select";
 import { formatCardNumber } from "@/components/wood-card";
 import { dayKey, formatDate, formatRelativeDay, formatTime } from "@/lib/dates";
@@ -23,7 +24,6 @@ import { requireAdminPage } from "@/server/auth";
 import { getCardHeader } from "@/server/queries/card-header";
 import { listActivitiesBrief } from "@/server/queries/catalog";
 import { type HistoryRow, listHistory, suspiciousSummary } from "@/server/queries/history";
-import { HistorySearch } from "./history-controls";
 
 export const metadata = { title: "Historique" };
 
@@ -80,7 +80,12 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         aria-label="Filtres"
       >
         <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-end">
-          <HistorySearch key={f.q ?? ""} initial={f.q ?? ""} placeholder="Carte (#042), détenteur, produit…" />
+          <UrlSearch
+            key={f.q ?? ""}
+            initial={f.q ?? ""}
+            placeholder="Carte (#042), détenteur, produit…"
+            className="lg:h-11 lg:flex-[2_1_240px] lg:rounded-xl"
+          />
           <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-[2_1_320px]">
             <UrlSelect
               name="period"

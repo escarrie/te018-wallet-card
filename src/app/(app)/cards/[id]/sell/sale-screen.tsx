@@ -170,14 +170,13 @@ export function SaleScreen({
               {name} · solde {formatCents(card.balanceCents)}
             </span>
           </div>
-          {activity && (
-            <Link
-              href="/activities"
-              className="flex h-9 items-center rounded-[10px] bg-primary-soft px-2.5 text-[13px] font-bold text-primary-strong lg:px-3 lg:text-sm"
-            >
-              {activity.name}
-            </Link>
-          )}
+          <Link
+            href="/activities"
+            title={activity ? "Changer d'activité" : "Aucune activité choisie : tout le catalogue actif"}
+            className="flex h-9 items-center rounded-[10px] bg-primary-soft px-2.5 text-[13px] font-bold text-primary-strong lg:px-3 lg:text-sm"
+          >
+            {activity ? activity.name : "Tous les produits"}
+          </Link>
           <div className="hidden lg:contents">{tabs}</div>
         </header>
         <div className="px-5 pb-3 lg:hidden">{tabs}</div>

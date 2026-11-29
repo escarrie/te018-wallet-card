@@ -1,10 +1,10 @@
-import { ArrowLeftRight, BarChart3, Clock, CreditCard, Package, Store } from "lucide-react";
+import { BarChart3, Clock, CreditCard, Package, Store, WalletCards } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 const SHORTCUTS = [
   { href: "/cards/new", label: "Vendre une carte", icon: CreditCard, primary: true },
-  { href: "/transfer", label: "Transfert", icon: ArrowLeftRight, primary: true },
+  { href: "/cards", label: "Cartes", icon: WalletCards, primary: true },
   { href: "/products", label: "Produits", icon: Package },
   { href: "/dashboard", label: "Tableau de bord", icon: BarChart3 },
   { href: "/history", label: "Historique", icon: Clock },

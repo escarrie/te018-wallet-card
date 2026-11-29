@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ScreenLayout } from "@/components/context-panel";
 import { IconLink } from "@/components/icon-button";
 import { Page } from "@/components/page";
-import { cardHref } from "@/lib/card-routes";
+import { scanHref } from "@/lib/card-routes";
 import { formatUidForDisplay, isNormalizedUid } from "@/lib/uid";
 import { requireAdminPage } from "@/server/auth";
 import { findCardByUid } from "@/server/queries/cards";
@@ -18,7 +18,7 @@ export default async function UnknownCardPage({ searchParams }: PageProps<"/card
   const value = typeof uid === "string" && isNormalizedUid(uid) ? uid : null;
   if (value) {
     const card = await findCardByUid(value);
-    if (card) redirect(cardHref(card));
+    if (card) redirect(scanHref(card));
   }
   return (
     <ScreenLayout

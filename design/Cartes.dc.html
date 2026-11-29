@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Liste des cartes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:{{rootW}};min-height:{{rootH}};box-sizing:border-box;background:#F5F6F8;display:flex;flex-direction:column;padding:16px 20px 24px;gap:12px;font-family:Inter,system-ui,sans-serif;color:#161B26">
+  <header style="display:flex;align-items:center;gap:12px">
+    <a href="Main.dc.html" aria-label="Retour" style="width:44px;height:44px;border-radius:14px;background:#FFFFFF;border:1px solid #E1E4EA;display:flex;align-items:center;justify-content:center;color:#161B26"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column"><h1 style="margin:0;font-size:20px;font-weight:700">Cartes</h1><span style="font-size:13px;color:#5B6372">{{countText}}</span></div>
+    <a href="Creation1.dc.html" style="height:44px;padding:0 14px;border-radius:14px;background:#2647B5;color:#FFFFFF;display:flex;align-items:center;font-weight:700;font-size:14px;text-decoration:none">+ Vendre</a>
+  </header>
+
+  <div style="display:flex;align-items:center;height:50px;border-radius:14px;background:#FFFFFF;border:1.5px solid #CDD2DB;padding:0 14px;gap:10px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6372" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+    <input aria-label="Rechercher une carte" placeholder="Numéro, prénom, totem, parent…" style="flex:1;border:0;outline:none;background:transparent;font:500 15px Inter,sans-serif;min-width:0">
+  </div>
+
+  <div role="tablist" aria-label="Filtrer par statut" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">
+    <sc-for list="{{filters}}" as="f" hint-placeholder-count="7">
+      <button role="tab" onClick="{{f.pick}}" style="flex:none;height:40px;padding:0 12px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;{{f.style}}">{{f.label}}<span style="font-size:12px;opacity:.75">{{f.n}}</span></button>
+    </sc-for>
+  </div>
+
+  <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+      <li>
+        <a href="Carte.dc.html" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#FFFFFF;border:1px solid #E1E4EA;color:#161B26;text-decoration:none">
+          <span style="width:58px;height:40px;border-radius:9px;background:#C9925A;border:2px solid #8A5A2B;color:#5C3612;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;opacity:{{r.op}}">{{r.num}}</span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.who}}</span>
+            <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;{{r.badge}}">{{r.status}}</span><span style="font-size:12px;color:#5B6372">{{r.meta}}</span></span>
+          </div>
+          <span style="font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:{{r.balColor}}">{{r.bal}}</span>
+        </a>
+      </li>
+    </sc-for>
+  </ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"w":{"editor":null},"h":{"editor":null},"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'all' }; }
+  _rv() {
+    const S = {
+      active: ['Active', 'background:#E3F4EA;color:#18794E;'], soon: ['Expire bientôt', 'background:#FDF3E1;color:#8A5300;'],
+      refund: ['Remboursement demandé', 'background:#E8EDFB;color:#1B3A8F;'], blocked: ['Bloquée', 'background:#FDECEC;color:#B42318;'],
+      stock: ['En stock', 'background:#EEF0F4;color:#3B4456;'], returned: ['Rendue', 'background:#EEF0F4;color:#3B4456;'], expired: ['Expirée', 'background:#EEF0F4;color:#6B7280;']
+    };
+    const data = [
+      ['#042', 'Léo Dubois · Renard', 'active', 'Éclaireurs · gravée · aujourd’hui', '13,50 €'],
+      ['#057', 'Inès Lambert', 'active', 'Louveteaux · gravée · aujourd’hui', '10,00 €'],
+      ['#018', 'Sacha Moreau', 'active', 'Éclaireurs · hier', '4,00 €'],
+      ['#064', 'Lucas Fontaine · Lynx', 'refund', 'Pionniers · demandé hier en ligne', '7,20 €'],
+      ['#015', 'Zoé Martin', 'soon', 'Baladins · expire le 08/02/2027', '2,10 €'],
+      ['#031', 'Noah Petit', 'blocked', 'Éclaireurs · perdue le 27/11', '0,00 €'],
+      ['#073', 'Aucun détenteur', 'stock', 'Non gravée · rendue le 28/11', '—'],
+      ['#009', 'Emma Leroy', 'returned', 'Louveteaux · départ de l’unité', '—'],
+      ['#021', 'Hugo Simon', 'expired', 'Pionniers · expirée le 28/11', '—']
+    ];
+    const defs = [['all', 'Toutes'], ['active', 'Actives'], ['soon', 'Expire bientôt'], ['refund', 'Remboursement'], ['blocked', 'Bloquées'], ['stock', 'En stock'], ['returned', 'Rendues'], ['expired', 'Expirées']];
+    const totals = { all: 148, active: 96, soon: 5, refund: 1, blocked: 4, stock: 23, returned: 18, expired: 7 };
+    const rows = data.filter((d) => this.state.f === 'all' || d[2] === this.state.f).map(([num, who, st, meta, bal]) => ({
+      num, who, meta, bal, status: S[st][0], badge: S[st][1], op: ['returned', 'expired', 'stock'].includes(st) ? '.6' : '1',
+      balColor: st === 'soon' ? '#8A5300' : (bal === '—' || bal === '0,00 €' ? '#6B7280' : '#1B3A8F') }));
+    return {
+      filters: defs.map(([id, label]) => ({ label, n: totals[id], pick: () => this.setState({ f: id }),
+        style: this.state.f === id ? 'background:#161B26;color:#FFFFFF;border:1.5px solid #161B26;' : 'background:#FFFFFF;color:#161B26;border:1.5px solid #CDD2DB;' })),
+      rows, countText: '148 cartes · 1 284,50 € en circulation'
+    };
+  }
+  renderVals() { const v = this._rv() || {}; return Object.assign({}, v, { rootW: this.props.w || '390px', rootH: this.props.h || '1180px' }); }
+}
+</script>
+</body>
+</html>

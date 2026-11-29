@@ -36,6 +36,9 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 10 | [Tablette caisse, PWA & déploiement](done/10-pwa-tablette-deploiement.md) | tout |
 | 11 | [Coût d'achat des cartes](done/11-cout-carte.md) | 02, 05, 08, 09 |
 | 12 | [Retirer l'activité en cours, Paramètres tablette](done/12-retirer-activite.md) | 04, 07, 08 |
+| 13 | [Le scan ouvre la vente de produits](done/13-scan-vers-vente.md) | 03, 04, 07, 12 |
+| 14 | [Liste des cartes](done/14-liste-cartes.md) | 02, 04, 09 |
+| 15 | [Gestion des utilisateurs (staff / animateurs)](todo/15-gestion-utilisateurs.md) | 01, 08, 10 — remplace la décision 3 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
@@ -68,7 +71,9 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | État · chargement / liste vide / succès | [Chargement](../design/Chargement.dc.html), [ListeVide](../design/ListeVide.dc.html), [VenteOK](../design/VenteOK.dc.html) | 00 |
 | État · expire bientôt / expirée / hors connexion | [CarteBientot](../design/CarteBientot.dc.html), [CarteExpiree](../design/CarteExpiree.dc.html), [HorsConnexion](../design/HorsConnexion.dc.html) (→ Carte scénarios) | 04, 09 |
 | T1 / T2 · Tablette caisse & vente | [TabletCaisse](../design/TabletCaisse.dc.html), [TabletVente](../design/TabletVente.dc.html) | 10 |
-| Composant · navigation latérale | [SideNav](../design/SideNav.dc.html) | 00 |
+| 16 · Liste des cartes | [Cartes](../design/Cartes.dc.html) | 14 |
+| 17 / 17b · Utilisateurs, inviter / modifier | [Utilisateurs](../design/Utilisateurs.dc.html), [UtilisateurForm](../design/UtilisateurForm.dc.html) | 15 |
+| Composant · navigation latérale | [SideNav](../design/SideNav.dc.html) | 00, 14, 15 |
 | Composant · panneau de contexte (tablette / PC) | [TabletContext](../design/TabletContext.dc.html) | 00 |
 
 ### Écrans tablette / PC (page « Tablette & desktop » du canvas, 1280 × 800)
@@ -85,6 +90,8 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 | [TabActivites](../design/TabActivites.dc.html), [TabActiviteDetail](../design/TabActiviteDetail.dc.html) | Activites, ActiviteDetail | 07 |
 | [TabProduitForm](../design/TabProduitForm.dc.html), [TabParametres](../design/TabParametres.dc.html) | ProduitForm, Parametres | 08 |
 | [TabletCaisse](../design/TabletCaisse.dc.html), [TabletVente](../design/TabletVente.dc.html) | (dédiés) | 10 |
+| [TabCartes](../design/TabCartes.dc.html) | Cartes | 14 |
+| [TabUtilisateurs](../design/TabUtilisateurs.dc.html), [TabUtilisateurForm](../design/TabUtilisateurForm.dc.html) | Utilisateurs, UtilisateurForm | 15 |
 
 
 ## Décisions (prennent le pas sur `project.md`)
@@ -98,3 +105,4 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 7. **Organisation du projet calquée sur `~/workspace/pinggame/api-v2`** : tout tourne dans Docker (Dockerfile multi-stage `dev`/`prod`/`staging`, `init.sh`, docker-compose avec `db`/`app`/`minio`/`mailpit`), piloté par un **Makefile** (`make init-project`, `make unittest`, `make build-push-prod TAG=…`), hooks git, pipelines GitHub Actions. Détails : plans 01 et 10.
 8. **Paramètre « argent dormant » (12 mois)** — présent dans Paramètres sur la maquette, en plus des paramètres listés dans la spec.
 9. **Tous les écrans sont responsive mobile + tablette** (demande du 28/11/2026) — y compris ceux qui n'ont qu'une maquette mobile. Points de rupture : mobile < 768 px (maquettes 390 px), tablette portrait 768–1023 px, tablette paysage / desktop ≥ 1024 px. La SideNav apparaît dès 768 px ; sur tablette, les écrans mobiles passent en 2 colonnes quand c'est utile (fiche carte, recharge, vente avec panier fixe façon TabletVente, parcours de création). Les tests Playwright tournent en mobile, tablette portrait et tablette paysage.
+10. **Le scan ouvre la vente de produits** (demande du 29/11/2026) — une carte active scannée (ou saisie par son numéro sur l'écran Scan) ouvre directement « Vendre des produits » : produits de l'activité de l'appareil, sinon **tout le catalogue actif** (on ne redemande plus l'activité). La fiche / l'historique reste accessible via la recherche par numéro de l'accueil et le bouton retour de la vente (plan 13).

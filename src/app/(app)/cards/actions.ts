@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { env } from "@/env";
-import { cardHref, unknownCardHref } from "@/lib/card-routes";
+import { scanHref, unknownCardHref } from "@/lib/card-routes";
 import { tryNormalizeUid } from "@/lib/uid";
 import { requireAdmin } from "@/server/auth";
 import { findCardByNumber, findCardByUid } from "@/server/queries/cards";
@@ -25,7 +25,7 @@ export async function resolveCard(rawUid: string, source: "webnfc" | "keyboard")
   if (!uid) return { kind: "invalid" };
   const card = await findCardByUid(uid);
   if (!card) return { kind: "unknown", uid, href: unknownCardHref(uid) };
-  return { kind: "found", cardId: card.id, number: card.number, status: card.status, href: cardHref(card) };
+  return { kind: "found", cardId: card.id, number: card.number, status: card.status, href: scanHref(card) };
 }
 
 /** Recherche de secours par numéro gravé. */
@@ -33,5 +33,5 @@ export async function findCardByNumberAction(number: number): Promise<{ href: st
   await requireAdmin();
   const n = z.number().int().positive().max(999_999).parse(number);
   const card = await findCardByNumber(n);
-  return card ? { href: cardHref(card) } : { notFound: true };
+  return card ? { href: scanHref(card) } : { notFound: true };
 }

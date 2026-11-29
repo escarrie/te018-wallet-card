@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Clock, CreditCard, LogOut, Package, Settings, Store, Tags } from "lucide-react";
+import { BarChart3, Clock, CreditCard, LogOut, Package, Settings, Store, Tags, WalletCards } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/(auth)/actions";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 export const NAV_LINKS = [
   { href: "/", label: "Caisse", icon: CreditCard, exact: true },
+  { href: "/cards", label: "Cartes", icon: WalletCards, exact: true },
   { href: "/activities", label: "Activités", icon: Store },
   { href: "/products", label: "Produits", icon: Package },
   { href: "/categories", label: "Catégories", icon: Tags },
@@ -18,7 +19,9 @@ export const NAV_LINKS = [
 ] as const;
 
 function isActive(pathname: string, href: string, exact?: boolean) {
-  if (exact) return pathname === href || pathname.startsWith("/cards");
+  // « Caisse » couvre l'accueil et les écrans d'une carte (fiche, vente…) ; « Cartes » la liste seule.
+  if (href === "/") return pathname === "/" || (pathname.startsWith("/cards/") && pathname !== "/cards");
+  if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
