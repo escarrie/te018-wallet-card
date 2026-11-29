@@ -34,6 +34,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 08 | [Catégories, produits, paramètres](done/08-catalogue-parametres.md) | 00, 02 |
 | 09 | [Tableau de bord, historique, péremption](done/09-dashboard-historique-peremption.md) | 02, 04 |
 | 10 | [Tablette caisse, PWA & déploiement](done/10-pwa-tablette-deploiement.md) | tout |
+| 11 | [Coût d'achat des cartes](done/11-cout-carte.md) | 02, 05, 08, 09 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
