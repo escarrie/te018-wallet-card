@@ -69,7 +69,10 @@ export function SideNav({
                 <Icon className="size-[18px]" aria-hidden />
                 <span className="sr-only lg:not-sr-only lg:flex-1">{label}</span>
                 {badge ? (
-                  <span className="absolute top-1 right-1 rounded-full bg-brand-red px-1.5 py-0.5 text-[11px] font-bold text-white lg:static lg:px-2 lg:text-xs">
+                  <span
+                    aria-label={`${badge} alerte${badge > 1 ? "s" : ""}`}
+                    className="absolute top-1 right-1 rounded-full bg-brand-red px-1.5 py-0.5 text-[11px] font-bold text-white lg:static lg:px-2 lg:text-xs"
+                  >
                     {badge}
                   </span>
                 ) : null}
