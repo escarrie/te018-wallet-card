@@ -74,18 +74,19 @@ export async function getDashboard(f: DashboardFilters, now: Date = new Date()) 
   const period = periodCond(f, now);
   const activity = f.activityId ? [eq(transactions.activityId, f.activityId)] : [];
 
-  // Sommes par type sur la période (filtre activité : ventes de produits uniquement, cf. décision 8).
+  // Sommes (montants et coûts) par type sur la période, filtrées par activité si demandé.
   const sums = await db
     .select({
       type: transactions.type,
       total: sql<number>`coalesce(sum(${transactions.amountCents}), 0)::int`,
+      cost: sql<number>`coalesce(sum(${transactions.costCents}), 0)::int`,
       n: sql<number>`count(*)::int`,
       cards: sql<number>`count(distinct ${transactions.cardId})::int`,
     })
     .from(transactions)
     .where(and(...period, ...(f.activityId ? activity : [])))
     .groupBy(transactions.type);
-  const by = (t: string) => sums.find((r) => r.type === t) ?? { total: 0, n: 0, cards: 0 };
+  const by = (t: string) => sums.find((r) => r.type === t) ?? { total: 0, cost: 0, n: 0, cards: 0 };
 
   const [circ] = await db
     .select({ total: sql<number>`coalesce(sum(${cards.balanceCents}), 0)::int`, n: sql<number>`count(*)::int` })
@@ -182,6 +183,9 @@ export async function getDashboard(f: DashboardFilters, now: Date = new Date()) 
       cardsCents: by("card_sale").total,
       engravingCents: by("engraving").total,
       totalCents: by("card_sale").total + by("engraving").total,
+      /** Coût d'achat des cartes neuves vendues (snapshot `cost_cents`). */
+      costCents: Number(by("card_sale").cost),
+      marginCents: by("card_sale").total + by("engraving").total - Number(by("card_sale").cost),
     },
     products: {
       revenueCents: 0 - by("sale").total,

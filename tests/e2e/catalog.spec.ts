@@ -156,6 +156,17 @@ test.describe("paramètres", () => {
     await sql`UPDATE settings SET value = '24'::jsonb WHERE key = 'expiry_months'`;
   });
 
+  test("coût d'achat d'une carte : aperçu de la marge et enregistrement", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByLabel("Coût d'achat d'une carte").fill("1,20");
+    await expect(page.getByTestId("card-margin")).toContainText("1,80 € · gravée 3,80 €");
+    await page.getByRole("button", { name: "Enregistrer les paramètres" }).click();
+    await expect(page.getByText("Paramètres enregistrés")).toBeVisible();
+    const [row] = await sql<{ value: number }[]>`SELECT value FROM settings WHERE key = 'card_cost_cents'`;
+    expect(row.value).toBe(120);
+    await sql`UPDATE settings SET value = '0'::jsonb WHERE key = 'card_cost_cents'`;
+  });
+
   test("mon compte : mot de passe actuel vérifié", async ({ page }) => {
     await page.goto("/settings");
     await page.getByLabel("Mot de passe actuel").fill("pas-le-bon-mot-de-passe");
