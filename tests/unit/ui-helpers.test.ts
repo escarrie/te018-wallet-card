@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCardNumber } from "@/components/card-number-search";
+import { parseCardNumber } from "@/lib/card-number";
 import { applyKeypadKey, keypadDisplay } from "@/components/numeric-keypad";
 import { formatCardNumber } from "@/components/wood-card";
 

@@ -98,7 +98,8 @@
   --radius-3xl: 24px;
   --radius-4xl: 28px;
 
-  --animate-scan-ring: scan-ring 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  --animate-scan-ring: scan-ring 2.4s ease-out infinite;
+  --animate-bob-straight: bob-straight 2.4s ease-in-out infinite;
   --animate-bob: bob 2.4s ease-in-out infinite;
   --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
 
@@ -108,8 +109,17 @@
       opacity: 0.7;
     }
     100% {
-      transform: scale(1.6);
+      transform: scale(1.35);
       opacity: 0;
+    }
+  }
+  @keyframes bob-straight {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
     }
   }
   @keyframes bob {
