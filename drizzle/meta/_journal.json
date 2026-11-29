@@ -29,6 +29,20 @@
       "when": 1795959427693,
       "tag": "0003_cynical_galactus",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795977597723,
+      "tag": "0004_live_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795978444854,
+      "tag": "0005_member_sections",
+      "breakpoints": true
     }
   ]
 }

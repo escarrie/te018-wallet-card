@@ -23,6 +23,19 @@ export const SECTION_LABELS: Record<Section, string> = {
   pionniers: "Pionniers",
   staff: "Staff d'Unité",
 };
+/** « Éclaireurs, Pionniers » (ordre des sections de l'unité) ; chaîne vide si aucune. */
+export function formatSections(sections: readonly Section[] | null | undefined): string {
+  if (!sections?.length) return "";
+  return SECTIONS.filter((s) => sections.includes(s))
+    .map((s) => SECTION_LABELS[s])
+    .join(", ");
+}
+/** Ajoute ou retire une section d'une sélection (boutons bascule du formulaire). */
+export function toggleSection(sections: readonly Section[], s: Section): Section[] {
+  return sections.includes(s)
+    ? sections.filter((x) => x !== s)
+    : SECTIONS.filter((x) => x === s || sections.includes(x));
+}
 /** Abréviation affichée dans les pastilles (maquettes : « ÉCL »). */
 export const SECTION_SHORT: Record<Section, string> = {
   baladins: "BAL",

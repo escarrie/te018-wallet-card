@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/live-refresh";
 import { CaisseLayout, CaissePanel } from "@/components/caisse/caisse-panel";
 import { ScanHero } from "@/components/caisse/scan-hero";
 import { Shortcuts } from "@/components/caisse/shortcuts";
@@ -29,6 +30,7 @@ export default async function HomePage() {
   return (
     <CaisseLayout panel={<CaissePanel activity={activity} recent={recent} />}>
       <ScannerListener />
+      <LiveRefresh />
       {/* Mobile / tablette portrait (maquette Main) */}
       <Page className="lg:hidden">
         <HomeHeader username={session.user.username ?? "admin"} />
@@ -50,6 +52,7 @@ export default async function HomePage() {
             Scannez une carte ou saisissez son numéro pour ouvrir sa fiche.
           </span>
         </header>
+        <Shortcuts className="lg:grid-cols-6" />
         <div className="flex flex-col overflow-hidden rounded-[20px] border border-border bg-surface">
           <h2 className="border-b border-[#EEF0F4] px-[18px] py-3.5 text-base font-bold">Opérations du jour</h2>
           {today.length === 0 ? (
@@ -69,7 +72,6 @@ export default async function HomePage() {
             </ul>
           )}
         </div>
-        <Shortcuts />
       </section>
     </CaisseLayout>
   );

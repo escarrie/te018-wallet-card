@@ -5,7 +5,7 @@ import { EngravedBadge, StatusBadge } from "@/components/status-badge";
 import { TransactionRow } from "@/components/transaction-row";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
 import { formatDate, formatRelativeDay } from "@/lib/dates";
-import { SECTION_LABELS } from "@/lib/domain";
+import { formatSections } from "@/lib/domain";
 import { formatBelgianPhone } from "@/lib/member";
 import { formatCents } from "@/lib/money";
 import { transactionLabel, transactionMeta } from "@/lib/transaction-label";
@@ -150,7 +150,7 @@ export function CardDetailView({
               <span className="hidden text-[15px] font-semibold lg:block">
                 {member.firstName} {member.lastName}
                 {member.totem ? ` · « ${member.totem} »` : ""}
-                {member.section ? ` · ${SECTION_LABELS[member.section]}` : ""}
+                {member.sections.length ? ` · ${formatSections(member.sections)}` : ""}
                 {member.parentName ? ` · parent : ${member.parentName}` : ""}
               </span>
             )}
@@ -250,10 +250,7 @@ export function CardDetailView({
                 {member.firstName} {member.lastName}
               </span>
               <span className="text-[13px] text-muted-foreground">
-                {[
-                  member.totem ? `Totem « ${member.totem} »` : null,
-                  member.section ? SECTION_LABELS[member.section] : null,
-                ]
+                {[member.totem ? `Totem « ${member.totem} »` : null, formatSections(member.sections) || null]
                   .filter(Boolean)
                   .join(" · ") || "—"}
               </span>

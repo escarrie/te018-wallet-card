@@ -5,7 +5,7 @@ export interface MemberDraft {
   firstName: string;
   lastName: string;
   totem: string;
-  section: Section | "";
+  sections: Section[];
   parentName: string;
   parentPhone: string;
   parentEmail: string;
@@ -33,7 +33,7 @@ export const EMPTY_MEMBER: MemberDraft = {
   firstName: "",
   lastName: "",
   totem: "",
-  section: "",
+  sections: [],
   parentName: "",
   parentPhone: "",
   parentEmail: "",

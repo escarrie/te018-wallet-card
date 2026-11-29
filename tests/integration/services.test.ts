@@ -375,6 +375,18 @@ describe("clôture (4 combinaisons motif × destination, gravée vs non gravée)
       },
     ],
     [
+      "returned",
+      "refund",
+      true,
+      {
+        newStatus: "returned",
+        returnRefundCents: 0,
+        balanceRefundedCents: 1350,
+        balanceToUnitCents: 0,
+        cashToReturnCents: 1350,
+      },
+    ],
+    [
       "left",
       "refund",
       true,

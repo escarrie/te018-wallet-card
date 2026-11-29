@@ -12,9 +12,9 @@ const SHORTCUTS = [
 ] as const;
 
 /** Raccourcis de l'accueil (maquette Main). */
-export function Shortcuts() {
+export function Shortcuts({ className }: { className?: string }) {
   return (
-    <nav aria-label="Raccourcis" className="grid grid-cols-3 gap-2.5">
+    <nav aria-label="Raccourcis" className={cn("grid grid-cols-3 gap-2.5", className)}>
       {SHORTCUTS.map(({ href, label, icon: Icon, ...rest }) => (
         <Link
           key={href}

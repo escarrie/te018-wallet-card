@@ -10,7 +10,7 @@ import { SuccessAction, SuccessScreen, SuccessSecondaryAction } from "@/componen
 import { Stepper } from "@/components/stepper";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
 import { useCardScanner } from "@/hooks/use-card-scanner";
-import { SECTION_LABELS, SECTIONS, type Section } from "@/lib/domain";
+import { formatSections, SECTION_LABELS, SECTIONS, toggleSection } from "@/lib/domain";
 import { newMemberSchema } from "@/lib/member";
 import { formatCents, parseEuroToCents } from "@/lib/money";
 import { formatUidForDisplay } from "@/lib/uid";
@@ -465,7 +465,7 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
       else setErrors({ existing: "Choisissez un membre dans la liste." });
       return;
     }
-    const parsed = newMemberSchema.safeParse({ ...m, section: m.section || undefined });
+    const parsed = newMemberSchema.safeParse({ ...m, sections: m.sections ?? [] });
     if (!parsed.success) {
       const e: Record<string, string> = {};
       for (const issue of parsed.error.issues) e[String(issue.path[0])] ??= issue.message;
@@ -537,17 +537,21 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
               />
             </Field>
             <fieldset>
-              <legend className="mb-2 text-sm font-bold">Section</legend>
+              <legend className="mb-2 text-sm font-bold">
+                Sections <span className="font-normal text-muted-foreground">(une ou plusieurs)</span>
+              </legend>
               <div className="flex flex-wrap gap-2">
                 {SECTIONS.map((s) => (
                   <button
                     key={s}
                     type="button"
-                    aria-pressed={m.section === s}
-                    onClick={() => set({ section: m.section === s ? "" : (s as Section) })}
+                    aria-pressed={(m.sections ?? []).includes(s)}
+                    onClick={() => set({ sections: toggleSection(m.sections ?? [], s) })}
                     className={cn(
                       "h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold",
-                      m.section === s ? "border-primary bg-primary text-white" : "border-[#CDD2DB] bg-surface",
+                      (m.sections ?? []).includes(s)
+                        ? "border-primary bg-primary text-white"
+                        : "border-[#CDD2DB] bg-surface",
                     )}
                   >
                     {SECTION_LABELS[s]}
@@ -684,7 +688,7 @@ function MemberSearch({
                 <span className="text-xs text-muted-foreground">
                   {[
                     r.totem ? `« ${r.totem} »` : null,
-                    r.section ? SECTION_LABELS[r.section] : null,
+                    formatSections(r.sections) || null,
                     r.activeCards ? `${r.activeCards} carte(s) active(s)` : null,
                   ]
                     .filter(Boolean)
@@ -882,7 +886,7 @@ function StepCheckout({
   const subtitle =
     state.memberMode === "existing"
       ? "Membre déjà inscrit"
-      : [m.section ? SECTION_LABELS[m.section as Section] : null, m.parentName ? `parent : ${m.parentName}` : null]
+      : [formatSections(m.sections) || null, m.parentName ? `parent : ${m.parentName}` : null]
           .filter(Boolean)
           .join(" · ");
 
@@ -896,7 +900,7 @@ function StepCheckout({
               firstName: m.firstName,
               lastName: m.lastName,
               totem: m.totem,
-              section: m.section || undefined,
+              sections: m.sections ?? [],
               parentName: m.parentName,
               parentPhone: m.parentPhone,
               parentEmail: m.parentEmail,

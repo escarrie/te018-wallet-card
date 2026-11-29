@@ -39,6 +39,9 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 13 | [Le scan ouvre la vente de produits](done/13-scan-vers-vente.md) | 03, 04, 07, 12 |
 | 14 | [Liste des cartes](done/14-liste-cartes.md) | 02, 04, 09 |
 | 15 | [Gestion des utilisateurs (staff / animateurs)](todo/15-gestion-utilisateurs.md) | 01, 08, 10 — remplace la décision 3 |
+| 16 | [Actualisation en direct (plusieurs caisses)](done/16-actualisation-direct.md) | 02, 04, 09, 10, 14 |
+| 17 | [Sections multiples et caution des cartes gravées](done/17-sections-multiples-caution-gravee.md) | 02, 05, 06, 14 |
+| 18 | [Sauvegarde complète et restauration](todo/18-sauvegarde-restauration.md) | 01, 08, 10 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
@@ -106,3 +109,5 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 8. **Paramètre « argent dormant » (12 mois)** — présent dans Paramètres sur la maquette, en plus des paramètres listés dans la spec.
 9. **Tous les écrans sont responsive mobile + tablette** (demande du 28/11/2026) — y compris ceux qui n'ont qu'une maquette mobile. Points de rupture : mobile < 768 px (maquettes 390 px), tablette portrait 768–1023 px, tablette paysage / desktop ≥ 1024 px. La SideNav apparaît dès 768 px ; sur tablette, les écrans mobiles passent en 2 colonnes quand c'est utile (fiche carte, recharge, vente avec panier fixe façon TabletVente, parcours de création). Les tests Playwright tournent en mobile, tablette portrait et tablette paysage.
 10. **Le scan ouvre la vente de produits** (demande du 29/11/2026) — une carte active scannée (ou saisie par son numéro sur l'écran Scan) ouvre directement « Vendre des produits » : produits de l'activité de l'appareil, sinon **tout le catalogue actif** (on ne redemande plus l'activité). La fiche / l'historique reste accessible via la recherche par numéro de l'accueil et le bouton retour de la vente (plan 13).
+11. **Sections multiples** (demande du 29/11/2026) — un membre, donc sa carte, peut être lié à plusieurs sections (plan 17).
+12. **Caution des cartes gravées** (demande du 29/11/2026) — une carte gravée n'est jamais reprise : la caution n'est pas rendue à la clôture, seul le solde est remboursé ou reversé (plan 17).

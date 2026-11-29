@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/live-refresh";
 import { Check, Download, TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
@@ -54,6 +55,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
 
   return (
     <Page size="wide" gap="gap-3 lg:gap-4">
+      <LiveRefresh topics={["transactions"]} />
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <AppHeader

@@ -23,7 +23,14 @@ interface CloseCard {
 }
 
 const MOTIVES = [
-  { id: "returned", label: "Carte rendue", help: (r: string) => `Le jeune rapporte sa carte : ${r} lui est rendu` },
+  {
+    id: "returned",
+    label: "Carte rendue",
+    help: (r: string, engraved: boolean) =>
+      engraved
+        ? "Carte gravée : la caution n'est pas rendue, seul le solde peut être remboursé"
+        : `Le jeune rapporte sa carte : ${r} lui est rendu`,
+  },
   { id: "left", label: "Départ de l'unité", help: () => "Le jeune quitte l'unité, la carte est clôturée" },
 ] as const;
 
@@ -35,12 +42,18 @@ export function CloseForm({ card, returnRefundCents }: { card: CloseCard; return
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
   const [opId] = useState(() => uuidv4());
-  const t = closeTotals({ motive, destination, balanceCents: card.balanceCents, returnRefundCents });
+  const t = closeTotals({
+    motive,
+    destination,
+    balanceCents: card.balanceCents,
+    returnRefundCents,
+    engraved: card.engraved,
+  });
   const recipient = card.parentName
     ? `à ${card.firstName ?? card.fullName} ou à ${card.parentName} (parent)`
     : `à ${card.fullName}`;
   const fate = card.engraved
-    ? "Carte gravée : elle sera archivée (statut « rendue ») et ne pourra pas être revendue."
+    ? "Carte gravée : elle sera archivée (statut « rendue ») et ne pourra pas être revendue. La caution n'est pas rendue."
     : "Carte non gravée : elle retourne en stock et pourra être revendue à un autre jeune.";
 
   function confirm() {
@@ -92,7 +105,9 @@ export function CloseForm({ card, returnRefundCents }: { card: CloseCard; return
               />
               <span className="flex flex-col">
                 <span className="text-base font-bold">{m.label}</span>
-                <span className="text-[13px] text-muted-foreground">{m.help(formatCents(returnRefundCents))}</span>
+                <span className="text-[13px] text-muted-foreground">
+                  {m.help(formatCents(returnRefundCents), card.engraved)}
+                </span>
               </span>
             </button>
           ))}
@@ -129,7 +144,7 @@ export function CloseForm({ card, returnRefundCents }: { card: CloseCard; return
         className="flex flex-col gap-2.5 rounded-[20px] border border-border bg-surface p-4 text-[15px]"
         data-testid="close-summary"
       >
-        {motive === "returned" && (
+        {motive === "returned" && !card.engraved && (
           <div className="flex justify-between">
             <span>Reprise de la carte</span>
             <span className="font-semibold tabular-nums">{formatCents(t.reprise)}</span>

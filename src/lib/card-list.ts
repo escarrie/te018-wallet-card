@@ -1,5 +1,5 @@
 import { formatDate, formatRelativeDay } from "./dates";
-import { BLOCK_REASON_LABELS, type BlockReason, type CardStatus, SECTION_LABELS, type Section } from "./domain";
+import { BLOCK_REASON_LABELS, type BlockReason, type CardStatus, formatSections, type Section } from "./domain";
 
 /** Filtres de la liste des cartes (maquette Cartes). « Actives » inclut les cartes qui expirent bientôt. */
 export const CARD_FILTERS = ["all", "active", "expiring", "blocked", "in_stock", "returned", "expired"] as const;
@@ -60,7 +60,7 @@ export interface CardListItem {
   firstName: string | null;
   lastName: string | null;
   totem: string | null;
-  section: Section | null;
+  sections: Section[];
 }
 
 export function listStatus(c: Pick<CardListItem, "status" | "expiring">): ListStatus {
@@ -77,7 +77,8 @@ export function cardHolderLabel(c: Pick<CardListItem, "firstName" | "lastName" |
 /** Ligne secondaire : section · gravure · repère de date selon le statut. */
 export function cardMetaLabel(c: CardListItem, now: Date = new Date()): string {
   const parts: string[] = [];
-  if (c.section) parts.push(SECTION_LABELS[c.section]);
+  const sections = formatSections(c.sections);
+  if (sections) parts.push(sections);
   const status = listStatus(c);
   if (c.engraved) parts.push("gravée");
   else if (status === "in_stock") parts.push("Non gravée");

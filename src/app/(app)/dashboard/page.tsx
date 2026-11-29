@@ -1,3 +1,4 @@
+import { LiveRefresh } from "@/components/live-refresh";
 import { Download, Phone } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
@@ -42,6 +43,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
   return (
     <Page size="wide" gap="gap-4">
+      <LiveRefresh />
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <div className="lg:flex-1">
           <AppHeader

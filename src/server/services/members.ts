@@ -14,7 +14,7 @@ export async function updateMember(id: string, input: NewMemberInput) {
       firstName: data.firstName,
       lastName: data.lastName,
       totem: data.totem ?? null,
-      section: data.section ?? null,
+      sections: data.sections,
       parentName: data.parentName ?? null,
       parentPhone: data.parentPhone ?? null,
       parentEmail: data.parentEmail ?? null,

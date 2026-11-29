@@ -285,7 +285,9 @@ export async function closeCard(input: z.input<typeof closeSchema>, ctx: Operati
     const base = { cardId: card.id, userId: ctx.userId, groupId, createdAt: now };
     const rows: (typeof transactions.$inferInsert)[] = [];
 
-    const returnRefundCents = data.motive === "returned" ? s.return_refund_cents : 0;
+    // Caution rendue seulement pour une carte non gravée qui revient en stock : une carte gravée est personnelle,
+    // elle ne peut pas être reprise (seul son solde peut être remboursé).
+    const returnRefundCents = data.motive === "returned" && !card.engraved ? s.return_refund_cents : 0;
     if (returnRefundCents > 0) {
       rows.push({ ...base, type: "card_return_refund", amountCents: -returnRefundCents, paymentMethod: "cash" });
     }
