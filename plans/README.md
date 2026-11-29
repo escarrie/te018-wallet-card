@@ -32,7 +32,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 06 | [Blocage, carte perdue, transfert, clôture](done/06-blocage-transfert-cloture.md) | 04, 05 |
 | 07 | [Activités (points de vente)](done/07-activites.md) | 02, 08 |
 | 08 | [Catégories, produits, paramètres](done/08-catalogue-parametres.md) | 00, 02 |
-| 09 | [Tableau de bord, historique, péremption](todo/09-dashboard-historique-peremption.md) | 02, 04 |
+| 09 | [Tableau de bord, historique, péremption](done/09-dashboard-historique-peremption.md) | 02, 04 |
 | 10 | [Tablette caisse, PWA & déploiement](todo/10-pwa-tablette-deploiement.md) | tout |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
