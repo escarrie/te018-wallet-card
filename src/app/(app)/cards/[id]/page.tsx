@@ -5,6 +5,8 @@ import { CaisseLayout, CaissePanel } from "@/components/caisse/caisse-panel";
 import { requireAdminPage } from "@/server/auth";
 import { getCurrentActivity } from "@/server/current-activity";
 import { getCardDetail, recentCards } from "@/server/queries/card-detail";
+import { lastEndedAssignment } from "@/server/queries/members";
+import { getSettings } from "@/server/services/settings";
 
 export const metadata = { title: "Fiche carte" };
 
@@ -15,9 +17,15 @@ export default async function CardPage({ params }: PageProps<"/cards/[id]">) {
   const [card, activity, recent] = await Promise.all([getCardDetail(id), getCurrentActivity(), recentCards()]);
   if (!card) notFound();
   if (card.status === "blocked") redirect(`/cards/${id}/blocked`);
+  const closed = card.status === "in_stock" || card.status === "returned";
+  const [previous, settings] = closed ? await Promise.all([lastEndedAssignment(id), getSettings()]) : [null, null];
   return (
     <CaisseLayout panel={<CaissePanel activity={activity} recent={recent} currentCardId={card.id} />}>
-      <CardDetailView card={card} />
+      <CardDetailView
+        card={card}
+        previous={previous}
+        prices={settings ? { card: settings.card_price_cents, engraving: settings.engraving_price_cents } : undefined}
+      />
     </CaisseLayout>
   );
 }
