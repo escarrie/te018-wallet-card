@@ -4,6 +4,7 @@ import { Page } from "@/components/page";
 import { isPlaceholderEmail, requireAdminPage } from "@/server/auth";
 import { getSettings } from "@/server/services/settings";
 import { AccountSection } from "./account-section";
+import { NfcBridgeSection } from "./nfc-bridge-section";
 import { SettingsForm } from "./settings-form";
 
 export const metadata = { title: "Paramètres" };
@@ -26,6 +27,7 @@ export default async function SettingsPage() {
       <Page>
         <AppHeader title="Paramètres" backHref="/" />
         <SettingsForm initial={settings} />
+        <NfcBridgeSection />
         <AccountSection username={session.user.username ?? ""} email={email} />
       </Page>
     </ScreenLayout>

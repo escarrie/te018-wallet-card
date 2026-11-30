@@ -42,6 +42,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 16 | [Actualisation en direct (plusieurs caisses)](done/16-actualisation-direct.md) | 02, 04, 09, 10, 14 |
 | 17 | [Sections multiples et caution des cartes gravées](done/17-sections-multiples-caution-gravee.md) | 02, 05, 06, 14 |
 | 18 | [Sauvegarde complète et restauration](todo/18-sauvegarde-restauration.md) | 01, 08, 10 |
+| 19 | [Passerelle NFC (ACR122U) et installateurs](done/19-passerelle-nfc.md) | 03, 08 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
@@ -111,3 +112,5 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 10. **Le scan ouvre la vente de produits** (demande du 29/11/2026) — une carte active scannée (ou saisie par son numéro sur l'écran Scan) ouvre directement « Vendre des produits » : produits de l'activité de l'appareil, sinon **tout le catalogue actif** (on ne redemande plus l'activité). La fiche / l'historique reste accessible via la recherche par numéro de l'accueil et le bouton retour de la vente (plan 13).
 11. **Sections multiples** (demande du 29/11/2026) — un membre, donc sa carte, peut être lié à plusieurs sections (plan 17).
 12. **Caution des cartes gravées** (demande du 29/11/2026) — une carte gravée n'est jamais reprise : la caution n'est pas rendue à la clôture, seul le solde est remboursé ou reversé (plan 17).
+13. **Passerelle NFC hors Docker** (demande du 30/11/2026) — le lecteur ACR122U passe par un programme installé sur l'ordinateur (plan 19).
+14. **Carte inexistante scannée** (demande du 30/11/2026) — ouvre directement la vente de carte, UID déjà rempli, sans passer par l'écran « Carte inconnue ».

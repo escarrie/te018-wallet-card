@@ -62,7 +62,7 @@ export function CardNumberSearch({
             placeholder="042"
             autoFocus={autoFocus}
             value={value}
-            data-scanner-ignore
+            data-scanner-field
             onChange={(e) => setValue(e.target.value)}
             aria-invalid={shownError ? true : undefined}
             className="min-w-0 flex-1 border-0 bg-transparent text-xl font-bold text-foreground outline-none"

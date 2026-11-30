@@ -45,7 +45,7 @@ export function useIsMobileDevice(): boolean {
   );
 }
 
-function isTextField(target: EventTarget | null): boolean {
+export function isTextField(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
   if (target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
@@ -53,6 +53,17 @@ function isTextField(target: EventTarget | null): boolean {
     return !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes(target.type);
   }
   return false;
+}
+
+/** Champ « numéro de carte » : il accepte aussi un scan (un UID y est toujours plus long qu'un numéro gravé). */
+export function acceptsScan(target: EventTarget | null): target is HTMLInputElement {
+  return target instanceof HTMLInputElement && target.hasAttribute("data-scanner-field");
+}
+
+/** Vide un champ contrôlé par React après que le lecteur y a tapé l'UID. */
+function clearField(input: HTMLInputElement) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 /** Retour haptique court (+ bip optionnel) après une lecture réussie. */
@@ -185,10 +196,11 @@ export function useCardScanner({
     window.addEventListener(
       "keydown",
       (e) => {
-        if (isTextField(e.target)) return;
+        if (isTextField(e.target) && !acceptsScan(e.target)) return;
         const result = detector.feed(e.key, e.timeStamp || performance.now());
         if (result) {
           e.preventDefault();
+          if (acceptsScan(e.target)) clearField(e.target);
           emit(result, "keyboard");
         }
       },
