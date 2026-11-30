@@ -1,5 +1,6 @@
 import { GlobalOfflineBanner } from "@/components/global-offline-banner";
 import { ReaderConfigProvider } from "@/components/scanner/reader-config";
+import { ReaderEnterGuard } from "@/components/scanner/reader-enter-guard";
 import { SideNav } from "@/components/side-nav";
 import { OnlineStatusProvider } from "@/hooks/use-online-status";
 import { env } from "@/env";
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <OnlineStatusProvider>
       <ReaderConfigProvider format={env.READER_UID_FORMAT}>
+        <ReaderEnterGuard />
         <div className="flex min-h-dvh">
           <SideNav
             username={username}

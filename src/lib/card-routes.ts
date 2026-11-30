@@ -16,6 +16,7 @@ export function scanHref(card: { id: string; status: CardStatus }): string {
   return cardHref(card);
 }
 
+/** Tag lié à aucune carte : vente d'une carte, UID déjà rempli. */
 export function unknownCardHref(uid: string): string {
-  return `/cards/unknown?uid=${encodeURIComponent(uid)}`;
+  return `/cards/new?uid=${encodeURIComponent(uid)}`;
 }

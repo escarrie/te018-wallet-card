@@ -13,12 +13,12 @@ async function usbScan(page: Page, text: string) {
 }
 
 test.describe("scanner (lecteur USB clavier)", () => {
-  test("carte inconnue → écran carte inconnue avec l'UID normalisé", async ({ page }) => {
+  test("carte inexistante → vente d'une carte, UID déjà rempli", async ({ page }) => {
     await page.goto("/scan");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     const uid = randomUid().toUpperCase();
     await usbScan(page, uid);
-    await expect(page).toHaveURL(new RegExp(`/cards/unknown\\?uid=${uid.toLowerCase()}`));
+    await expect(page).toHaveURL(new RegExp(`/cards/new\\?uid=${uid.toLowerCase()}`));
   });
 
   test("carte active → vente ; carte en stock → fiche ; carte bloquée → alerte", async ({ page }) => {
@@ -55,6 +55,27 @@ test.describe("scanner (lecteur USB clavier)", () => {
     await expect(page.getByTestId("scanner-listener")).toBeAttached();
     await usbScan(page, card.uid);
     await expect(page).toHaveURL(new RegExp(`/cards/${card.id}/sell$`));
+  });
+
+  test("accueil : scan avec le curseur dans le champ numéro", async ({ page }) => {
+    const card = await insertCard();
+    await page.goto("/");
+    await page.waitForLoadState("load");
+    await expect(page.getByTestId("scanner-listener")).toBeAttached();
+    await page.waitForTimeout(500);
+    const field = page.getByPlaceholder("042").filter({ visible: true });
+    await field.focus();
+    await page.keyboard.type(card.uid, { delay: 0 });
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}/sell$`));
+  });
+
+  test("accueil : carte inexistante → vente d'une carte", async ({ page }) => {
+    const uid = randomUid();
+    await page.goto("/");
+    await page.waitForTimeout(500);
+    await usbScan(page, uid);
+    await expect(page).toHaveURL(new RegExp(`/cards/new\\?uid=${uid}$`));
   });
 
   test("une saisie dans un champ de recherche n'est pas interceptée", async ({ page }) => {

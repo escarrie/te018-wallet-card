@@ -3,7 +3,8 @@
 .PHONY: help init-project init-env init-db seed db-generate db-migrate db-studio db-reset db-backup \
 	init-test-db unittest unittest-watch coverage tests e2e e2e-down pnpm-install pnpm-add \
 	build build-no-cache start stop restart logs launch check-tag build-prod push-prod build-push-prod \
-	lint lint-fix format typecheck hooks-install hooks-uninstall daily-jobs verify-balances diagnostic
+	lint lint-fix format typecheck hooks-install hooks-uninstall daily-jobs verify-balances diagnostic \
+	nfc-bridge-build nfc-bridge nfc-bridge-check nfc-bridge-package
 
 ## Docker
 APP_CONTAINER = sw-app
@@ -252,3 +253,27 @@ daily-jobs:
 ## ⚖️  Vérifie la cohérence des soldes (cache vs journal)
 verify-balances:
 	$(EXEC) pnpm verify-balances
+
+## [NFC]
+# Exécuté sur le Mac (hors Docker) : un conteneur n'a pas accès au lecteur USB. Nécessite `xcode-select --install`.
+NFC_BRIDGE = data/nfc-bridge/nfc-bridge
+
+$(NFC_BRIDGE): tools/nfc-bridge/main.swift tools/nfc-bridge/pcsc.c tools/nfc-bridge/pcsc.h
+	mkdir -p $(dir $@)
+	xcrun clang -O2 -Wall -c tools/nfc-bridge/pcsc.c -o $(dir $@)pcsc.o
+	xcrun swiftc -O -import-objc-header tools/nfc-bridge/pcsc.h tools/nfc-bridge/main.swift $(dir $@)pcsc.o -framework PCSC -o $@
+
+## 🔨 Compile la passerelle NFC (Mac, lecteur ACR122U)
+nfc-bridge-build: $(NFC_BRIDGE)
+
+## 📡 Lance la passerelle NFC : tape l'UID lu dans le navigateur (ARGS=--dry-run pour un essai)
+nfc-bridge: $(NFC_BRIDGE)
+	$(NFC_BRIDGE) $(ARGS)
+
+## 🔎 Vérifie le lecteur NFC et l'autorisation Accessibilité
+nfc-bridge-check: $(NFC_BRIDGE)
+	$(NFC_BRIDGE) --check
+
+## 📦 Construit les installateurs macOS / Windows (public/downloads, à commiter)
+nfc-bridge-package:
+	sh tools/nfc-bridge/package.sh

@@ -24,6 +24,6 @@ describe("scanHref", () => {
 
 describe("unknownCardHref", () => {
   it("encode l'UID", () => {
-    expect(unknownCardHref("04a35f2b7c6180")).toBe("/cards/unknown?uid=04a35f2b7c6180");
+    expect(unknownCardHref("04a35f2b7c6180")).toBe("/cards/new?uid=04a35f2b7c6180");
   });
 });
