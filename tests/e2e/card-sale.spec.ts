@@ -14,6 +14,31 @@ async function usbScan(page: Page, text: string) {
 const wizard = (page: Page) => page.getByTestId("card-wizard");
 
 test.describe("vente d'une carte", () => {
+  test("après une vente, scanner une autre carte lance le bon parcours", async ({ page }) => {
+    const uid = randomUid();
+    const number = uniqueNumber();
+    const next = randomUid();
+    await page.goto("/cards/new");
+    await page.waitForTimeout(500);
+    await usbScan(page, uid);
+    await page.getByLabel("Numéro gravé sur la carte").fill(String(number));
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByLabel("Prénom").fill("Léo");
+    await page.getByLabel("Nom", { exact: true }).fill("Martin");
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: /^Continuer · carte/ }).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByLabel(/J'ai reçu/).check();
+    await page.getByRole("button", { name: "Valider la vente" }).click();
+    await expect(page.getByText("vendue")).toBeVisible();
+    await expect(page.getByTestId("scanner-listener")).toBeAttached();
+    await usbScan(page, next);
+    await expect(page).toHaveURL(new RegExp(`/cards/new\\?uid=${next}$`));
+    // Nouvelle vente vierge : rien ne reste de la précédente.
+    await expect(wizard(page)).toHaveAttribute("data-step", "2");
+    await expect(page.getByLabel("Numéro gravé sur la carte")).not.toHaveValue(String(number));
+  });
+
   test("carte gravée + 10 € → 3 lignes, solde 10,00 € ; double validation = une seule carte", async ({ page }) => {
     const uid = randomUid();
     const number = uniqueNumber();

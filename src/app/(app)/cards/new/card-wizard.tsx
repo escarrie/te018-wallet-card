@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useReducer, useRef, useState, useTransition } from "react";
 import { ChoiceCard } from "@/components/choice-card";
 import { ScreenLayout } from "@/components/context-panel";
+import { ScannerListener } from "@/components/scanner/scanner-listener";
 import { SuccessAction, SuccessScreen, SuccessSecondaryAction } from "@/components/states";
 import { Stepper } from "@/components/stepper";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
@@ -119,6 +120,7 @@ export function CardWizard({
           </>
         }
       >
+        <ScannerListener />
         <dl className="flex flex-col gap-2 text-[15px]">
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Jeune</dt>

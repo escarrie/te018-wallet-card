@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { CardDetailView } from "@/components/card/card-detail-view";
 import { CaisseLayout, CaissePanel } from "@/components/caisse/caisse-panel";
+import { ScannerListener } from "@/components/scanner/scanner-listener";
 import { requireAdminPage } from "@/server/auth";
 import { getCurrentActivity } from "@/server/current-activity";
 import { getCardDetail, recentCards } from "@/server/queries/card-detail";
@@ -23,6 +24,7 @@ export default async function CardPage({ params, searchParams }: PageProps<"/car
   const [previous, settings] = closed ? await Promise.all([lastEndedAssignment(id), getSettings()]) : [null, null];
   return (
     <CaisseLayout panel={<CaissePanel activity={activity} recent={recent} currentCardId={card.id} />}>
+      <ScannerListener />
       <LiveRefresh />
       <CardDetailView
         card={card}
