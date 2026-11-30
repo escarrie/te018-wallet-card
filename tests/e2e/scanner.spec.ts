@@ -78,6 +78,29 @@ test.describe("scanner (lecteur USB clavier)", () => {
     await expect(page).toHaveURL(new RegExp(`/cards/new\\?uid=${uid}$`));
   });
 
+  for (const status of ["active", "in_stock", "blocked"] as const) {
+    test(`depuis la page d'une carte (${status}) : scan d'une autre carte`, async ({ page }) => {
+      const current = await insertCard({ status });
+      const active = await insertCard();
+      const stock = await insertCard({ status: "in_stock" });
+      const blocked = await insertCard({ status: "blocked" });
+      const unknown = randomUid();
+      const cases: [string, RegExp][] = [
+        [active.uid, new RegExp(`/cards/${active.id}/sell$`)],
+        [stock.uid, new RegExp(`/cards/${stock.id}$`)],
+        [blocked.uid, new RegExp(`/cards/${blocked.id}/blocked$`)],
+        [unknown, new RegExp(`/cards/new\\?uid=${unknown}$`)],
+      ];
+      for (const [uid, url] of cases) {
+        await page.goto(`/cards/${current.id}`);
+        await expect(page.getByTestId("scanner-listener")).toBeAttached();
+        await page.waitForTimeout(500);
+        await usbScan(page, uid);
+        await expect(page).toHaveURL(url);
+      }
+    });
+  }
+
   test("une saisie dans un champ de recherche n'est pas interceptée", async ({ page }) => {
     const card = await insertCard();
     await page.goto("/scan");

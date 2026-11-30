@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ScreenLayout } from "@/components/context-panel";
+import { ScannerListener } from "@/components/scanner/scanner-listener";
 import { formatCardNumber } from "@/components/wood-card";
 import { LOST_STEPS } from "@/lib/card-lifecycle";
 import { BLOCK_REASON_LABELS } from "@/lib/domain";
@@ -50,6 +51,7 @@ export default async function BlockedCardPage({ params }: PageProps<"/cards/[id]
         tone: "danger",
       }}
     >
+      <ScannerListener />
       <main
         className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-4 px-5 pt-6 pb-6 md:max-w-[680px] md:px-8"
         data-testid="blocked-card"
