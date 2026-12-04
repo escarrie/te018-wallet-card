@@ -46,14 +46,16 @@ RUN pnpm build
 
 # --- Image d'exécution minimale ---
 FROM base AS runtime
-ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
+ARG APP_VERSION=dev
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 APP_VERSION=$APP_VERSION
 COPY --from=build --chown=app /app/.next/standalone ./
 COPY --from=build --chown=app /app/.next/static ./.next/static
 COPY --from=build --chown=app /app/public ./public
 COPY --from=build --chown=app /app/drizzle ./drizzle
 COPY --from=build --chown=app /app/dist-scripts ./dist-scripts
 COPY --chown=app init.sh ./init.sh
-# Tâches planifiées (service `cron` du compose de prod) : péremption quotidienne, sauvegarde pg_dump.
+# Tâches planifiées (service `cron` du compose de prod) : péremption quotidienne, sauvegarde complète
+# (`dist-scripts/backup.mjs` : base + photos ; pg_dump / pg_restore / psql via postgresql16-client).
 COPY --chown=app scripts/lib-schedule.sh scripts/run-daily-jobs.sh scripts/run-database-backup.sh ./scripts/
 RUN mkdir -p /app/data/uploads
 EXPOSE 3000

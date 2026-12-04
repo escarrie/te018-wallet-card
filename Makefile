@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 .SILENT:
 .PHONY: help init-project init-env init-db seed db-generate db-migrate db-studio db-reset db-backup \
+	backup backup-restore backup-list \
 	init-test-db unittest unittest-watch coverage tests e2e e2e-down pnpm-install pnpm-add \
 	build build-no-cache start stop restart logs launch check-tag build-prod push-prod build-push-prod \
 	lint lint-fix format typecheck hooks-install hooks-uninstall daily-jobs verify-balances diagnostic \
@@ -117,6 +118,19 @@ db-backup:
 	docker exec $(DB_CONTAINER) pg_dump -U scout -d scout_wallet -Fc > data/backups/scout_wallet-$$(date +%Y%m%d-%H%M%S).dump
 	printf "${COLOR_INFO}Sauvegarde écrite dans data/backups${COLOR_RESET}\n"
 
+## 🗄️  Sauvegarde complète (base + photos) dans data/backups
+backup:
+	$(EXEC) pnpm -s backup
+
+## ♻️  Restaure une sauvegarde complète : make backup-restore FILE=data/backups/scout-wallet-….tar.gz
+backup-restore:
+	test -n "$(FILE)" || (printf "${COLOR_COMMENT}FILE requis : make backup-restore FILE=data/backups/…${COLOR_RESET}\n"; exit 1)
+	docker exec -it $(APP_CONTAINER) pnpm -s backup:restore $(FILE) $(ARGS)
+
+## 📋 Liste les sauvegardes disponibles
+backup-list:
+	$(EXEC) pnpm -s backup:list
+
 ## [Testing]
 ## 🛢️  (Re)crée la base de test scout_wallet_test et applique les migrations
 init-test-db:
@@ -203,7 +217,7 @@ endif
 
 ## 🐳 Construit l'image de production sans cache (TAG requis)
 build-prod: check-tag
-	docker buildx build --no-cache --file Dockerfile --target prod --load \
+	docker buildx build --no-cache --file Dockerfile --target prod --load --build-arg APP_VERSION=$(TAG) \
 		-t $(PROD_IMAGE_LATEST) -t $(PROD_IMAGE_TAGGED) .
 
 ## 📤 Pousse l'image de production vers le registry (TAG requis, ESC_REGISTRY_*)

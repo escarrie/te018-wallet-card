@@ -30,7 +30,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod logs -f app
 |---|---|
 | `app` | l'application (port 3000 exposé sur `127.0.0.1` uniquement, derrière le reverse proxy) |
 | `db` | PostgreSQL 16, volume `pgdata` |
-| `cron` | même image : péremption quotidienne à **02:00** et sauvegarde `pg_dump` à **03:00** (Europe/Brussels), fichiers dans `./backups` (30 jours) |
+| `cron` | même image : péremption quotidienne à **02:00** et sauvegarde complète (base + photos) à **03:00** (Europe/Brussels), archives dans `./backups` (30 jours) |
 | `minio` | optionnel (`--profile minio`) : stockage S3 des photos ; sinon volume `uploads` |
 
 **Première connexion** : `admin` / `admin`. En production, l'application impose ensuite un nouveau mot de passe et une adresse email
@@ -70,25 +70,53 @@ Deux façons, au choix :
 
   ```cron
   0 2 * * *  cd /opt/scout-wallet && APP_URL=https://caisse.example.be CRON_SECRET=… ./scripts/run-daily-jobs.sh
-  0 3 * * *  docker compose -f /opt/scout-wallet/docker-compose.prod.yml --env-file /opt/scout-wallet/.env.prod exec -T db pg_dump -U scout scout_wallet | gzip > /opt/scout-wallet/backups/scout_wallet-$(date +\%F).sql.gz
+  0 3 * * *  docker compose -f /opt/scout-wallet/docker-compose.prod.yml --env-file /opt/scout-wallet/.env.prod run --rm -T cron node dist-scripts/backup.mjs
   ```
 
 Le job de péremption est **idempotent** : le relancer le même jour ne crée aucune ligne en double. Il se lance aussi à la main :
 `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://caisse.example.be/api/cron/daily`.
 
-**Restaurer** une sauvegarde : `gunzip -c backups/scout_wallet-….sql.gz | docker compose … exec -T db psql -U scout scout_wallet`.
+## 6. Sauvegarde et restauration
 
-## 6. Tablettes et lecteurs
+Une archive unique `scout-wallet-AAAAMMJJ-HHMMSS.tar.gz` contient **toute** l'application : `manifest.json` (version, dernière
+migration, lignes par table, sommes SHA-256), `database.dump` (`pg_dump`, journal compris) et `images/` (photos produits, S3/MinIO
+ou volume `uploads`). Si `BACKUP_ENCRYPTION_KEY` est défini, l'archive est chiffrée (AES-256-GCM, suffixe `.enc`) : gardez la
+phrase secrète **hors du serveur**, sans elle l'archive est irrécupérable.
+
+> ⚠️ Les archives contiennent des données personnelles (noms des jeunes, contacts des parents). Ne les copiez que vers un
+> stockage de confiance, et jamais dans le dépôt Git.
+
+```bash
+DC="docker compose -f docker-compose.prod.yml --env-file .env.prod"
+$DC exec cron node dist-scripts/backup.mjs           # sauvegarde immédiate
+$DC exec cron node dist-scripts/backup-list.mjs      # archives disponibles (date, taille, version)
+
+# Restauration : arrêter l'app (pas de vente pendant l'opération), restaurer, redémarrer.
+$DC stop app
+$DC exec cron node dist-scripts/backup-restore.mjs /backups/scout-wallet-….tar.gz --yes
+$DC start app
+```
+
+La restauration contrôle d'abord l'archive (sommes de contrôle, version : une archive d'une version **plus récente** de l'app est
+refusée), fait une **sauvegarde de sécurité** de l'état actuel (`scout-wallet-avant-restauration-….tar.gz`), remplace la base en
+**une seule transaction**, applique les migrations manquantes, remplace les photos puis vérifie les soldes (`verifyBalances`).
+En production, `--yes` est obligatoire.
+
+En dev : `make backup`, `make backup-list`, `make backup-restore FILE=data/backups/scout-wallet-….tar.gz` (confirmation en tapant
+le nom de la base).
+
+Copie hors serveur : non automatisée pour l'instant (à faire à la main, par exemple `rsync` du dossier `./backups`).
+
+## 7. Tablettes et lecteurs
 
 - Ouvrir `https://caisse.example.be` dans Chrome (Android) → menu → **Installer l'application** : elle s'ouvre en plein écran.
-- Sur la caisse, le bouton **Mode caisse** passe en plein écran et garde l'écran allumé (Wake Lock).
 - **Lecteur USB** (mode clavier) : régler `READER_UID_FORMAT` (`hex`, `hex-reversed`, `decimal`, `decimal-reversed`) selon le lecteur ;
   pour vérifier, scanner une carte connue depuis l'écran **Scan** : sa fiche doit s'ouvrir (sinon essayer un autre format).
 - **iPad / iPhone** : pas de Web NFC sur iOS, lecteur USB uniquement (Safari → Partager → **Sur l'écran d'accueil**).
 - Icônes PWA : placeholder « TE018 » dans `public/icons`. Pour le vrai logo (SVG) :
   `docker compose --profile e2e run --rm --no-deps e2e node scripts/generate-icons.mjs chemin/logo.svg`.
 
-## 7. Variables d'environnement
+## 8. Variables d'environnement
 
 Voir `.env.prod.example` (commentée). Aucun paramètre métier (prix des cartes, péremption…) ne passe par l'environnement :
 ils se règlent dans l'écran **Paramètres** (table `settings`).

@@ -63,7 +63,8 @@ services:
       timeout: 5s
       retries: 10
 
-  # Tâches planifiées (même image) : péremption à 02:00, sauvegarde pg_dump à 03:00 (Europe/Brussels).
+  # Tâches planifiées (même image) : péremption à 02:00, sauvegarde complète (base + photos) à 03:00 (Europe/Brussels).
+  # Sauvegarde à la main : docker compose -f docker-compose.prod.yml exec cron node dist-scripts/backup.mjs
   cron:
     image: ${DOCKER_REGISTRY:-registry.escarrie.eu}/scout-wallet:${APP_TAG:-latest}
     restart: unless-stopped
@@ -72,10 +73,12 @@ services:
       APP_URL: http://app:3000
       BACKUP_DIR: /backups
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
     command:
       ["sh", "-c", "sh scripts/run-daily-jobs.sh --loop & RUN_AT=03:00 sh scripts/run-database-backup.sh --loop & wait"]
     volumes:
       - ./backups:/backups
+      - uploads:/app/data/uploads # photos produits (stockage disque) : sauvegardées et restaurées
     depends_on:
       app:
         condition: service_healthy

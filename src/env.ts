@@ -44,6 +44,11 @@ const envSchema = z.object({
   ),
   UPLOADS_DIR: z.preprocess(emptyToUndefined, z.string().default("./data/uploads")),
   CRON_SECRET: optionalString,
+  /** Sauvegardes complètes (plan 18). */
+  BACKUP_DIR: z.preprocess(emptyToUndefined, z.string().default("./data/backups")),
+  BACKUP_KEEP_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(30)),
+  BACKUP_ENCRYPTION_KEY: z.preprocess(emptyToUndefined, z.string().min(12).optional()),
+  APP_VERSION: z.preprocess(emptyToUndefined, z.string().default("dev")),
 });
 
 export type Env = z.infer<typeof envSchema>;

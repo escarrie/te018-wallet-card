@@ -30,6 +30,8 @@ jobs:
           context: .
           file: Dockerfile
           target: prod
+          build-args: |
+            APP_VERSION=production-${{ github.run_number }}
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE }}:latest

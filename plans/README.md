@@ -41,7 +41,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 15 | [Gestion des utilisateurs (staff / animateurs)](todo/15-gestion-utilisateurs.md) | 01, 08, 10 — remplace la décision 3 |
 | 16 | [Actualisation en direct (plusieurs caisses)](done/16-actualisation-direct.md) | 02, 04, 09, 10, 14 |
 | 17 | [Sections multiples et caution des cartes gravées](done/17-sections-multiples-caution-gravee.md) | 02, 05, 06, 14 |
-| 18 | [Sauvegarde complète et restauration](todo/18-sauvegarde-restauration.md) | 01, 08, 10 |
+| 18 | [Sauvegarde complète et restauration](done/18-sauvegarde-restauration.md) | 01, 08, 10 |
 | 19 | [Passerelle NFC (ACR122U) et installateurs](done/19-passerelle-nfc.md) | 03, 08 |
 | 20 | [Consultation publique du solde (lien NFC sur la carte)](todo/20-consultation-publique-solde.md) | 02, 03, 04, 05, 19 — nuance la décision 3 |
 | 21 | [Identité du détenteur : nom et prénom, totem, ou les deux](todo/21-identite-totem.md) | 02, 04, 05, 06, 09, 13, 14 |

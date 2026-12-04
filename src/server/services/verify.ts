@@ -1,6 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import { db } from "@/db";
+import { db, type Database } from "@/db";
 
 export interface BalanceDiscrepancy {
   cardId: string;
@@ -14,8 +14,10 @@ export interface BalanceDiscrepancy {
  * Recalcule le solde de chaque carte depuis le journal (somme des types qui affectent le solde)
  * et liste les écarts avec le cache `cards.balance_cents`.
  */
-export async function verifyBalances(): Promise<{ checked: number; discrepancies: BalanceDiscrepancy[] }> {
-  const rows = await db.execute<{ id: string; number: number; cached: number; journal: number }>(sql`
+export async function verifyBalances(
+  database: Database = db,
+): Promise<{ checked: number; discrepancies: BalanceDiscrepancy[] }> {
+  const rows = await database.execute<{ id: string; number: number; cached: number; journal: number }>(sql`
     SELECT c.id, c.number, c.balance_cents AS cached,
            COALESCE(SUM(t.amount_cents) FILTER (WHERE t.type IN (
              'topup','sale','manual_debit','transfer_out','transfer_in',

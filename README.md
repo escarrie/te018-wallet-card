@@ -37,7 +37,15 @@ make init-test-db && make unittest   # tests Vitest (base scout_wallet_test)
 make e2e              # tests Playwright (instance + base scout_wallet_e2e dédiées)
 make lint | typecheck | format
 make diagnostic       # lint + typecheck + tests
+make backup           # sauvegarde complète (base + photos) dans data/backups
+make backup-list      # sauvegardes disponibles
+make backup-restore FILE=data/backups/scout-wallet-….tar.gz   # restauration (confirmation demandée)
 ```
+
+En production : `docker compose -f docker-compose.prod.yml exec cron node dist-scripts/backup.mjs`, et pour restaurer
+`… stop app`, `… exec cron node dist-scripts/backup-restore.mjs /backups/<archive> --yes`, `… start app`
+(détails dans [`docs/deploiement.md`](docs/deploiement.md#6-sauvegarde-et-restauration)). Les archives contiennent des
+données personnelles : jamais dans le dépôt.
 
 ## Documentation
 
