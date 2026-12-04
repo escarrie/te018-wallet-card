@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { cardAssignments, cards, members } from "@/db/schema";
+import { cardAssignments, members } from "@/db/schema";
 
 /** Recherche d'un membre actif (prénom, nom, totem) pour lui vendre une nouvelle carte. */
 export async function searchMembers(q: string, limit = 8) {
@@ -57,8 +57,21 @@ export async function lastEndedAssignment(cardId: string) {
   return row ?? null;
 }
 
-/** Plus petit numéro de carte libre au-dessus du plus grand utilisé (suggestion à l'étape 2). */
+/**
+ * Plus petit numéro de carte libre (suggestion à l'étape 2) : comble les trous
+ * (ex. 1, 3, 18 utilisés → 2). Un numéro reste pris tant qu'une carte le porte,
+ * quel que soit son statut (contrainte d'unicité).
+ */
 export async function nextFreeCardNumber(): Promise<number> {
-  const [{ max }] = await db.select({ max: sql<number>`coalesce(max(${cards.number}), 0)::int` }).from(cards);
-  return Number(max) + 1;
+  // postgres-js : `execute` renvoie directement le tableau des lignes.
+  const [{ n }] = await db.execute<{ n: number }>(sql`
+    select case
+      when not exists (select 1 from cards where number = 1) then 1
+      else (
+        select min(c.number + 1) from cards c
+        where not exists (select 1 from cards c2 where c2.number = c.number + 1)
+      )
+    end::int as n
+  `);
+  return Number(n);
 }

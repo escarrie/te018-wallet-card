@@ -44,7 +44,13 @@ describe("membres", () => {
   it("prochain numéro libre et ancien détenteur d'une carte rendue", async () => {
     expect(await nextFreeCardNumber()).toBe(1);
     const c = await makeCard(admin, 200, { number: 57 });
-    expect(await nextFreeCardNumber()).toBe(58);
+    expect(await nextFreeCardNumber()).toBe(1);
+    await makeCard(admin, 0, { number: 1 });
+    await makeCard(admin, 0, { number: 2 });
+    await makeCard(admin, 0, { number: 4 });
+    expect(await nextFreeCardNumber()).toBe(3);
+    await makeCard(admin, 0, { number: 3 });
+    expect(await nextFreeCardNumber()).toBe(5);
     expect(await lastEndedAssignment(c.cardId)).toBeNull();
     await closeCard({ cardId: c.cardId, motive: "returned", balanceDestination: "refund" }, op(admin));
     expect(await lastEndedAssignment(c.cardId)).toMatchObject({ firstName: "Léo", endReason: "returned" });
