@@ -107,7 +107,23 @@ le nom de la base).
 
 Copie hors serveur : non automatisée pour l'instant (à faire à la main, par exemple `rsync` du dossier `./backups`).
 
-## 7. Tablettes et lecteurs
+## 7. Lien de consultation du solde (cartes NFC)
+
+Chaque carte peut porter un lien `PUBLIC_CARD_BASE_URL/s/<jeton>` (NDEF) : une famille approche son téléphone (iPhone ou
+Android, sans application) et voit le solde, le statut et les dernières opérations, **sans nom, contact ni UID**. Le jeton
+est aléatoire ; une carte remise en stock reçoit un nouveau jeton (l'ancien lien mène à « Carte introuvable »).
+
+- **Fixez `PUBLIC_CARD_BASE_URL` avant de programmer des cartes** (défaut : `BETTER_AUTH_URL`). Changer de domaine impose
+  de reprogrammer les cartes (elles le sont automatiquement au scan suivant).
+- **Programmer** : depuis la fiche carte sur Android (Chrome, Web NFC) avec « Programmer le lien », ou automatiquement par la
+  passerelle ACR122U appairée (Paramètres › Lecteur de cartes USB › « Appairer un ordinateur », puis ouvrir le lien
+  d'appairage sur l'ordinateur du lecteur ou le coller dans le menu de la passerelle). Un iPhone ne fait que lire le lien.
+- La carte n'est **pas verrouillée** : la caisse relit le lien à chaque scan et le reprogramme s'il a été modifié. Le
+  paiement ne dépend que de l'UID. La liste des cartes a un filtre « Lien non programmé ».
+- La page `/s/…` est publique : limitée à 30 consultations par minute et par IP, non indexée, sans cache.
+  Derrière le reverse proxy, transmettez l'IP du client (`X-Forwarded-For`, fait par défaut par Caddy et Traefik).
+
+## 8. Tablettes et lecteurs
 
 - Ouvrir `https://caisse.example.be` dans Chrome (Android) → menu → **Installer l'application** : elle s'ouvre en plein écran.
 - **Lecteur USB** (mode clavier) : régler `READER_UID_FORMAT` (`hex`, `hex-reversed`, `decimal`, `decimal-reversed`) selon le lecteur ;
@@ -116,7 +132,7 @@ Copie hors serveur : non automatisée pour l'instant (à faire à la main, par e
 - Icônes PWA : placeholder « TE018 » dans `public/icons`. Pour le vrai logo (SVG) :
   `docker compose --profile e2e run --rm --no-deps e2e node scripts/generate-icons.mjs chemin/logo.svg`.
 
-## 8. Variables d'environnement
+## 9. Variables d'environnement
 
 Voir `.env.prod.example` (commentée). Aucun paramètre métier (prix des cartes, péremption…) ne passe par l'environnement :
 ils se règlent dans l'écran **Paramètres** (table `settings`).

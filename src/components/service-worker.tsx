@@ -14,6 +14,8 @@ import { useEffect } from "react";
 export function ServiceWorkerRegistration() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+    // Page publique du solde (familles, plan 20) : pas de service worker, donc pas d'installation proposée.
+    if (window.location.pathname.startsWith("/s/")) return;
     if (process.env.NODE_ENV === "production") {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
         /* contexte non sécurisé (HTTP) : la PWA ne s'installe pas, l'app fonctionne quand même */

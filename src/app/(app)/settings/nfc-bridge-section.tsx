@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { type BridgeDeviceRow, BridgeDevices } from "./bridge-devices";
 
 const INSTALLERS = [
   {
@@ -16,7 +17,7 @@ const INSTALLERS = [
 ] as const;
 
 /** Installateurs de la passerelle NFC (sans maquette, plan 19) : lecteur ACR122U sur ordinateur. */
-export function NfcBridgeSection() {
+export function NfcBridgeSection({ devices }: { devices: BridgeDeviceRow[] }) {
   return (
     <section className="flex flex-col gap-2" aria-labelledby="nfc-bridge-title">
       <h2 id="nfc-bridge-title" className="text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase">
@@ -45,6 +46,7 @@ export function NfcBridgeSection() {
             </li>
           ))}
         </ul>
+        <BridgeDevices devices={devices} />
       </div>
     </section>
   );

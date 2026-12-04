@@ -50,6 +50,13 @@
       "when": 1796387098428,
       "tag": "0006_member_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796388777155,
+      "tag": "0007_public_card_link",
+      "breakpoints": true
     }
   ]
 }

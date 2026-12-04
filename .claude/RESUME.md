@@ -2,15 +2,15 @@
 
 > À mettre à jour en fin de chaque session (voir `.claude/CLAUDE.md` › Fin de session).
 
-**Dernière mise à jour** : 2026-11-30
+**Dernière mise à jour** : 2026-12-04
 
 ## État actuel
 
 - **Tous les plans sont terminés** : 01 (setup + auth), 00 (design system), 02 (données + services), 03 (scanner), 08 (catalogue + paramètres), 07 (activités), 04 (caisse), 05 (vente de carte), 06 (blocage / transfert / clôture), 09 (tableau de bord / historique / péremption), 10 (PWA / tablette / déploiement), 11 (coût d'achat des cartes), 12 (retrait de l'activité en cours, Paramètres tablette), 13 (le scan ouvre la vente de produits), 14 (liste des cartes), fusionnés dans `main`.
-- **Plan en cours** : aucun. Plan 19 (passerelle NFC ACR122U + installateurs) fusionné dans `main`, validé sur Mac ; **version Windows jamais exécutée**. Plans 16 (actualisation en direct, SSE + LISTEN/NOTIFY) et 17 (sections multiples, caution des cartes gravées) livrés et fusionnés dans `main` (POC : suite e2e complète et image de prod non vérifiées pour le 16). À faire ensuite : 15 (utilisateurs) et 18 (sauvegarde / restauration), chacun en attente des « Questions à trancher » de son plan.
-- **Scan depuis la fiche** (`fix/scan-depuis-fiche`, fusionné dans `main`) : l'écoute du lecteur est aussi active sur la fiche carte, l'alerte « carte bloquée » et l'écran « Carte vendue » (`ScannerListener`). Pas sur les écrans de saisie (vente, recharge, transfert…).
-- **Bouton « Mode caisse » (plein écran + Wake Lock) retiré** (`fix/retirer-plein-ecran`, non commité).
-- Derniers résultats : `make diagnostic` OK (unitaires + intégration), `make e2e` OK (mobile, tablette, PC).
+- **Plan en cours** : aucun, `plans/todo/` est vide. Session du 04/12/2026 : plans **18** (sauvegarde complète + restauration), **21** (identité : nom et prénom, totem, ou les deux) et **20** (lien NFC de consultation publique du solde) livrés et fusionnés dans `main`. Plan 15 (utilisateurs) abandonné (fichier supprimé). Bouton « Mode caisse » retiré (`fix/retirer-plein-ecran`, fusionné).
+- **Questions tranchées par défaut, à confirmer par l'unité** : voir « Décisions et écarts » en fin de `plans/done/18-…`, `20-…` et `21-…` (chiffrement des sauvegardes facultatif, conservation 30 jours ; gravure par défaut = totem ; domaine du lien = `PUBLIC_CARD_BASE_URL` ; appairage par lien et par collage).
+- Plan 19 (passerelle NFC) validé sur Mac ; **version Windows jamais exécutée**. Plan 20 : passerelles compilées (Mac + Windows) mais **écriture sur carte jamais essayée sur du matériel** (Android Web NFC, ACR122U, lecture par iPhone).
+- Derniers résultats (04/12) : `make diagnostic` OK (281 tests), `make e2e` OK (mobile, tablette, PC).
 - Ordre suivi : 01 → 00 → 02 → 03 → 08 → 07 → 04 → 05 → 06 → 09 → 10 (08 avant 07, 07 avant 04 pour éviter le mock du sélecteur d'activité).
 - Branches : une par plan (`feat/NN-…`), fusionnées localement dans `main` (`--no-ff`). Pas de remote configuré.
 
@@ -19,6 +19,10 @@
 Pour chaque plan : implémentation → tests Vitest (`make unittest`) + Playwright (`make e2e`, projets mobile 390 / tablette 820 / PC 1280) → diagnostic (`make diagnostic`) → corrections → plan dans `plans/done/`.
 
 ## À faire hors code (matériel / comptes)
+
+- Fixer `PUBLIC_CARD_BASE_URL` en prod **avant** de programmer les cartes ; essayer l'écriture du lien sur une NTAG213 (ACR122U Mac/Windows, Android), puis la lecture par un iPhone.
+- Installer la nouvelle passerelle (1.2) sur les ordinateurs du lecteur et les appairer (Paramètres › Lecteur de cartes USB).
+- Sauvegardes : décider du chiffrement (`BACKUP_ENCRYPTION_KEY`) et d'une copie hors serveur.
 
 - Installer la PWA sur une tablette Android en HTTPS et tester un lecteur USB réel (régler `READER_UID_FORMAT`).
 - Premier `make build-push-prod TAG=production-1` (identifiants `ESC_REGISTRY_*`), puis secrets GitHub `ESC_REGISTRY_USERNAME/PASSWORD` pour la CI de prod.
@@ -44,3 +48,6 @@ Pour chaque plan : implémentation → tests Vitest (`make unittest`) + Playwrig
 - Chromium force HTTPS sur l'hôte `app` (TLD `.app`) : utiliser `sw-app` / `app-e2e` dans les tests.
 - Logo de l'unité à fournir (placeholder « TE018 »).
 - Web NFC : Chrome Android + HTTPS uniquement ; iPad/PC → lecteur USB HID.
+- Après un changement de `src/db/schema.ts`, redémarrer `sw-app` (le serveur dev garde l'ancien module de schéma).
+- Membres : `first_name` / `last_name` nullables (totem seul possible) → toujours passer par `memberShortName` / `memberFullName` (`src/lib/member.ts`), jamais de concaténation directe.
+- Messages d'erreur de champ hors du `<label>` (sinon ils changent le nom accessible du champ et cassent `getByLabel`).

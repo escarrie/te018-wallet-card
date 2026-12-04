@@ -1,6 +1,7 @@
 import { AlertTriangle, Clock, Info, Phone } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
+import { CardLinkPanel } from "@/components/card/card-link-panel";
 import { EngravedBadge, StatusBadge } from "@/components/status-badge";
 import { TransactionRow } from "@/components/transaction-row";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
@@ -130,6 +131,8 @@ export function CardDetailView({
           </span>
         </div>
       )}
+
+      {card.status !== "in_stock" && <CardLinkPanel cardId={card.id} written={Boolean(card.linkWrittenAt)} />}
 
       {/* Carte + solde */}
       <section className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-[18px] lg:flex-row lg:items-center lg:gap-[18px] lg:p-5">

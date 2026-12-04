@@ -8,6 +8,7 @@ import { memberRefSchema } from "@/lib/member";
 import { isNormalizedUid } from "@/lib/uid";
 import { CardNotActive, DomainError, DuplicateNumber, DuplicateUid, isUniqueViolation } from "@/server/errors";
 import { closeAssignment, lockCard, openAssignment, resolveMember } from "./cards-common";
+import { rotatePublicToken } from "./card-link";
 import { type OperationContext, runOperation } from "./operation";
 import { getSettings } from "./settings";
 
@@ -316,6 +317,8 @@ export async function closeCard(input: z.input<typeof closeSchema>, ctx: Operati
       })
       .where(eq(cards.id, card.id));
     await closeAssignment(tx, card.id, data.motive, now);
+    // Carte remise en stock : nouveau lien public, l'ancien (celui de la famille) ne mène plus à rien.
+    if (newStatus === "in_stock") await rotatePublicToken(tx, card.id);
     if (data.motive === "left" && card.memberId) {
       await tx.update(members).set({ active: false, leftAt: now }).where(eq(members.id, card.memberId));
     }

@@ -4,7 +4,7 @@
  * - Ne met JAMAIS en cache les pages, les données, les Server Actions ni les API : le serveur est la seule source de vérité.
  * - Navigation sans réseau → page /offline.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
 
@@ -31,6 +31,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return; // Server Actions (POST) : jamais interceptées.
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Page publique du solde (familles) : jamais interceptée.
+  if (url.pathname.startsWith("/s/")) return;
 
   // Assets immuables (hash dans le nom) : cache d'abord.
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {

@@ -26,8 +26,12 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Passerelle NFC TE018</string>
 <key>CFBundleExecutable</key><string>nfc-bridge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleURLTypes</key><array><dict>
+  <key>CFBundleURLName</key><string>Appairage de la passerelle NFC TE018</string>
+  <key>CFBundleURLSchemes</key><array><string>scoutwallet-bridge</string></array>
+</dict></array>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
@@ -48,8 +52,9 @@ chmod +x "$W/scripts/postinstall"
 pkgbuild --analyze --root "$W/root" "$W/component.plist" >/dev/null
 plutil -replace 0.BundleIsRelocatable -bool NO "$W/component.plist"
 pkgbuild --root "$W/root" --component-plist "$W/component.plist" --scripts "$W/scripts" \
-  --identifier be.te018.passerelle-nfc --version 1.1 --install-location /Applications "$OUT/passerelle-nfc-macos.pkg" >/dev/null
-docker run --rm -v "$PWD/$SRC:/src:ro" -v "$PWD/$OUT:/out" debian:bookworm-slim sh -euc '
-  apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc-mingw-w64-x86-64 >/dev/null 2>&1
-  x86_64-w64-mingw32-gcc -O2 -s -Wall -municode -DUNICODE -D_UNICODE -mwindows -static /src/windows.c -o /out/passerelle-nfc-windows.exe -lwinscard'
+  --identifier be.te018.passerelle-nfc --version 1.2 --install-location /Applications "$OUT/passerelle-nfc-macos.pkg" >/dev/null
+# Alpine (dépôts en HTTPS, amd64 : le paquet mingw n'existe pas pour arm64).
+docker run --rm --platform linux/amd64 -v "$PWD/$SRC:/src:ro" -v "$PWD/$OUT:/out" alpine:3.21 sh -euc '
+  apk add --no-cache mingw-w64-gcc >/dev/null
+  x86_64-w64-mingw32-gcc -O2 -s -Wall -municode -DUNICODE -D_UNICODE -mwindows -static /src/windows.c -o /out/passerelle-nfc-windows.exe -lwinscard -lwinhttp'
 ls -lh "$OUT"

@@ -44,6 +44,8 @@ const envSchema = z.object({
   ),
   UPLOADS_DIR: z.preprocess(emptyToUndefined, z.string().default("./data/uploads")),
   CRON_SECRET: optionalString,
+  /** Domaine du lien inscrit sur les cartes (`https://te018.be`) ; défaut : BETTER_AUTH_URL (plan 20). */
+  PUBLIC_CARD_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   /** Sauvegardes complètes (plan 18). */
   BACKUP_DIR: z.preprocess(emptyToUndefined, z.string().default("./data/backups")),
   BACKUP_KEEP_DAYS: z.preprocess(emptyToUndefined, z.coerce.number().int().positive().default(30)),
@@ -79,4 +81,9 @@ export function isCredentialsChangeEnforced(): boolean {
   if (raw === "true" || raw === "1") return true;
   if (raw === "false" || raw === "0") return false;
   return process.env.NODE_ENV === "production";
+}
+
+/** Base du lien public des cartes (`${base}/s/<jeton>`). */
+export function publicCardBaseUrl(): string {
+  return env.PUBLIC_CARD_BASE_URL ?? env.BETTER_AUTH_URL;
 }

@@ -1,6 +1,8 @@
 // Passerelle NFC macOS (plan 19) : lit l'UID d'une carte sur un lecteur PC/SC (ACR122U) et le « tape »
 // suivi d'Entrée dans le navigateur au premier plan, comme un lecteur USB en mode clavier.
-// - Lecture seule : seule la commande « Get UID » est envoyée, rien n'est écrit sur la carte.
+// - Appairée (plan 20) : inscrit aussi sur la carte le lien de consultation du solde (NDEF, NTAG213), après avoir
+//   tapé l'UID. Le serveur décide du contenu ; la carte n'est marquée programmée qu'après relecture conforme.
+//   Non appairée : lecture seule (« Get UID »), rien n'est écrit.
 // - Caractères envoyés en Unicode : indépendant de la disposition du clavier (AZERTY belge…).
 // - Ne tape que dans une fenêtre de navigateur « Caisse TE018 », jamais quand un champ de mot de passe est actif.
 // Options : --dry-run (affiche sans taper), --check (vérifie lecteur et autorisation, puis quitte).
@@ -152,6 +154,118 @@ func send(_ uid: String) {
     report("carte \(uid) envoyée à \(app.localizedName ?? id)")
 }
 
+// ─── Lien public de la carte (plan 20) ─────────────────────────────────────
+
+/// Appairage : URL de la caisse + jeton d'appareil (Paramètres › Lecteur de cartes USB).
+struct Pairing {
+    static let defaults = UserDefaults.standard
+    static var server: String? { defaults.string(forKey: "serverURL") }
+    static var token: String? { defaults.string(forKey: "deviceToken") }
+    static var isPaired: Bool { server != nil && token != nil }
+    /// `scoutwallet-bridge://pair?url=…&token=…` → enregistré ; renvoie l'URL de la caisse ou nil.
+    static func pair(_ link: String) -> String? {
+        guard let c = URLComponents(string: link.trimmingCharacters(in: .whitespacesAndNewlines)),
+            c.scheme == "scoutwallet-bridge", c.host == "pair",
+            let url = c.queryItems?.first(where: { $0.name == "url" })?.value,
+            let token = c.queryItems?.first(where: { $0.name == "token" })?.value,
+            url.hasPrefix("http"), token.count >= 20
+        else { return nil }
+        defaults.set(url, forKey: "serverURL")
+        defaults.set(token, forKey: "deviceToken")
+        return url
+    }
+    static func forget() {
+        defaults.removeObject(forKey: "serverURL")
+        defaults.removeObject(forKey: "deviceToken")
+    }
+}
+
+var lastLink = "Lien : aucune carte programmée"
+func reportLink(_ s: String) {
+    log(s)
+    let f = DateFormatter()
+    f.dateFormat = "HH:mm:ss"
+    lastLink = "\(f.string(from: Date())) · \(s)"
+}
+
+func apdu(_ reader: String, _ bytes: [UInt8]) -> [UInt8]? {
+    var out = [UInt8](repeating: 0, count: 64)
+    let n = Int(nfc_apdu(reader, bytes, UInt32(bytes.count), &out, UInt32(out.count)))
+    return n < 0 ? nil : Array(out.prefix(n))
+}
+/// Zone utilisateur NTAG213 : pages 4 à 39 (144 octets), lues par 4 pages (`FF B0 00 page 10`).
+func readUserMemory(_ reader: String) -> [UInt8]? {
+    var data: [UInt8] = []
+    for page in stride(from: 4, to: 40, by: 4) {
+        guard let chunk = apdu(reader, [0xFF, 0xB0, 0x00, UInt8(page), 0x10]), chunk.count == 16 else { return nil }
+        data += chunk
+    }
+    return data
+}
+func writePage(_ reader: String, _ page: Int, _ bytes: ArraySlice<UInt8>) -> Bool {
+    apdu(reader, [0xFF, 0xD6, 0x00, UInt8(page), 0x04] + bytes) != nil
+}
+func hex(_ b: [UInt8]) -> String { b.map { String(format: "%02x", $0) }.joined() }
+func bytes(_ h: Substring) -> [UInt8]? {
+    guard h.count % 2 == 0 else { return nil }
+    var out: [UInt8] = []
+    var i = h.startIndex
+    while i < h.endIndex {
+        let j = h.index(i, offsetBy: 2)
+        guard let v = UInt8(h[i..<j], radix: 16) else { return nil }
+        out.append(v)
+        i = j
+    }
+    return out
+}
+
+/// POST /api/bridge/card-link (form) → (code HTTP, corps), synchrone (délai 4 s).
+func askServer(uid: String, ndef: [UInt8]) -> (Int, String)? {
+    guard let server = Pairing.server, let token = Pairing.token,
+        let url = URL(string: server + "/api/bridge/card-link")
+    else { return nil }
+    var req = URLRequest(url: url, timeoutInterval: 4)
+    req.httpMethod = "POST"
+    req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+    req.httpBody = "uid=\(uid)&ndef=\(hex(ndef))".data(using: .utf8)
+    var result: (Int, String)?
+    let done = DispatchSemaphore(value: 0)
+    URLSession.shared.dataTask(with: req) { data, res, _ in
+        if let http = res as? HTTPURLResponse {
+            result = (http.statusCode, String(data: data ?? Data(), encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+        }
+        done.signal()
+    }.resume()
+    _ = done.wait(timeout: .now() + 5)
+    return result
+}
+
+/// Lit la zone NDEF, demande au serveur le contenu attendu, écrit si besoin, relit et confirme.
+func programLink(_ reader: String, _ uid: String) {
+    guard Pairing.isPaired, !dryRun else { return }
+    for attempt in 0..<2 {
+        guard let current = readUserMemory(reader) else { return reportLink("carte \(uid) : lecture de la mémoire impossible") }
+        guard let (status, body) = askServer(uid: uid, ndef: current) else { return reportLink("serveur injoignable") }
+        if status == 401 { return reportLink("appairage refusé (jeton révoqué ?) : appairez de nouveau") }
+        if status == 404 { return }  // carte inconnue ou en stock : rien à inscrire
+        if body == "ok" { return attempt == 0 ? () : reportLink("carte \(uid) : lien programmé et vérifié") }
+        let parts = body.split(separator: " ")
+        guard status == 200, parts.count == 3, parts[0] == "write", let cc = bytes(parts[1]), let data = bytes(parts[2]),
+            attempt == 0
+        else { return reportLink("carte \(uid) : relecture non conforme, nouvel essai au prochain passage") }
+        // Capability Container (page 3) : zone à programmation unique, écrite seulement si elle est vierge.
+        if let page3 = apdu(reader, [0xFF, 0xB0, 0x00, 0x03, 0x04])?.prefix(4), page3.allSatisfy({ $0 == 0 }) {
+            _ = writePage(reader, 3, cc[0..<4])
+        }
+        for (i, page) in stride(from: 0, to: data.count, by: 4).enumerated() {
+            guard writePage(reader, 4 + i, data[page..<page + 4]) else {
+                return reportLink("carte \(uid) retirée trop tôt : reposez-la")
+            }
+        }
+    }
+}
+
 guard let initial = listReaders() else {
     log("service carte à puce (PC/SC) inaccessible")
     exit(1)
@@ -194,6 +308,7 @@ func poll() {
         if let uid = readUid(reader) {
             handled[reader] = true
             send(uid)
+            programLink(reader, uid)
         } else {
             failures[reader, default: 0] += 1
             if failures[reader] == 8 {
@@ -207,6 +322,28 @@ func poll() {
 /// Icône de la barre des menus : état, ouverture à la session, quitter.
 final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var item: NSStatusItem?
+    /// Lien d'appairage ouvert depuis Paramètres (`scoutwallet-bridge://pair?…`, déclaré dans Info.plist).
+    func applicationWillFinishLaunching(_ n: Notification) {
+        NSAppleEventManager.shared().setEventHandler(
+            self, andSelector: #selector(handleURL(_:reply:)), forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL))
+    }
+    @objc func handleURL(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        guard let link = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue else { return }
+        confirmPairing(Pairing.pair(link))
+    }
+    func confirmPairing(_ server: String?) {
+        let a = NSAlert()
+        a.messageText = server != nil ? "Passerelle appairée" : "Lien d'appairage invalide"
+        a.informativeText = server.map { "Les cartes posées sur le lecteur recevront le lien de consultation du solde (\($0))." }
+            ?? "Copiez le lien affiché dans Paramètres › Lecteur de cartes USB, puis réessayez."
+        NSApp.activate(ignoringOtherApps: true)
+        a.runModal()
+    }
+    @objc func pastePairing() {
+        confirmPairing(NSPasteboard.general.string(forType: .string).flatMap(Pairing.pair))
+    }
+    @objc func forgetPairing() { Pairing.forget() }
     func applicationDidFinishLaunching(_ n: Notification) {
         Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { _ in poll() }
         guard Bundle.main.bundleIdentifier != nil else { return }
@@ -222,6 +359,12 @@ final class Delegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(withTitle: "Autoriser l'accès (Accessibilité)…", action: #selector(authorize), keyEquivalent: "").target = self
         }
         menu.addItem(withTitle: lastScan, action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: Pairing.server.map { "Appairée : \($0)" } ?? "Non appairée (le lien des cartes n'est pas programmé)", action: nil, keyEquivalent: "")
+        if Pairing.isPaired {
+            menu.addItem(withTitle: lastLink, action: nil, keyEquivalent: "")
+            menu.addItem(withTitle: "Oublier l'appairage", action: #selector(forgetPairing), keyEquivalent: "").target = self
+        }
+        menu.addItem(withTitle: "Coller le lien d'appairage", action: #selector(pastePairing), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Accessibilité : \(AXIsProcessTrusted() ? "autorisée" : "NON autorisée")", action: nil, keyEquivalent: "")
         let login = menu.addItem(withTitle: "Ouvrir à la connexion", action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self

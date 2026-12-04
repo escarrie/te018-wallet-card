@@ -42,6 +42,8 @@ export async function listCards(p: CardListParams, now: Date = new Date()) {
     in_stock: eq(cards.status, "in_stock"),
     returned: eq(cards.status, "returned"),
     expired: eq(cards.status, "expired"),
+    // Cartes en circulation dont le lien public reste à inscrire (plan 20).
+    unlinked: sql`${cards.status} in ('active', 'blocked') and ${cards.linkWrittenAt} is null`,
   };
 
   const [rows, [counts]] = await Promise.all([
@@ -77,6 +79,7 @@ export async function listCards(p: CardListParams, now: Date = new Date()) {
         in_stock: sql<number>`count(*) filter (where ${cards.status} = 'in_stock')::int`,
         returned: sql<number>`count(*) filter (where ${cards.status} = 'returned')::int`,
         expired: sql<number>`count(*) filter (where ${cards.status} = 'expired')::int`,
+        unlinked: sql<number>`count(*) filter (where ${cards.status} in ('active', 'blocked') and ${cards.linkWrittenAt} is null)::int`,
         circulationCents: sql<number>`coalesce(sum(${cards.balanceCents}), 0)::int`,
       })
       .from(cards)

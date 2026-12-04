@@ -158,6 +158,13 @@ export const cards = pgTable(
     blockReason: blockReasonEnum("block_reason"),
     blockNote: text("block_note"),
     closedAt: timestamp("closed_at", { withTimezone: true }),
+    /** Jeton opaque du lien public `/s/<jeton>` inscrit sur la carte (plan 20). Jamais l'UID ni le numéro. */
+    publicToken: text("public_token")
+      .notNull()
+      .unique()
+      .default(sql`replace(gen_random_uuid()::text, '-', '')`),
+    /** Lien en vigueur inscrit et relu sur la carte ; nul tant qu'il reste à programmer. */
+    linkWrittenAt: timestamp("link_written_at", { withTimezone: true }),
     createdAt,
   },
   (t) => [
@@ -328,4 +335,16 @@ export const settings = pgTable("settings", {
   value: jsonb("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   updatedBy: text("updated_by").references(() => users.id),
+});
+
+// ─── Passerelles NFC appairées (plan 20) ────────────────────────────────────
+
+/** Ordinateur équipé de la passerelle ACR122U : authentifié par un jeton d'appareil (seul son hash est stocké). */
+export const bridgeDevices = pgTable("bridge_devices", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  createdAt,
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
 });

@@ -2,15 +2,20 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/server/auth";
 import { isCredentialsChangeEnforced } from "@/env";
+import { clientIp, RateLimiter } from "@/lib/rate-limit";
 
-/** Routes accessibles sans session. */
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/offline"];
+/** Routes accessibles sans session. `/s/` : page publique du solde (familles) ; `/api/bridge/` : garde par jeton d'appareil. */
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/reset-password", "/offline", "/s"];
+
+/** Page publique du solde : 30 consultations par minute et par IP (une seule instance de l'app). */
+const publicLimiter = new RateLimiter(30, 60_000);
 
 function isPublic(pathname: string) {
   return (
     PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
     pathname.startsWith("/api/auth/") ||
-    pathname.startsWith("/api/cron/")
+    pathname.startsWith("/api/cron/") ||
+    pathname.startsWith("/api/bridge/")
   );
 }
 
@@ -21,6 +26,19 @@ function isPublic(pathname: string) {
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (pathname.startsWith("/s/")) {
+    if (!publicLimiter.take(clientIp(request.headers))) {
+      return new NextResponse("Trop de consultations : réessayez dans une minute.", {
+        status: 429,
+        headers: { "Retry-After": "60", "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    res.headers.set("Referrer-Policy", "no-referrer");
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  }
   if (isPublic(pathname)) return NextResponse.next();
 
   const isApi = pathname.startsWith("/api/");

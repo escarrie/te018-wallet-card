@@ -3,7 +3,16 @@ import { memberFullName } from "./member";
 import { BLOCK_REASON_LABELS, type BlockReason, type CardStatus, formatSections, type Section } from "./domain";
 
 /** Filtres de la liste des cartes (maquette Cartes). « Actives » inclut les cartes qui expirent bientôt. */
-export const CARD_FILTERS = ["all", "active", "expiring", "blocked", "in_stock", "returned", "expired"] as const;
+export const CARD_FILTERS = [
+  "all",
+  "active",
+  "expiring",
+  "blocked",
+  "in_stock",
+  "returned",
+  "expired",
+  "unlinked",
+] as const;
 export type CardFilter = (typeof CARD_FILTERS)[number];
 export const CARD_FILTER_LABELS: Record<CardFilter, string> = {
   all: "Toutes",
@@ -13,6 +22,7 @@ export const CARD_FILTER_LABELS: Record<CardFilter, string> = {
   in_stock: "En stock",
   returned: "Rendues",
   expired: "Expirées",
+  unlinked: "Lien non programmé",
 };
 
 export interface CardListParams {

@@ -2,6 +2,7 @@ import { AppHeader } from "@/components/app-header";
 import { ScreenLayout } from "@/components/context-panel";
 import { Page } from "@/components/page";
 import { isPlaceholderEmail, requireAdminPage } from "@/server/auth";
+import { listBridgeDevices } from "@/server/services/card-link";
 import { getSettings } from "@/server/services/settings";
 import { AccountSection } from "./account-section";
 import { NfcBridgeSection } from "./nfc-bridge-section";
@@ -11,7 +12,7 @@ export const metadata = { title: "Paramètres" };
 
 export default async function SettingsPage() {
   const session = await requireAdminPage();
-  const settings = await getSettings();
+  const [settings, devices] = await Promise.all([getSettings(), listBridgeDevices()]);
   const email = isPlaceholderEmail(session.user.email) ? "" : session.user.email;
   return (
     // Tablette / PC (maquette TabParametres) : panneau de contexte 380 px + colonne de 680 px.
@@ -27,7 +28,7 @@ export default async function SettingsPage() {
       <Page>
         <AppHeader title="Paramètres" backHref="/" />
         <SettingsForm initial={settings} />
-        <NfcBridgeSection />
+        <NfcBridgeSection devices={devices} />
         <AccountSection username={session.user.username ?? ""} email={email} />
       </Page>
     </ScreenLayout>

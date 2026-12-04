@@ -4,11 +4,20 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { KeystrokeDetector, ScanDebouncer } from "@/lib/keystroke-detector";
 
 /** Typage minimal de l'API Web NFC (Chrome Android). */
-interface NDEFReadingEventLike extends Event {
-  serialNumber: string;
+export interface NDEFRecordLike {
+  recordType: string;
+  data?: DataView | null;
 }
-interface NDEFReaderLike extends EventTarget {
+export interface NDEFReadingEventLike extends Event {
+  serialNumber: string;
+  message?: { records: readonly NDEFRecordLike[] };
+}
+export interface NDEFReaderLike extends EventTarget {
   scan(options?: { signal?: AbortSignal }): Promise<void>;
+  write?(
+    message: { records: { recordType: string; data: string }[] },
+    options?: { signal?: AbortSignal; overwrite?: boolean },
+  ): Promise<void>;
 }
 declare global {
   interface Window {
@@ -23,6 +32,23 @@ export type ScannerStatus = "idle" | "scanning" | "unavailable" | "error";
 export type ScannerError = "unsupported-browser" | "permission-denied" | "nfc-disabled" | "read-error";
 
 const noop = () => () => {};
+
+/** URL des enregistrements d'un message NDEF lu (`null` pour un enregistrement qui n'est pas une URL). */
+export function ndefUrls(event: NDEFReadingEventLike): (string | null)[] {
+  return (event.message?.records ?? []).map((r) => {
+    if ((r.recordType !== "url" && r.recordType !== "absolute-url") || !r.data) return null;
+    try {
+      return new TextDecoder().decode(r.data);
+    } catch {
+      return null;
+    }
+  });
+}
+
+/** Informations complémentaires d'une lecture Web NFC : liens présents sur la carte (plan 20). */
+export interface ScanMeta {
+  urls: (string | null)[];
+}
 
 /** Web NFC disponible dans ce navigateur ? (rendu serveur : non) */
 export function useWebNfcSupport(): boolean {
@@ -87,8 +113,8 @@ export function scanFeedback(sound = false) {
 }
 
 export interface UseCardScannerOptions {
-  /** Appelé avec l'UID brut (non normalisé) et sa source. */
-  onScan: (rawUid: string, source: ScanSource) => void;
+  /** Appelé avec l'UID brut (non normalisé), sa source et, en Web NFC, le contenu NDEF lu. */
+  onScan: (rawUid: string, source: ScanSource, meta?: ScanMeta) => void;
   enabled?: boolean;
   /** Écoute Web NFC si disponible (défaut : oui). */
   webNfc?: boolean;
@@ -123,10 +149,10 @@ export function useCardScanner({
   }, [onScan]);
 
   const emit = useCallback(
-    (raw: string, source: ScanSource) => {
+    (raw: string, source: ScanSource, meta?: ScanMeta) => {
       if (!debouncer.current.accept(raw.toLowerCase(), Date.now())) return;
       scanFeedback(sound);
-      onScanRef.current(raw, source);
+      onScanRef.current(raw, source, meta);
     },
     [sound],
   );
@@ -147,9 +173,14 @@ export function useCardScanner({
     abortRef.current = controller;
     try {
       const reader = new window.NDEFReader();
-      reader.addEventListener("reading", (event) => emit((event as NDEFReadingEventLike).serialNumber, "webnfc"), {
-        signal: controller.signal,
-      });
+      reader.addEventListener(
+        "reading",
+        (event) => {
+          const e = event as NDEFReadingEventLike;
+          emit(e.serialNumber, "webnfc", { urls: ndefUrls(e) });
+        },
+        { signal: controller.signal },
+      );
       reader.addEventListener(
         "readingerror",
         () => {

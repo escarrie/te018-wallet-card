@@ -54,3 +54,20 @@ int nfc_uid(const char *reader, uint8_t *out, uint32_t size) {
   memcpy(out, res, len - 2);
   return (int)(len - 2);
 }
+
+int nfc_apdu(const char *reader, const uint8_t *apdu, uint32_t apdu_len, uint8_t *out, uint32_t size) {
+  if (ensure()) return -1;
+  SCARDHANDLE card;
+  uint32_t proto = 0;
+  if (SCardConnect(ctx, reader, SCARD_SHARE_SHARED, SCARD_PROTOCOL_T0 | SCARD_PROTOCOL_T1, &card, &proto) !=
+      SCARD_S_SUCCESS)
+    return -1;
+  uint8_t res[300];
+  uint32_t len = sizeof res;
+  int32_t rc = SCardTransmit(card, proto == SCARD_PROTOCOL_T0 ? SCARD_PCI_T0 : SCARD_PCI_T1, apdu, apdu_len, NULL,
+                             res, &len);
+  SCardDisconnect(card, SCARD_LEAVE_CARD);
+  if (rc != SCARD_S_SUCCESS || len < 2 || res[len - 2] != 0x90 || res[len - 1] != 0x00 || len - 2 > size) return -1;
+  memcpy(out, res, len - 2);
+  return (int)(len - 2);
+}

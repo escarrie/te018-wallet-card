@@ -4,6 +4,7 @@ import { AlertTriangle, Check, CircleCheck, Info, Search, X } from "lucide-react
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useReducer, useRef, useState, useTransition } from "react";
+import { CardLinkPanel } from "@/components/card/card-link-panel";
 import { ChoiceCard } from "@/components/choice-card";
 import { ScreenLayout } from "@/components/context-panel";
 import { ScannerListener } from "@/components/scanner/scanner-listener";
@@ -148,6 +149,7 @@ export function CardWizard({
             </dd>
           </div>
         </dl>
+        <CardLinkPanel cardId={done.cardId} written={false} className="mt-3" />
       </SuccessScreen>
     );
   }
