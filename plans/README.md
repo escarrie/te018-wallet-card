@@ -43,6 +43,8 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 17 | [Sections multiples et caution des cartes gravées](done/17-sections-multiples-caution-gravee.md) | 02, 05, 06, 14 |
 | 18 | [Sauvegarde complète et restauration](todo/18-sauvegarde-restauration.md) | 01, 08, 10 |
 | 19 | [Passerelle NFC (ACR122U) et installateurs](done/19-passerelle-nfc.md) | 03, 08 |
+| 20 | [Consultation publique du solde (lien NFC sur la carte)](todo/20-consultation-publique-solde.md) | 02, 03, 04, 05, 19 — nuance la décision 3 |
+| 21 | [Identité du détenteur : nom et prénom, totem, ou les deux](todo/21-identite-totem.md) | 02, 04, 05, 06, 09, 13, 14 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
@@ -114,3 +116,5 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 12. **Caution des cartes gravées** (demande du 29/11/2026) — une carte gravée n'est jamais reprise : la caution n'est pas rendue à la clôture, seul le solde est remboursé ou reversé (plan 17).
 13. **Passerelle NFC hors Docker** (demande du 30/11/2026) — le lecteur ACR122U passe par un programme installé sur l'ordinateur (plan 19).
 14. **Carte inexistante scannée** (demande du 30/11/2026) — ouvre directement la vente de carte, UID déjà rempli, sans passer par l'écran « Carte inconnue ».
+15. **Consultation publique du solde** (demande du 04/12/2026) — exception à « les détenteurs n'ont aucune interface » : une page publique `/s/<jeton>`, sans compte, montre le solde d'une carte. Le lien est inscrit sur la carte (NDEF, **sans verrouillage**) depuis Android (Web NFC) ou la passerelle ACR122U, et reprogrammé si besoin (réattribution, contenu modifié). Les iPhone ne font que lire le lien (plan 20).
+16. **Identité du détenteur** (demande du 04/12/2026) — une carte se vend avec nom et prénom, **ou** totem, **ou** les deux (le prénom et le nom restent indissociables). Sur les écrans d'opération après un scan, le totem s'affiche à la place du prénom s'il existe (plan 21).

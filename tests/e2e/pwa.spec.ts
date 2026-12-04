@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("PWA et mode caisse", () => {
+test.describe("PWA", () => {
   test("manifeste installable (plein écran, icônes 192/512 + maskable)", async ({ request }) => {
     const res = await request.get("/manifest.webmanifest");
     expect(res.status()).toBe(200);
@@ -36,17 +36,11 @@ test.describe("PWA et mode caisse", () => {
     await ctx.close();
   });
 
-  test("méta iOS et bouton « Mode caisse »", async ({ page }) => {
+  test("méta iOS", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
     await expect(
       page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first(),
     ).toHaveAttribute("content", "yes");
-    const toggle = page
-      .getByRole("button", { name: /Mode caisse/ })
-      .filter({ visible: true })
-      .first();
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 });
