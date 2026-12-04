@@ -24,6 +24,18 @@ test.describe("historique et tableau de bord", () => {
     await expect(rows(page)).toContainText(`#${String(card.number).padStart(3, "0")}`);
   });
 
+  test("détenteur identifié par son seul totem : recherche dans l'historique et export CSV", async ({ page }) => {
+    const totem = `Hibou${Date.now()}`;
+    const card = await insertFundedCard(800, { firstName: null, totem });
+    await page.goto(`/history?period=today&q=${totem}`);
+    await expect(rows(page)).toContainText(`#${String(card.number).padStart(3, "0")}`);
+    // Le tableau (PC) affiche le nom court du détenteur : ici le totem.
+    if ((page.viewportSize()?.width ?? 0) >= 1024) await expect(rows(page)).toContainText(totem);
+    const res = await page.request.get(`/api/history/export?period=all&card=${card.id}`);
+    const lines = (await res.text()).slice(1).trim().split("\r\n");
+    expect(lines[1]).toContain(`;« ${totem} »;`);
+  });
+
   test("bandeau de transactions suspectes et filtre « Suspectes uniquement »", async ({ page }) => {
     const card = await insertFundedCard(1000, { firstName: "Suspect" });
     for (let i = 0; i < 2; i++) {

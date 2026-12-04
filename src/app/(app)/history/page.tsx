@@ -25,6 +25,7 @@ import { requireAdminPage } from "@/server/auth";
 import { getCardHeader } from "@/server/queries/card-header";
 import { listActivitiesBrief } from "@/server/queries/catalog";
 import { type HistoryRow, listHistory, suspiciousSummary } from "@/server/queries/history";
+import { memberShortName } from "@/lib/member";
 
 export const metadata = { title: "Historique" };
 
@@ -237,7 +238,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
                         <Link href={`/cards/${r.cardId}`} className="font-bold text-primary tabular-nums">
                           {formatCardNumber(r.cardNumber)}
                         </Link>{" "}
-                        <span className="text-muted-foreground">{r.firstName ?? ""}</span>
+                        <span className="text-muted-foreground">{memberShortName(r) ?? ""}</span>
                       </td>
                       <td className="max-w-[340px] truncate px-3 py-3">
                         {transactionLabel(r)}

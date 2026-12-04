@@ -13,10 +13,7 @@ import { formatUidForDisplay } from "@/lib/uid";
 import { cn } from "@/lib/utils";
 import type { CardDetail } from "@/server/queries/card-detail";
 import { CardActions } from "./card-actions";
-
-function initials(first: string, last: string) {
-  return `${first[0] ?? ""}${last[0] ?? ""}`.toUpperCase();
-}
+import { memberFullName, memberInitials } from "@/lib/member";
 
 /** Fiche carte (maquettes Carte / CarteBientot / CarteExpiree / HorsConnexion ; TabletCaisse dès 1024 px). */
 export function CardDetailView({
@@ -26,7 +23,13 @@ export function CardDetailView({
 }: {
   card: CardDetail;
   /** Dernière attribution terminée (carte en stock / rendue). */
-  previous?: { firstName: string; lastName: string; endedAt: Date | null; endReason: string | null } | null;
+  previous?: {
+    firstName: string | null;
+    lastName: string | null;
+    totem: string | null;
+    endedAt: Date | null;
+    endReason: string | null;
+  } | null;
   prices?: { card: number; engraving: number };
 }) {
   const soon = card.expiry?.soon ?? false;
@@ -148,8 +151,7 @@ export function CardDetailView({
             </div>
             {member && (
               <span className="hidden text-[15px] font-semibold lg:block">
-                {member.firstName} {member.lastName}
-                {member.totem ? ` · « ${member.totem} »` : ""}
+                {memberFullName(member)}
                 {member.sections.length ? ` · ${formatSections(member.sections)}` : ""}
                 {member.parentName ? ` · parent : ${member.parentName}` : ""}
               </span>
@@ -206,7 +208,7 @@ export function CardDetailView({
               <div className="flex justify-between gap-3 py-3 text-[15px]">
                 <span className="text-muted-foreground">Ancien détenteur</span>
                 <span className="text-right font-semibold">
-                  {previous.firstName} {previous.lastName}
+                  {memberFullName(previous)}
                   {previous.endReason === "left"
                     ? " · départ"
                     : previous.endReason === "returned"
@@ -243,14 +245,17 @@ export function CardDetailView({
               className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-[15px] font-bold text-white"
               aria-hidden
             >
-              {initials(member.firstName, member.lastName)}
+              {memberInitials(member)}
             </span>
             <div className="flex flex-1 flex-col gap-0.5">
-              <span className="text-base font-bold">
-                {member.firstName} {member.lastName}
+              <span className="truncate text-base font-bold">
+                {[member.firstName, member.lastName].filter(Boolean).join(" ") || `« ${member.totem} »`}
               </span>
               <span className="text-[13px] text-muted-foreground">
-                {[member.totem ? `Totem « ${member.totem} »` : null, formatSections(member.sections) || null]
+                {[
+                  member.totem && member.firstName ? `Totem « ${member.totem} »` : null,
+                  formatSections(member.sections) || null,
+                ]
                   .filter(Boolean)
                   .join(" · ") || "—"}
               </span>

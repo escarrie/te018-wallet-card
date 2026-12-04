@@ -23,6 +23,24 @@ describe("parcours vente de carte", () => {
     expect(s.engravingText).toBe("Inès · Hirondelle de");
   });
 
+  it("gravure par défaut : totem prioritaire, sinon « Prénom Nom », sans espace parasite", () => {
+    let s = initialWizardState(OP);
+    s = wizardReducer(s, { type: "member", patch: { firstName: "Léo", lastName: "Dubois" } });
+    expect(s.engravingText).toBe("Léo Dubois");
+    s = wizardReducer(s, { type: "member", patch: { totem: " Renard " } });
+    expect(s.engravingText).toBe("Renard");
+    s = wizardReducer(initialWizardState(OP), { type: "member", patch: { lastName: "Dubois" } });
+    expect(s.engravingText).toBe("Dubois");
+    s = wizardReducer(
+      { ...initialWizardState(OP), memberMode: "existing" },
+      {
+        type: "existing",
+        value: { id: "m", label: "Léo Dubois · « Renard »", shortName: "Renard", engravingName: "Renard" },
+      },
+    );
+    expect(s.engravingText).toBe("Renard");
+  });
+
   it("retour arrière borné (étape 3 minimum en revente), numéro nettoyé", () => {
     let s = initialWizardState(OP, { reassign: { cardId: "c", number: 73, uid: "u" } });
     s = wizardReducer(s, { type: "back" });

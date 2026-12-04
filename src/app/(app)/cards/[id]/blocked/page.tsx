@@ -32,7 +32,7 @@ export default async function BlockedCardPage({ params }: PageProps<"/cards/[id]
   if (card.status !== "blocked") redirect(`/cards/${id}`);
   const reason = block.reason ? BLOCK_REASON_LABELS[block.reason] : "—";
   const when = block.blockedAt ? dateTime.format(block.blockedAt).replace(" ", " à ").replace(",", "") : "—";
-  const canReplace = card.balanceCents >= 0 && card.firstName !== null;
+  const canReplace = card.balanceCents >= 0 && card.hasMember;
 
   return (
     <ScreenLayout

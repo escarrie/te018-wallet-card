@@ -3,8 +3,9 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { cards, members, users } from "@/db/schema";
 import { formatSections } from "@/lib/domain";
+import { memberFullName, memberPlainName, memberShortName } from "@/lib/member";
 
-/** En-tête léger d'une carte pour les écrans d'opération (« Léo · Éclaireurs »). */
+/** En-tête léger d'une carte pour les écrans d'opération (« Léo · Éclaireurs », ou « Renard · Éclaireurs » avec un totem). */
 export async function getCardHeader(id: string) {
   const [row] = await db
     .select({
@@ -20,8 +21,9 @@ export async function getCardHeader(id: string) {
     .where(eq(cards.id, id));
   if (!row) return null;
   const m = row.member;
-  const holder = m ? [m.firstName, formatSections(m.sections)].filter(Boolean).join(" · ") : "Aucun détenteur";
-  const fullName = m ? `${m.firstName} ${m.lastName}` : "Aucun détenteur";
+  const shortName = memberShortName(m);
+  const holder = m ? [shortName, formatSections(m.sections)].filter(Boolean).join(" · ") : "Aucun détenteur";
+  const fullName = memberFullName(m) ?? "Aucun détenteur";
   return {
     id: row.id,
     uid: row.uid,
@@ -30,7 +32,11 @@ export async function getCardHeader(id: string) {
     balanceCents: row.balanceCents,
     holder,
     fullName,
-    firstName: m?.firstName ?? null,
+    /** Totem s'il existe, sinon prénom (règle « totem à la place du prénom »). */
+    shortName,
+    hasMember: Boolean(m),
+    /** Texte de gravure proposé (totem, sinon « Prénom Nom »). */
+    engravingName: memberPlainName(m),
     sections: m?.sections ?? [],
   };
 }

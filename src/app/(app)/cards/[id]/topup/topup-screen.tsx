@@ -71,8 +71,8 @@ export function TopupScreen({
           <span className="flex h-[42px] w-16 shrink-0 items-center justify-center rounded-[9px] border-2 border-wood-border bg-wood text-[15px] font-extrabold text-wood-ink">
             {formatCardNumber(card.number)}
           </span>
-          <div className="flex flex-1 flex-col">
-            <span className="font-bold">{card.holder}</span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate font-bold">{card.holder}</span>
             <span className="text-[13px] text-muted-foreground">Nouveau solde</span>
           </div>
           <span className="text-[28px] font-extrabold text-success tabular-nums" data-testid="new-balance">

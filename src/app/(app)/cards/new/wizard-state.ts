@@ -1,4 +1,5 @@
 import type { Section } from "@/lib/domain";
+import { memberPlainName } from "@/lib/member";
 
 /** État du parcours « Vente d'une carte » (réducteur pur, sauvegardé en sessionStorage). */
 export interface MemberDraft {
@@ -20,7 +21,8 @@ export interface WizardState {
   reassign: { cardId: string; number: number; uid: string } | null;
   memberMode: "new" | "existing";
   member: MemberDraft;
-  existing: { id: string; label: string } | null;
+  /** Membre déjà inscrit : libellé complet, nom court (totem ou prénom), texte de gravure proposé. */
+  existing: { id: string; label: string; shortName?: string; engravingName?: string } | null;
   engraved: boolean;
   engravingText: string;
   /** Le texte de gravure a été modifié à la main (sinon il suit le nom du jeune). */
@@ -66,7 +68,7 @@ export type WizardAction =
   | { type: "number"; value: string }
   | { type: "member"; patch: Partial<MemberDraft> }
   | { type: "memberMode"; mode: "new" | "existing" }
-  | { type: "existing"; value: { id: string; label: string } | null }
+  | { type: "existing"; value: WizardState["existing"] }
   | { type: "engraved"; value: boolean }
   | { type: "engravingText"; value: string }
   | { type: "topup"; cents: number }
@@ -75,9 +77,10 @@ export type WizardAction =
   | { type: "back" }
   | { type: "reset"; state: WizardState };
 
-/** Texte de gravure proposé : « Prénom Nom » (20 caractères max). */
+/** Texte de gravure proposé : le totem s'il existe, sinon « Prénom Nom » (20 caractères max). */
 export function defaultEngraving(s: Pick<WizardState, "memberMode" | "member" | "existing">): string {
-  const name = s.memberMode === "existing" ? (s.existing?.label ?? "") : `${s.member.firstName} ${s.member.lastName}`;
+  const name =
+    s.memberMode === "existing" ? (s.existing?.engravingName ?? s.existing?.label ?? "") : memberPlainName(s.member);
   return name.trim().replace(/\s+/g, " ").slice(0, 20);
 }
 

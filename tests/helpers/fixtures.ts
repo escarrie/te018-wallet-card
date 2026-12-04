@@ -23,13 +23,21 @@ export function randomUid() {
 }
 
 /** Vend une carte active avec un solde initial. */
-export async function makeCard(userId: string, balanceCents = 0, opts: { engraved?: boolean; number?: number } = {}) {
+export async function makeCard(
+  userId: string,
+  balanceCents = 0,
+  opts: {
+    engraved?: boolean;
+    number?: number;
+    member?: { firstName?: string; lastName?: string; totem?: string };
+  } = {},
+) {
   const number = opts.number ?? nextNumber++;
   const res = await sellCard(
     {
       uid: randomUid(),
       number,
-      member: { firstName: "Léo", lastName: `Dubois${number}`, sections: ["eclaireurs"] },
+      member: { ...(opts.member ?? { firstName: "Léo", lastName: `Dubois${number}` }), sections: ["eclaireurs"] },
       engraved: opts.engraved ?? false,
       engravingText: opts.engraved ? `#${number} Léo` : undefined,
       initialTopupCents: balanceCents,

@@ -31,7 +31,7 @@ export function SaleScreen({
   categories,
   products,
 }: {
-  card: { id: string; number: number; firstName: string | null; holder: string; balanceCents: number };
+  card: { id: string; number: number; shortName: string | null; holder: string; balanceCents: number };
   activity: { name: string } | null;
   categories: { id: string; name: string }[];
   products: SaleProduct[];
@@ -59,7 +59,7 @@ export function SaleScreen({
   const insufficient = total > card.balanceCents;
   const canPay = count > 0 && !insufficient && online && !pending;
   const visible = cat === "all" ? products : products.filter((p) => p.categoryId === cat);
-  const name = card.firstName ?? formatCardNumber(card.number);
+  const name = card.shortName ?? formatCardNumber(card.number);
 
   const add = (id: string, d: number) =>
     setQty((q) => {
@@ -249,8 +249,8 @@ export function SaleScreen({
           <span className="flex h-[42px] w-16 items-center justify-center rounded-[9px] border-2 border-wood-border bg-wood text-[15px] font-extrabold text-wood-ink">
             {formatCardNumber(card.number)}
           </span>
-          <div className="flex flex-1 flex-col">
-            <span className="font-bold">{card.holder}</span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate font-bold">{card.holder}</span>
             <span className="text-[13px] text-muted-foreground">Solde {formatCents(card.balanceCents)}</span>
           </div>
           <Link href="/scan" className="text-sm font-semibold text-primary">

@@ -137,6 +137,23 @@ describe("journal en ajout seul", () => {
 });
 
 describe("vente de produits", () => {
+  it("carte vendue à un membre identifié par son seul totem : recharge et vente nominales", async () => {
+    const { coca, bar } = await makeCatalog();
+    const card = await makeCard(admin, 0, { member: { totem: "Renard" } });
+    const t = await topup({ cardId: card.cardId, amountCents: 1000 }, op(admin));
+    expect(t.balanceCents).toBe(1000);
+    const r = await sell(
+      { cardId: card.cardId, activityId: bar.id, items: [{ productId: coca.id, quantity: 2 }] },
+      op(admin),
+    );
+    expect(r).toMatchObject({ totalCents: 300, balanceCents: 700 });
+    expect((await verifyBalances()).discrepancies).toEqual([]);
+    // Un membre sans nom ni totem est refusé par le service, avec un message FR.
+    await expect(
+      sellCard({ uid: randomUid(), number: 900, member: { sections: [] }, engraved: false }, op(admin)),
+    ).rejects.toThrow(/Indiquez le nom et le prénom, ou le totem/);
+  });
+
   it("prix recalculés côté serveur et snapshot des prix", async () => {
     const { coca, gaufre, bar } = await makeCatalog();
     const card = await makeCard(admin, 1000);

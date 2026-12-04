@@ -100,6 +100,7 @@ export async function recentCards(limit = 3) {
       id: cards.id,
       number: cards.number,
       firstName: members.firstName,
+      totem: members.totem,
       balanceCents: cards.balanceCents,
       status: cards.status,
     })

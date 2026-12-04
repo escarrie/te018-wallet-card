@@ -40,6 +40,7 @@ const baseSelect = {
   cardNumber: cards.number,
   firstName: members.firstName,
   lastName: members.lastName,
+  totem: members.totem,
   type: transactions.type,
   amountCents: transactions.amountCents,
   balanceAfterCents: transactions.balanceAfterCents,

@@ -16,7 +16,7 @@ interface CloseCard {
   id: string;
   number: number;
   fullName: string;
-  firstName: string | null;
+  shortName: string | null;
   parentName: string | null;
   engraved: boolean;
   balanceCents: number;
@@ -50,7 +50,7 @@ export function CloseForm({ card, returnRefundCents }: { card: CloseCard; return
     engraved: card.engraved,
   });
   const recipient = card.parentName
-    ? `à ${card.firstName ?? card.fullName} ou à ${card.parentName} (parent)`
+    ? `à ${card.shortName ?? card.fullName} ou à ${card.parentName} (parent)`
     : `à ${card.fullName}`;
   const fate = card.engraved
     ? "Carte gravée : elle sera archivée (statut « rendue ») et ne pourra pas être revendue. La caution n'est pas rendue."

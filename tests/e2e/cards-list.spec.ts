@@ -47,4 +47,16 @@ test.describe("liste des cartes", () => {
     await page.goto("/cards?q=aucun-detenteur-xyz");
     await expect(page.getByRole("heading", { name: "Aucune carte" })).toBeVisible();
   });
+
+  test("un détenteur identifié par son seul totem apparaît et se retrouve en recherche", async ({ page }) => {
+    const totem = `Blaireau${Date.now()}`;
+    const card = await insertFundedCard(500, { firstName: null, totem });
+    await page.goto(`/cards?q=${totem.slice(0, 12)}`);
+    const row = page.locator(`[data-testid="card-row"][data-number="${card.number}"]`);
+    await expect(row).toContainText(`« ${totem} »`);
+    await expect(row).not.toContainText("null");
+    await row.click();
+    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}$`));
+    await expect(page.getByText(`« ${totem} »`).filter({ visible: true }).first()).toBeVisible();
+  });
 });

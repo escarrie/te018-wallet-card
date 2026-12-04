@@ -12,7 +12,14 @@ import { Stepper } from "@/components/stepper";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
 import { useCardScanner } from "@/hooks/use-card-scanner";
 import { formatSections, SECTION_LABELS, SECTIONS, toggleSection } from "@/lib/domain";
-import { newMemberSchema } from "@/lib/member";
+import {
+  IDENTITY_HINT,
+  identityIssue,
+  memberFullName,
+  memberPlainName,
+  memberShortName,
+  newMemberSchema,
+} from "@/lib/member";
 import { formatCents, parseEuroToCents } from "@/lib/money";
 import { formatUidForDisplay } from "@/lib/uid";
 import { cn } from "@/lib/utils";
@@ -73,6 +80,7 @@ export function CardWizard({
     balanceCents: number;
     totalCashCents: number;
     name: string;
+    shortName: string;
     detail: string;
   } | null>(null);
   const restored = useRef(false);
@@ -96,9 +104,11 @@ export function CardWizard({
 
   const number = state.reassign?.number ?? (Number(state.number) || null);
   const holderName =
+    state.memberMode === "existing" ? (state.existing?.label ?? "") : (memberFullName(state.member) ?? "");
+  const holderShortName =
     state.memberMode === "existing"
-      ? (state.existing?.label ?? "")
-      : `${state.member.firstName} ${state.member.lastName}`.trim();
+      ? (state.existing?.shortName ?? state.existing?.label ?? "")
+      : (memberShortName(state.member) ?? "");
   const title = number && state.step >= 3 ? `Vente de la carte ${formatCardNumber(number)}` : "Vente d'une carte";
   const back = () => dispatch({ type: "back" });
   const canBack = state.step > (state.reassign ? 3 : 1);
@@ -107,7 +117,7 @@ export function CardWizard({
     return (
       <SuccessScreen
         title={`Carte ${formatCardNumber(done.number)} vendue`}
-        detail={`${formatCents(done.totalCashCents)} encaissés. Remettez la carte à ${done.name.split(" ")[0]} : elle la garde d'une activité à l'autre.`}
+        detail={`${formatCents(done.totalCashCents)} encaissés. Remettez la carte à ${done.shortName} : elle la garde d'une activité à l'autre.`}
         actions={
           <>
             <SuccessAction href={`/cards/${done.cardId}/sell`}>Vendre des produits</SuccessAction>
@@ -211,6 +221,7 @@ export function CardWizard({
               setDone({
                 ...r,
                 name: holderName,
+                shortName: holderShortName,
                 detail: state.engraved
                   ? `Gravée · ${formatCents(prices.cardPriceCents + prices.engravingPriceCents)}`
                   : `Standard · ${formatCents(prices.cardPriceCents)}`,
@@ -460,11 +471,19 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
   const [errors, setErrors] = useState<Record<string, string>>({});
   const m = state.member;
   const set = (patch: Partial<typeof m>) => dispatch({ type: "member", patch });
+  // Erreur affichée en direct pour le couple prénom / nom (le bouton « Continuer » est alors désactivé).
+  const pairIssue = identityIssue(m);
+  const livePair = pairIssue && pairIssue.field !== "identity" ? { [pairIssue.field]: pairIssue.message } : undefined;
 
   function next() {
     if (state.memberMode === "existing") {
       if (state.existing) onNext();
       else setErrors({ existing: "Choisissez un membre dans la liste." });
+      return;
+    }
+    const issue = identityIssue(m);
+    if (issue) {
+      setErrors({ [issue.field]: issue.message });
       return;
     }
     const parsed = newMemberSchema.safeParse({ ...m, sections: m.sections ?? [] });
@@ -506,9 +525,12 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
       ) : (
         <>
           <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-4">
-            <h2 className="text-[17px] font-bold">Le jeune</h2>
+            <div className="flex flex-col gap-0.5">
+              <h2 className="text-[17px] font-bold">Le jeune</h2>
+              <span className="text-[13px] text-muted-foreground">{IDENTITY_HINT}</span>
+            </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <Field label="Prénom" error={errors.firstName}>
+              <Field label="Prénom" error={errors.firstName ?? livePair?.firstName}>
                 <input
                   value={m.firstName}
                   onChange={(e) => set({ firstName: e.target.value })}
@@ -518,7 +540,7 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
                   data-scanner-ignore
                 />
               </Field>
-              <Field label="Nom" error={errors.lastName}>
+              <Field label="Nom" error={errors.lastName ?? livePair?.lastName}>
                 <input
                   value={m.lastName}
                   onChange={(e) => set({ lastName: e.target.value })}
@@ -534,10 +556,16 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
                 value={m.totem}
                 onChange={(e) => set({ totem: e.target.value })}
                 placeholder="ex. Hirondelle"
+                aria-invalid={Boolean(errors.identity)}
                 className={input}
                 data-scanner-ignore
               />
             </Field>
+            {errors.identity && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {errors.identity}
+              </p>
+            )}
             <fieldset>
               <legend className="mb-2 text-sm font-bold">
                 Sections <span className="font-normal text-muted-foreground">(une ou plusieurs)</span>
@@ -604,7 +632,12 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
           </section>
         </>
       )}
-      <button type="button" onClick={next} className={cn(primaryBtn, "mt-auto")}>
+      <button
+        type="button"
+        onClick={next}
+        disabled={state.memberMode === "new" && identityIssue(m) !== null}
+        className={cn(primaryBtn, "mt-auto")}
+      >
         Continuer
       </button>
     </>
@@ -622,14 +655,17 @@ function Field({
   error?: string;
   children: React.ReactNode;
 }) {
+  // L'erreur reste hors du <label> : elle ne doit pas changer le nom accessible du champ.
   return (
-    <label className="flex flex-col gap-1.5 text-sm font-bold">
-      <span>
-        {label} {hint && <span className="font-normal text-muted-foreground">{hint}</span>}
-      </span>
-      {children}
+    <div className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5 text-sm font-bold">
+        <span>
+          {label} {hint && <span className="font-normal text-muted-foreground">{hint}</span>}
+        </span>
+        {children}
+      </label>
       {error && <span className="text-xs font-medium text-danger">{error}</span>}
-    </label>
+    </div>
   );
 }
 
@@ -638,8 +674,8 @@ function MemberSearch({
   onSelect,
   error,
 }: {
-  selected: { id: string; label: string } | null;
-  onSelect: (v: { id: string; label: string } | null) => void;
+  selected: WizardState["existing"];
+  onSelect: (v: WizardState["existing"]) => void;
   error?: string;
 }) {
   const [q, setQ] = useState("");
@@ -678,18 +714,25 @@ function MemberSearch({
       )}
       <ul className="flex flex-col">
         {results.map((r) => {
-          const label = `${r.firstName} ${r.lastName}`;
+          const label = [r.firstName, r.lastName].filter(Boolean).join(" ") || `« ${r.totem} »`;
           return (
             <li key={r.id} className="border-b border-[#EEF0F4] last:border-b-0">
               <button
                 type="button"
-                onClick={() => onSelect({ id: r.id, label })}
+                onClick={() =>
+                  onSelect({
+                    id: r.id,
+                    label: memberFullName(r) ?? label,
+                    shortName: memberShortName(r) ?? label,
+                    engravingName: memberPlainName(r),
+                  })
+                }
                 className="flex min-h-12 w-full flex-col items-start py-2 text-left"
               >
                 <span className="font-semibold">{label}</span>
                 <span className="text-xs text-muted-foreground">
                   {[
-                    r.totem ? `« ${r.totem} »` : null,
+                    r.totem && r.firstName ? `« ${r.totem} »` : null,
                     formatSections(r.sections) || null,
                     r.activeCards ? `${r.activeCards} carte(s) active(s)` : null,
                   ]
@@ -918,7 +961,8 @@ function StepCheckout({
         initialTopupCents: state.topupCents,
       });
       if (!res.ok) {
-        setError(res.error);
+        // Détenteur refusé côté serveur (règle d'identité…) : message FR du champ plutôt que le message générique.
+        setError(res.fieldErrors?.member ?? res.error);
         return;
       }
       onDone(res.data);

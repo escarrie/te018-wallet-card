@@ -215,7 +215,7 @@ export function TransferScreen({
               className="flex flex-col gap-2 rounded-[20px] border border-border bg-surface p-4"
             >
               <RecapRow
-                label={`Source · ${from.firstName ?? "—"}`}
+                label={`Source · ${from.shortName ?? "—"}`}
                 card={from}
                 before={from.balanceCents}
                 after={from.balanceCents - (tooMuch ? 0 : amount)}
@@ -225,7 +225,7 @@ export function TransferScreen({
                 <span data-testid="transfer-amount">{formatCents(tooMuch ? 0 : amount)}</span>
               </div>
               <RecapRow
-                label={`Destination · ${to.firstName ?? "—"}`}
+                label={`Destination · ${to.shortName ?? "—"}`}
                 card={to}
                 before={to.balanceCents}
                 after={to.balanceCents + (tooMuch ? 0 : amount)}
@@ -273,7 +273,7 @@ function CardSummary({ role, card }: { role: string; card: TransferCard }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs font-semibold text-muted-foreground">{role}</span>
         <span className="truncate font-bold">
-          {formatCardNumber(card.number)} · {card.firstName ?? "Aucun détenteur"}
+          {formatCardNumber(card.number)} · {card.shortName ?? "Aucun détenteur"}
         </span>
         <span
           className={cn(

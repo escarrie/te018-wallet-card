@@ -11,8 +11,8 @@ export async function updateMember(id: string, input: NewMemberInput) {
   const [row] = await db
     .update(members)
     .set({
-      firstName: data.firstName,
-      lastName: data.lastName,
+      firstName: data.firstName ?? null,
+      lastName: data.lastName ?? null,
       totem: data.totem ?? null,
       sections: data.sections,
       parentName: data.parentName ?? null,

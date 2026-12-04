@@ -26,11 +26,11 @@ export async function searchMembers(q: string, limit = 8) {
           ilike(members.firstName, like),
           ilike(members.lastName, like),
           ilike(members.totem, like),
-          ilike(sql`${members.firstName} || ' ' || ${members.lastName}`, like),
+          ilike(sql`concat_ws(' ', ${members.firstName}, ${members.lastName})`, like),
         ),
       ),
     )
-    .orderBy(asc(members.lastName), asc(members.firstName))
+    .orderBy(sql`coalesce(${members.lastName}, ${members.totem})`, asc(members.firstName))
     .limit(limit);
 }
 
@@ -47,6 +47,7 @@ export async function lastEndedAssignment(cardId: string) {
       endReason: cardAssignments.endReason,
       firstName: members.firstName,
       lastName: members.lastName,
+      totem: members.totem,
     })
     .from(cardAssignments)
     .innerJoin(members, eq(members.id, cardAssignments.memberId))

@@ -5,6 +5,7 @@ import { transactionLabel } from "@/lib/transaction-label";
 import { TRANSACTION_STYLES } from "@/lib/transaction-display";
 import { CredentialsChangeRequiredError, requireAdmin, UnauthorizedError } from "@/server/auth";
 import { iterateHistory } from "@/server/queries/history";
+import { memberFullName } from "@/lib/member";
 
 /** Export CSV de l'historique (mêmes filtres que l'écran) : `;`, montants `1,50`, BOM UTF-8 — Excel FR / LibreOffice. */
 export async function GET(req: Request) {
@@ -46,7 +47,7 @@ export async function GET(req: Request) {
                 formatTime(r.createdAt, true),
                 TRANSACTION_STYLES[r.type].category,
                 r.cardNumber ? `#${String(r.cardNumber).padStart(3, "0")}` : "",
-                r.firstName ? `${r.firstName} ${r.lastName ?? ""}`.trim() : "",
+                memberFullName(r) ?? "",
                 transactionLabel(r),
                 r.activityName ?? "",
                 r.username ?? "automatique",

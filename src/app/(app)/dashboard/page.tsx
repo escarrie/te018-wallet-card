@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { requireAdminPage } from "@/server/auth";
 import { listActivitiesBrief } from "@/server/queries/catalog";
 import { getDashboard } from "@/server/queries/dashboard";
+import { memberFullName, memberShortName } from "@/lib/member";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -176,9 +177,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                       {formatCardNumber(c.number)}
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center lg:gap-3">
-                      <span className="truncate text-sm font-semibold lg:w-36">
-                        {c.firstName ? `${c.firstName} ${c.lastName}` : "—"}
-                      </span>
+                      <span className="truncate text-sm font-semibold lg:w-36">{memberFullName(c) ?? "—"}</span>
                       <span className="hidden truncate text-[13px] text-muted-foreground lg:block lg:flex-1">
                         {[c.parentName, contact].filter(Boolean).join(" · ")}
                       </span>
@@ -190,7 +189,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                     {c.parentPhone && (
                       <a
                         href={`tel:${c.parentPhone}`}
-                        aria-label={`Appeler le parent de ${c.firstName ?? "ce jeune"}`}
+                        aria-label={`Appeler le parent de ${memberShortName(c) ?? "ce jeune"}`}
                         className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-strong"
                       >
                         <Phone className="size-[18px]" aria-hidden />

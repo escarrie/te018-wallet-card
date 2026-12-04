@@ -110,8 +110,9 @@ export const members = pgTable(
   "members",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    firstName: text("first_name").notNull(),
-    lastName: text("last_name").notNull(),
+    /** Prénom et nom vont ensemble (les deux ou aucun) ; sinon le totem identifie le jeune (plan 21). */
+    firstName: text("first_name"),
+    lastName: text("last_name"),
     totem: text("totem"),
     /** Sections du membre (une carte peut être liée à plusieurs sections : fratrie, animateur…). */
     sections: sectionEnum("sections")
@@ -125,7 +126,14 @@ export const members = pgTable(
     leftAt: timestamp("left_at", { withTimezone: true }),
     createdAt,
   },
-  (t) => [index("members_name_idx").on(t.lastName, t.firstName)],
+  (t) => [
+    index("members_name_idx").on(t.lastName, t.firstName),
+    check(
+      "members_identity_chk",
+      sql`(${t.firstName} IS NOT NULL AND ${t.lastName} IS NOT NULL) OR ${t.totem} IS NOT NULL`,
+    ),
+    check("members_name_pair_chk", sql`(${t.firstName} IS NULL) = (${t.lastName} IS NULL)`),
+  ],
 );
 
 // ─── Cartes ─────────────────────────────────────────────────────────────────

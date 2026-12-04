@@ -21,7 +21,7 @@ function searchCond(q: string): SQL | undefined {
     ilike(members.lastName, like),
     ilike(members.totem, like),
     ilike(members.parentName, like),
-    ilike(sql`${members.firstName} || ' ' || ${members.lastName}`, like),
+    ilike(sql`concat_ws(' ', ${members.firstName}, ${members.lastName})`, like),
   );
   const n = parseCardNumberQuery(q);
   return n === null ? text : or(eq(cards.number, n), text);

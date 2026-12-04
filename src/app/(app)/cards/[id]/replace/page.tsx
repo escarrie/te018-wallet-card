@@ -20,13 +20,15 @@ export default async function ReplacePage({ params }: PageProps<"/cards/[id]/rep
     nextFreeCardNumber(),
   ]);
   if (!card) notFound();
-  if (card.status !== "blocked" || !card.firstName) redirect(`/cards/${id}`);
+  if (card.status !== "blocked" || !card.hasMember) redirect(`/cards/${id}`);
   return (
     <ReplaceScreen
       card={{
         id: card.id,
         number: card.number,
         fullName: card.fullName,
+        shortName: card.shortName,
+        engravingName: card.engravingName,
         holder: card.holder,
         balanceCents: card.balanceCents,
         reason: block?.reason ? BLOCK_REASON_LABELS[block.reason] : "Bloquée",

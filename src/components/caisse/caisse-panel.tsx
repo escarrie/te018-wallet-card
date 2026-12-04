@@ -6,11 +6,13 @@ import type { Section } from "@/lib/domain";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ScanHero } from "./scan-hero";
+import { memberShortName } from "@/lib/member";
 
 export interface RecentCard {
   id: string;
   number: number;
   firstName: string | null;
+  totem: string | null;
   balanceCents: number;
 }
 
@@ -45,7 +47,7 @@ export function CaissePanel({
                   )}
                 >
                   <span className="w-12 font-extrabold">{formatCardNumber(c.number)}</span>
-                  <span className="flex-1 truncate text-sm">{c.firstName ?? "—"}</span>
+                  <span className="flex-1 truncate text-sm">{memberShortName(c) ?? "—"}</span>
                   <span className="text-sm font-bold tabular-nums">{formatCents(c.balanceCents)}</span>
                 </Link>
               </li>

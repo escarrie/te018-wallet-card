@@ -44,7 +44,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 18 | [Sauvegarde complète et restauration](done/18-sauvegarde-restauration.md) | 01, 08, 10 |
 | 19 | [Passerelle NFC (ACR122U) et installateurs](done/19-passerelle-nfc.md) | 03, 08 |
 | 20 | [Consultation publique du solde (lien NFC sur la carte)](todo/20-consultation-publique-solde.md) | 02, 03, 04, 05, 19 — nuance la décision 3 |
-| 21 | [Identité du détenteur : nom et prénom, totem, ou les deux](todo/21-identite-totem.md) | 02, 04, 05, 06, 09, 13, 14 |
+| 21 | [Identité du détenteur : nom et prénom, totem, ou les deux](done/21-identite-totem.md) | 02, 04, 05, 06, 09, 13, 14 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 

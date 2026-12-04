@@ -7,6 +7,7 @@ import { requireAdminPage } from "@/server/auth";
 import { getCardDetail } from "@/server/queries/card-detail";
 import { getSettings } from "@/server/services/settings";
 import { CloseForm } from "./close-form";
+import { memberFullName, memberShortName } from "@/lib/member";
 
 export const metadata = { title: "Clôturer la carte" };
 
@@ -18,7 +19,7 @@ export default async function ClosePage({ params }: PageProps<"/cards/[id]/close
   if (!card) notFound();
   if (card.status !== "active") redirect(`/cards/${id}`);
   const m = card.member;
-  const fullName = m ? `${m.firstName} ${m.lastName}` : "Aucun détenteur";
+  const fullName = memberFullName(m) ?? "Aucun détenteur";
   return (
     <ScreenLayout
       context={{
@@ -40,7 +41,7 @@ export default async function ClosePage({ params }: PageProps<"/cards/[id]/close
             id: card.id,
             number: card.number,
             fullName,
-            firstName: m?.firstName ?? null,
+            shortName: memberShortName(m),
             parentName: m?.parentName ?? null,
             engraved: card.engraved,
             balanceCents: card.balanceCents,

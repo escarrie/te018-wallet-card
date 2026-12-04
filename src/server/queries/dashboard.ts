@@ -31,6 +31,7 @@ export async function expiringCards(now: Date = new Date(), limit = 50) {
       lastActivity: lastActivitySql,
       firstName: members.firstName,
       lastName: members.lastName,
+      totem: members.totem,
       parentName: members.parentName,
       parentPhone: members.parentPhone,
       parentEmail: members.parentEmail,

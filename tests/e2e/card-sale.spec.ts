@@ -39,6 +39,51 @@ test.describe("vente d'une carte", () => {
     await expect(page.getByLabel("Numéro gravé sur la carte")).not.toHaveValue(String(number));
   });
 
+  test("totem seul : identité validée en direct, gravure = totem, le scan affiche le totem à la vente", async ({
+    page,
+  }) => {
+    const uid = randomUid();
+    const number = uniqueNumber();
+    const totem = `Renard${Date.now() % 100000}`;
+    await page.goto("/cards/new");
+    await page.waitForTimeout(500);
+    await usbScan(page, uid);
+    await page.getByLabel("Numéro gravé sur la carte").fill(String(number));
+    await page.getByRole("button", { name: "Continuer" }).click();
+
+    // 6.3 : formulaire vide → « Continuer » désactivé ; prénom sans nom → erreur FR en direct.
+    await expect(page.getByText("Nom et prénom, totem, ou les deux")).toBeVisible();
+    const next = page.getByRole("button", { name: "Continuer" });
+    await expect(next).toBeDisabled();
+    await page.getByLabel("Prénom").fill("Léo");
+    await expect(page.getByText("Le nom est obligatoire avec le prénom")).toBeVisible();
+    await expect(next).toBeDisabled();
+    await page.getByLabel("Prénom").fill("");
+    await page.getByLabel("Totem").fill(totem);
+    await expect(next).toBeEnabled();
+    await next.click();
+
+    // 6.4 : la gravure proposée est le totem.
+    await page.getByRole("radio", { name: /Carte gravée/ }).click();
+    await expect(page.getByLabel("Texte à graver")).toHaveValue(totem.slice(0, 20));
+    await page.getByRole("radio", { name: /Carte standard/ }).click();
+    await page.getByRole("button", { name: /^Continuer · carte/ }).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    await expect(page.getByText(`« ${totem} »`).first()).toBeVisible();
+    await page.getByLabel(/J'ai reçu/).check();
+    await page.getByRole("button", { name: "Valider la vente" }).click();
+    await expect(page.getByText(`Remettez la carte à ${totem}`)).toBeVisible();
+
+    const [row] = await sql<{ first_name: string | null; last_name: string | null; totem: string }[]>`
+      SELECT m.first_name, m.last_name, m.totem FROM cards c JOIN members m ON m.id = c.member_id WHERE c.uid = ${uid}`;
+    expect(row).toEqual({ first_name: null, last_name: null, totem });
+
+    // Scan de la carte : l'écran de vente affiche le totem.
+    await usbScan(page, uid);
+    await expect(page).toHaveURL(/\/cards\/[0-9a-f-]+\/sell/);
+    await expect(page.getByText(totem).filter({ visible: true }).first()).toBeVisible();
+  });
+
   test("carte gravée + 10 € → 3 lignes, solde 10,00 € ; double validation = une seule carte", async ({ page }) => {
     const uid = randomUid();
     const number = uniqueNumber();

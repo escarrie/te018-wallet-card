@@ -54,9 +54,10 @@ describe("parseCardNumberQuery", () => {
 
 describe("libellés de ligne", () => {
   it("détenteur avec et sans totem, sans détenteur", () => {
-    expect(cardHolderLabel(base)).toBe("Léo Dubois · Renard");
+    expect(cardHolderLabel(base)).toBe("Léo Dubois · « Renard »");
+    expect(cardHolderLabel({ ...base, firstName: null, lastName: null })).toBe("« Renard »");
     expect(cardHolderLabel({ ...base, totem: null })).toBe("Léo Dubois");
-    expect(cardHolderLabel({ ...base, firstName: null, lastName: null })).toBe("Aucun détenteur");
+    expect(cardHolderLabel({ ...base, firstName: null, lastName: null, totem: null })).toBe("Aucun détenteur");
   });
   it("statut affiché : active proche de la péremption → expiring", () => {
     expect(listStatus(base)).toBe("active");

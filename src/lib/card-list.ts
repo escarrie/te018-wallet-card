@@ -1,4 +1,5 @@
 import { formatDate, formatRelativeDay } from "./dates";
+import { memberFullName } from "./member";
 import { BLOCK_REASON_LABELS, type BlockReason, type CardStatus, formatSections, type Section } from "./domain";
 
 /** Filtres de la liste des cartes (maquette Cartes). « Actives » inclut les cartes qui expirent bientôt. */
@@ -67,11 +68,9 @@ export function listStatus(c: Pick<CardListItem, "status" | "expiring">): ListSt
   return c.status === "active" && c.expiring ? "expiring" : c.status;
 }
 
-/** « Léo Dubois · Renard » ou « Aucun détenteur ». */
+/** « Léo Dubois · « Renard » », « Léo Dubois », « « Renard » » ou « Aucun détenteur ». */
 export function cardHolderLabel(c: Pick<CardListItem, "firstName" | "lastName" | "totem">): string {
-  if (!c.firstName && !c.lastName) return "Aucun détenteur";
-  const name = [c.firstName, c.lastName].filter(Boolean).join(" ");
-  return c.totem ? `${name} · ${c.totem}` : name;
+  return memberFullName(c) ?? "Aucun détenteur";
 }
 
 /** Ligne secondaire : section · gravure · repère de date selon le statut. */

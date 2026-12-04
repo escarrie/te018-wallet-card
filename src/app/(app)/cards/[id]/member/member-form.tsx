@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SECTION_LABELS, SECTIONS, type Section, toggleSection } from "@/lib/domain";
-import { formatBelgianPhone } from "@/lib/member";
+import { formatBelgianPhone, IDENTITY_HINT, identityIssue } from "@/lib/member";
 import { cn } from "@/lib/utils";
 import { updateMemberAction } from "./actions";
 
@@ -12,8 +12,8 @@ const input =
   "h-12 w-full min-w-0 rounded-[14px] border-[1.5px] border-[#CDD2DB] bg-surface px-3.5 text-base outline-none focus:border-2 focus:border-primary aria-[invalid=true]:border-danger";
 
 interface MemberValues {
-  firstName: string;
-  lastName: string;
+  firstName: string | null;
+  lastName: string | null;
   totem: string | null;
   sections: Section[];
   parentName: string | null;
@@ -25,8 +25,8 @@ interface MemberValues {
 export function MemberForm({ cardId, memberId, initial }: { cardId: string; memberId: string; initial: MemberValues }) {
   const router = useRouter();
   const [v, setV] = useState({
-    firstName: initial.firstName,
-    lastName: initial.lastName,
+    firstName: initial.firstName ?? "",
+    lastName: initial.lastName ?? "",
     totem: initial.totem ?? "",
     sections: initial.sections ?? [],
     parentName: initial.parentName ?? "",
@@ -42,6 +42,11 @@ export function MemberForm({ cardId, memberId, initial }: { cardId: string; memb
       className="flex flex-1 flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
+        const issue = identityIssue(v);
+        if (issue) {
+          setErrors({ [issue.field]: issue.message });
+          return;
+        }
         setErrors({});
         start(async () => {
           const res = await updateMemberAction(cardId, memberId, v);
@@ -56,33 +61,50 @@ export function MemberForm({ cardId, memberId, initial }: { cardId: string; memb
       }}
     >
       <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-4">
-        <h2 className="text-[17px] font-bold">Le jeune</h2>
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-[17px] font-bold">Le jeune</h2>
+          <p className="text-[13px] text-muted-foreground">{IDENTITY_HINT}</p>
+        </div>
         <div className="grid grid-cols-2 gap-2.5">
-          <label className="flex flex-col gap-1.5 text-sm font-bold">
-            Prénom
-            <input
-              value={v.firstName}
-              onChange={(e) => set({ firstName: e.target.value })}
-              aria-invalid={Boolean(errors.firstName)}
-              className={input}
-            />
+          <div className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-1.5 text-sm font-bold">
+              Prénom
+              <input
+                value={v.firstName}
+                onChange={(e) => set({ firstName: e.target.value })}
+                aria-invalid={Boolean(errors.firstName)}
+                className={input}
+              />
+            </label>
             {errors.firstName && <span className="text-xs font-medium text-danger">{errors.firstName}</span>}
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-bold">
-            Nom
-            <input
-              value={v.lastName}
-              onChange={(e) => set({ lastName: e.target.value })}
-              aria-invalid={Boolean(errors.lastName)}
-              className={input}
-            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="flex flex-col gap-1.5 text-sm font-bold">
+              Nom
+              <input
+                value={v.lastName}
+                onChange={(e) => set({ lastName: e.target.value })}
+                aria-invalid={Boolean(errors.lastName)}
+                className={input}
+              />
+            </label>
             {errors.lastName && <span className="text-xs font-medium text-danger">{errors.lastName}</span>}
-          </label>
+          </div>
         </div>
         <label className="flex flex-col gap-1.5 text-sm font-bold">
           Totem
-          <input value={v.totem} onChange={(e) => set({ totem: e.target.value })} className={input} />
+          <input
+            value={v.totem}
+            onChange={(e) => set({ totem: e.target.value })}
+            aria-invalid={Boolean(errors.identity)}
+            className={input}
+          />
         </label>
+        {errors.identity && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {errors.identity}
+          </p>
+        )}
         <fieldset>
           <legend className="mb-2 text-sm font-bold">Section</legend>
           <div className="flex flex-wrap gap-2">

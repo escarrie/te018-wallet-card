@@ -20,6 +20,8 @@ interface OldCard {
   id: string;
   number: number;
   fullName: string;
+  shortName: string | null;
+  engravingName: string;
   holder: string;
   balanceCents: number;
   reason: string;
@@ -41,7 +43,7 @@ export function ReplaceScreen({
   const router = useRouter();
   const [phase, setPhase] = useState<"choose" | "scan" | "confirm">("choose");
   const [engraved, setEngraved] = useState(false);
-  const [engravingText, setEngravingText] = useState(card.fullName.slice(0, 20));
+  const [engravingText, setEngravingText] = useState(card.engravingName.slice(0, 20));
   const [uid, setUid] = useState<string | null>(null);
   const [number, setNumber] = useState(String(suggestedNumber).padStart(3, "0"));
   const [available, setAvailable] = useState<{ n: number; ok: boolean } | null>(null);
@@ -131,7 +133,7 @@ export function ReplaceScreen({
     return (
       <ScreenLayout context={context}>
         <SuccessScreen
-          title={`Carte ${formatCardNumber(done.newNumber)} remise à ${card.fullName.split(" ")[0]}`}
+          title={`Carte ${formatCardNumber(done.newNumber)} remise à ${card.shortName ?? card.fullName}`}
           detail={`${formatCents(done.totalCashCents)} encaissés. Solde transféré gratuitement, la carte ${formatCardNumber(card.number)} reste bloquée.`}
           actions={
             <>
