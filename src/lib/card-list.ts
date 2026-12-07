@@ -83,10 +83,17 @@ export function cardHolderLabel(c: Pick<CardListItem, "firstName" | "lastName" |
   return memberFullName(c) ?? "Aucun détenteur";
 }
 
-/** Ligne secondaire : section · gravure · repère de date selon le statut. */
-export function cardMetaLabel(c: CardListItem, now: Date = new Date()): string {
+/**
+ * Ligne secondaire : section · gravure · repère de date selon le statut.
+ * `withSections: false` quand l'écran affiche déjà les sections en pastilles (plan 22).
+ */
+export function cardMetaLabel(
+  c: CardListItem,
+  now: Date = new Date(),
+  { withSections = true }: { withSections?: boolean } = {},
+): string {
   const parts: string[] = [];
-  const sections = formatSections(c.sections);
+  const sections = withSections ? formatSections(c.sections) : "";
   if (sections) parts.push(sections);
   const status = listStatus(c);
   if (c.engraved) parts.push("gravée");

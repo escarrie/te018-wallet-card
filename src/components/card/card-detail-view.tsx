@@ -2,11 +2,11 @@ import { AlertTriangle, Clock, Info, Phone } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { CardLinkPanel } from "@/components/card/card-link-panel";
+import { SectionBadges } from "@/components/section-badge";
 import { EngravedBadge, StatusBadge } from "@/components/status-badge";
 import { TransactionRow } from "@/components/transaction-row";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
 import { formatDate, formatRelativeDay } from "@/lib/dates";
-import { formatSections } from "@/lib/domain";
 import { formatBelgianPhone } from "@/lib/member";
 import { formatCents } from "@/lib/money";
 import { transactionLabel, transactionMeta } from "@/lib/transaction-label";
@@ -153,10 +153,10 @@ export function CardDetailView({
               </span>
             </div>
             {member && (
-              <span className="hidden text-[15px] font-semibold lg:block">
+              <span className="hidden flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold lg:flex">
                 {memberFullName(member)}
-                {member.sections.length ? ` · ${formatSections(member.sections)}` : ""}
-                {member.parentName ? ` · parent : ${member.parentName}` : ""}
+                <SectionBadges sections={member.sections} variant="label" />
+                {member.parentName ? <span>· parent : {member.parentName}</span> : null}
               </span>
             )}
             <span className="font-mono text-[11px] font-medium text-muted-foreground lg:text-xs">
@@ -254,14 +254,12 @@ export function CardDetailView({
               <span className="truncate text-base font-bold">
                 {[member.firstName, member.lastName].filter(Boolean).join(" ") || `« ${member.totem} »`}
               </span>
-              <span className="text-[13px] text-muted-foreground">
-                {[
-                  member.totem && member.firstName ? `Totem « ${member.totem} »` : null,
-                  formatSections(member.sections) || null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ") || "—"}
-              </span>
+              {member.totem && member.firstName ? (
+                <span className="text-[13px] text-muted-foreground">Totem « {member.totem} »</span>
+              ) : !member.sections.length ? (
+                <span className="text-[13px] text-muted-foreground">—</span>
+              ) : null}
+              <SectionBadges sections={member.sections} variant="label" size="xs" className="mt-0.5" />
             </div>
             <Link href={`/cards/${card.id}/member`} className="py-2.5 text-sm font-semibold text-primary">
               Modifier

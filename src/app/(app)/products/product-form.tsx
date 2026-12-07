@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ProductThumb } from "@/components/product-thumb";
+import { SectionToggleGroup } from "@/components/section-toggle-group";
 import { ToggleSwitch } from "@/components/toggle-switch";
+import type { Section } from "@/lib/domain";
 import { parseEuroToCents } from "@/lib/money";
 import { centsToInput, marginLabel } from "@/lib/product-display";
 import { cn } from "@/lib/utils";
@@ -20,6 +22,8 @@ export interface ProductFormData {
   active: boolean;
   imageUrl: string | null;
   activityIds: string[];
+  /** Sections du produit (plan 22) ; [] = « Unité ». */
+  sections: Section[];
   sold: boolean;
   categoryColor?: string | null;
 }
@@ -48,6 +52,7 @@ export function ProductForm({
   const [price, setPrice] = useState(centsToInput(product.priceCents));
   const [active, setActive] = useState(product.active);
   const [activityIds, setActivityIds] = useState(product.activityIds);
+  const [sections, setSections] = useState<Section[]>(product.sections);
   const [preview, setPreview] = useState<string | null>(product.imageUrl);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string>();
@@ -70,6 +75,9 @@ export function ProductForm({
     fd.set("activitiesSubmitted", "1");
     fd.delete("activityIds");
     for (const id of activityIds) fd.append("activityIds", id);
+    fd.set("sectionsSubmitted", "1");
+    fd.delete("sections");
+    for (const s of sections) fd.append("sections", s);
     start(async () => {
       const res = await saveProductAction(product.id, fd);
       if (!res.ok) {
@@ -237,6 +245,13 @@ export function ProductForm({
         </div>
         <ToggleSwitch checked={active} onChange={setActive} label="Disponible à la vente" />
       </div>
+
+      <fieldset className="flex flex-col gap-1.5" data-testid="product-sections">
+        <legend className="mb-1.5 text-[13px] font-bold">Sections</legend>
+        <SectionToggleGroup value={sections} onChange={setSections} size={panel ? "sm" : "md"} />
+        <span className="text-xs text-muted-foreground">Aucune = produit commun à l&apos;unité.</span>
+        {errors.sections && <span className="text-xs font-medium text-danger">{errors.sections}</span>}
+      </fieldset>
 
       {activities.length > 0 && (
         <fieldset className="flex flex-col gap-1.5">

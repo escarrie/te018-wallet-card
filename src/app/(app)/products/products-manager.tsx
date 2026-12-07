@@ -7,10 +7,18 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
 import { ProductThumb } from "@/components/product-thumb";
+import { SectionBadges, sectionStyle } from "@/components/section-badge";
 import { EmptyState } from "@/components/states";
 import { ToggleSwitch } from "@/components/toggle-switch";
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/use-media-query";
+import { SECTION_LABELS } from "@/lib/domain";
 import { formatCents } from "@/lib/money";
+import {
+  matchesSectionFilter,
+  PRODUCT_SECTION_FILTERS,
+  type ProductSectionFilter,
+  productSectionFilterLabel,
+} from "@/lib/sections";
 import { marginLabel } from "@/lib/product-display";
 import { cn } from "@/lib/utils";
 import { toggleProductAction } from "./actions";
@@ -38,6 +46,7 @@ export function ProductsManager({
   const router = useRouter();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const [filter, setFilter] = useState<Filter>({ kind: "all" });
+  const [sectionFilter, setSectionFilter] = useState<ProductSectionFilter>("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | "new" | null>(null);
   const [, start] = useTransition();
@@ -49,6 +58,7 @@ export function ProductsManager({
   const visible = optimistic.filter((p) => {
     if (filter.kind === "inactive" && p.active) return false;
     if (filter.kind === "category" && p.categoryId !== filter.id) return false;
+    if (!matchesSectionFilter(p.sections, sectionFilter)) return false;
     return !q || p.name.toLocaleLowerCase("fr-BE").includes(q);
   });
   const activeCount = optimistic.filter((p) => p.active).length;
@@ -85,6 +95,7 @@ export function ProductsManager({
           active: true,
           imageUrl: null,
           activityIds: [],
+          sections: sectionFilter === "all" || sectionFilter === "unit" ? [] : [sectionFilter],
           sold: false,
         }
       : (optimistic.find((p) => p.id === selectedId) ?? optimistic[0] ?? null);
@@ -105,6 +116,39 @@ export function ProductsManager({
           {c.label}
         </button>
       ))}
+    </div>
+  );
+
+  const sectionBar = (
+    <div className="flex gap-2 overflow-x-auto lg:flex-wrap" role="group" aria-label="Filtrer par section">
+      {PRODUCT_SECTION_FILTERS.map((f) => {
+        const on = sectionFilter === f;
+        const isSection = f !== "all" && f !== "unit";
+        return (
+          <button
+            key={f}
+            type="button"
+            onClick={() => setSectionFilter(f)}
+            aria-pressed={on}
+            aria-label={f === "all" ? "Toutes les sections" : undefined}
+            data-section-filter={f}
+            style={on && isSection ? { ...sectionStyle(f), borderColor: `var(--section-${f})` } : undefined}
+            className={cn(
+              "h-[42px] flex-none rounded-full border-[1.5px] px-3.5 text-sm font-semibold lg:h-9 lg:text-[13px]",
+              on ? (isSection ? "" : "border-primary-strong bg-primary-strong text-white") : "border-border bg-surface",
+            )}
+          >
+            {isSection ? (
+              <>
+                <span aria-hidden>{productSectionFilterLabel(f)}</span>
+                <span className="sr-only">{SECTION_LABELS[f]}</span>
+              </>
+            ) : (
+              productSectionFilterLabel(f)
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 
@@ -161,6 +205,7 @@ export function ProductsManager({
           }
         />
         {chipBar}
+        {sectionBar}
         {search}
         {visible.length === 0 ? (
           <EmptyState title="Aucun produit" description="Aucun produit ne correspond à ce filtre." />
@@ -179,6 +224,7 @@ export function ProductsManager({
                 <ProductThumb name={p.name} imageUrl={p.imageUrl} color={p.categoryColor} className="size-[52px]" />
                 <Link href={`/products/${p.id}`} className="flex min-w-0 flex-1 flex-col gap-[3px]">
                   <span className="truncate text-[15px] font-bold">{p.name}</span>
+                  <SectionBadges sections={p.sections} size="xs" />
                   <span className="text-xs text-muted-foreground">
                     {p.categoryName} · achat {formatCents(p.costCents)}
                   </span>
@@ -223,7 +269,10 @@ export function ProductsManager({
         </header>
         <div className="grid grid-cols-[minmax(0,1fr)_340px] items-start gap-4">
           <section className="min-w-0 overflow-hidden rounded-[18px] border border-border bg-surface">
-            <div className="border-b border-[#EEF0F4] px-4 py-3.5">{chipBar}</div>
+            <div className="flex flex-col gap-2.5 border-b border-[#EEF0F4] px-4 py-3.5">
+              {chipBar}
+              {sectionBar}
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
@@ -265,6 +314,7 @@ export function ProductsManager({
                               {p.name}
                             </button>
                             <span className="text-xs text-muted-foreground">{p.categoryName}</span>
+                            <SectionBadges sections={p.sections} size="xs" showUnit className="mt-1" />
                           </div>
                         </div>
                       </td>

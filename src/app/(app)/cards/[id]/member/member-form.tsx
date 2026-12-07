@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { SECTION_LABELS, SECTIONS, type Section, toggleSection } from "@/lib/domain";
+import { SectionToggleGroup } from "@/components/section-toggle-group";
+import type { Section } from "@/lib/domain";
 import { formatBelgianPhone, IDENTITY_HINT, identityIssue } from "@/lib/member";
-import { cn } from "@/lib/utils";
 import { updateMemberAction } from "./actions";
 
 const input =
@@ -107,22 +107,7 @@ export function MemberForm({ cardId, memberId, initial }: { cardId: string; memb
         )}
         <fieldset>
           <legend className="mb-2 text-sm font-bold">Section</legend>
-          <div className="flex flex-wrap gap-2">
-            {SECTIONS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={v.sections.includes(s)}
-                onClick={() => set({ sections: toggleSection(v.sections, s) })}
-                className={cn(
-                  "h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold",
-                  v.sections.includes(s) ? "border-primary bg-primary text-white" : "border-[#CDD2DB] bg-surface",
-                )}
-              >
-                {SECTION_LABELS[s]}
-              </button>
-            ))}
-          </div>
+          <SectionToggleGroup value={v.sections} onChange={(sections) => set({ sections })} />
         </fieldset>
       </section>
       <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-4">

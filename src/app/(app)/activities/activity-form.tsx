@@ -4,8 +4,10 @@ import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { SectionBadges } from "@/components/section-badge";
 import { ToggleSwitch } from "@/components/toggle-switch";
 import { SECTION_LABELS, SECTIONS, type Section } from "@/lib/domain";
+import { sortProductsForSection } from "@/lib/sections";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { saveActivityAction } from "./actions";
@@ -19,7 +21,19 @@ export interface ActivityFormData {
   productIds: string[];
 }
 
-type Group = { id: string; name: string; items: { id: string; name: string; priceCents: number; active: boolean }[] };
+type Item = { id: string; name: string; priceCents: number; active: boolean; sections: Section[] };
+type Group = { id: string; name: string; items: Item[] };
+
+/** Regroupe par catégorie une liste à plat (ordre d'origine conservé). */
+function regroup(items: (Item & { groupId: string; groupName: string })[]): Group[] {
+  const out: Group[] = [];
+  for (const { groupId, groupName, ...item } of items) {
+    let g = out.find((x) => x.id === groupId);
+    if (!g) out.push((g = { id: groupId, name: groupName, items: [] }));
+    g.items.push(item);
+  }
+  return out;
+}
 
 const field =
   "h-[50px] w-full min-w-0 rounded-[14px] border-[1.5px] border-[#CDD2DB] bg-surface px-3.5 text-base outline-none focus:border-2 focus:border-primary";
@@ -38,6 +52,56 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
 
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const count = selected.length;
+
+  // Activité d'une section : ses produits et les produits « Unité » d'abord (plan 22).
+  const flat = groups.flatMap((g) => g.items.map((p) => ({ ...p, groupId: g.id, groupName: g.name })));
+  const sorted = sortProductsForSection(flat, section || null);
+  const featured = regroup(sorted.featured);
+  const others = regroup(sorted.others);
+  const toAdd = sorted.featured.filter((p) => p.active && !selected.includes(p.id)).map((p) => p.id);
+  const addSectionProducts = () => setSelected((s) => [...s, ...toAdd.filter((id) => !s.includes(id))]);
+
+  const renderGroup = (g: Group) => (
+    <section key={g.id} className="flex flex-col gap-1.5">
+      <h3 className="mt-1 text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase">{g.name}</h3>
+      <ul className="overflow-hidden rounded-2xl border border-border bg-surface">
+        {g.items.map((p) => {
+          const on = selected.includes(p.id);
+          return (
+            <li key={p.id} className="border-b border-[#EEF0F4] last:border-b-0">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => toggle(p.id)}
+                className="flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-left"
+              >
+                <span
+                  className={cn(
+                    "flex size-6 shrink-0 items-center justify-center rounded-[7px] text-white",
+                    on ? "bg-primary" : "border-2 border-[#CDD2DB] bg-surface",
+                  )}
+                >
+                  {on && <Check className="size-4" strokeWidth={3} aria-hidden />}
+                </span>
+                <span
+                  className={cn(
+                    "flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 text-[15px] font-semibold",
+                    !p.active && "text-muted-foreground",
+                  )}
+                >
+                  <span>{p.name}</span>
+                  {!p.active && <span className="text-xs font-medium">(inactif)</span>}
+                  <SectionBadges sections={p.sections} size="xs" />
+                </span>
+                <span className="text-[15px] font-bold text-[#3B4456] tabular-nums">{formatCents(p.priceCents)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 
   function save() {
     setErrors({});
@@ -133,43 +197,30 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
           Le catalogue est vide : ajoutez d&apos;abord des produits.
         </p>
       )}
-      {groups.map((g) => (
-        <section key={g.id} className="flex flex-col gap-1.5">
-          <h3 className="mt-1 text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase">{g.name}</h3>
-          <ul className="overflow-hidden rounded-2xl border border-border bg-surface">
-            {g.items.map((p) => {
-              const on = selected.includes(p.id);
-              return (
-                <li key={p.id} className="border-b border-[#EEF0F4] last:border-b-0">
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={on}
-                    onClick={() => toggle(p.id)}
-                    className="flex min-h-[52px] w-full items-center gap-3 px-3.5 py-2.5 text-left"
-                  >
-                    <span
-                      className={cn(
-                        "flex size-6 shrink-0 items-center justify-center rounded-[7px] text-white",
-                        on ? "bg-primary" : "border-2 border-[#CDD2DB] bg-surface",
-                      )}
-                    >
-                      {on && <Check className="size-4" strokeWidth={3} aria-hidden />}
-                    </span>
-                    <span className={cn("flex-1 text-[15px] font-semibold", !p.active && "text-muted-foreground")}>
-                      {p.name}
-                      {!p.active && <span className="ml-1.5 text-xs font-medium">(inactif)</span>}
-                    </span>
-                    <span className="text-[15px] font-bold text-[#3B4456] tabular-nums">
-                      {formatCents(p.priceCents)}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+      {section && flat.length > 0 && (
+        <div className="flex flex-col gap-2.5" data-testid="section-products">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[15px] font-bold">Produits {SECTION_LABELS[section]} et Unité</h3>
+            <button
+              type="button"
+              onClick={addSectionProducts}
+              disabled={toAdd.length === 0}
+              className="h-11 rounded-[14px] border-[1.5px] border-primary px-3.5 text-sm font-bold text-primary disabled:border-[#CDD2DB] disabled:text-muted-foreground"
+            >
+              Ajouter les produits de la section
+            </button>
+          </div>
+          {featured.length === 0 ? (
+            <p className="rounded-lg bg-surface p-3 text-sm text-muted-foreground">
+              Aucun produit lié à cette section ni commun à l&apos;unité.
+            </p>
+          ) : (
+            featured.map(renderGroup)
+          )}
+          {others.length > 0 && <h3 className="mt-2 text-[15px] font-bold">Autres produits</h3>}
+        </div>
+      )}
+      {(section ? others : groups).map(renderGroup)}
 
       {error && (
         <p role="alert" className="text-sm font-medium text-danger">

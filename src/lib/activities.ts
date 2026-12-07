@@ -1,14 +1,5 @@
-import { CATEGORY_COLORS } from "./catalog";
-import { SECTION_LABELS, SECTION_SHORT, type Section } from "./domain";
-
-/** Couleur de la pastille d'une section (maquette Activités : ÉCL bleu, PIO rouge). */
-export const SECTION_COLORS: Record<Section, { bg: string; fg: string }> = {
-  eclaireurs: CATEGORY_COLORS.blue,
-  pionniers: CATEGORY_COLORS.red,
-  louveteaux: CATEGORY_COLORS.green,
-  baladins: CATEGORY_COLORS.amber,
-  staff: CATEGORY_COLORS.violet,
-};
+import type { Section } from "./domain";
+import { sectionBadgeInfo } from "./sections";
 
 export type ActivityStatus = "open" | "planned" | "ended";
 
@@ -44,9 +35,9 @@ export function monthYearLabel(isoDate: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/** Pastille d'une activité : couleur pleine de sa section (plan 22), ardoise pastel pour « Unité ». */
 export function sectionBadge(section: Section | null) {
-  if (!section) return { short: "—", label: "Unité", bg: CATEGORY_COLORS.slate.bg, fg: CATEGORY_COLORS.slate.fg };
-  return { short: SECTION_SHORT[section], label: SECTION_LABELS[section], ...SECTION_COLORS[section] };
+  return sectionBadgeInfo(section);
 }
 
 export function productsLabel(n: number) {

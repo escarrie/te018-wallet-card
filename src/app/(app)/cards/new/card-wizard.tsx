@@ -12,7 +12,8 @@ import { SuccessAction, SuccessScreen, SuccessSecondaryAction } from "@/componen
 import { Stepper } from "@/components/stepper";
 import { formatCardNumber, WoodCard } from "@/components/wood-card";
 import { useCardScanner } from "@/hooks/use-card-scanner";
-import { formatSections, SECTION_LABELS, SECTIONS, toggleSection } from "@/lib/domain";
+import { SectionToggleGroup } from "@/components/section-toggle-group";
+import { formatSections } from "@/lib/domain";
 import {
   IDENTITY_HINT,
   identityIssue,
@@ -572,24 +573,7 @@ function StepMember({ state, dispatch, onNext }: { state: WizardState; dispatch:
               <legend className="mb-2 text-sm font-bold">
                 Sections <span className="font-normal text-muted-foreground">(une ou plusieurs)</span>
               </legend>
-              <div className="flex flex-wrap gap-2">
-                {SECTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-pressed={(m.sections ?? []).includes(s)}
-                    onClick={() => set({ sections: toggleSection(m.sections ?? [], s) })}
-                    className={cn(
-                      "h-11 rounded-full border-[1.5px] px-4 text-sm font-semibold",
-                      (m.sections ?? []).includes(s)
-                        ? "border-primary bg-primary text-white"
-                        : "border-[#CDD2DB] bg-surface",
-                    )}
-                  >
-                    {SECTION_LABELS[s]}
-                  </button>
-                ))}
-              </div>
+              <SectionToggleGroup value={m.sections ?? []} onChange={(sections) => set({ sections })} />
             </fieldset>
           </section>
           <section className="flex flex-col gap-3 rounded-[20px] border border-border bg-surface p-4">

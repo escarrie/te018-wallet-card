@@ -223,6 +223,11 @@ export const products = pgTable(
     costCents: integer("cost_cents").notNull().default(0),
     priceCents: integer("price_cents").notNull(),
     imageUrl: text("image_url"),
+    /** Sections du produit (plan 22) : aucune = produit « Unité », commun à toutes. Ne restreint pas la vente. */
+    sections: sectionEnum("sections")
+      .array()
+      .notNull()
+      .default(sql`'{}'::section[]`),
     active: boolean("active").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt,

@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { clearActivityAction } from "@/app/(app)/activities/actions";
+import { sectionStyle } from "@/components/section-badge";
 import { sectionBadge } from "@/lib/activities";
 import type { Section } from "@/lib/domain";
 
@@ -31,7 +32,7 @@ export function CurrentActivityPicker({ activity }: { activity: { name: string; 
       >
         <span
           className="flex size-9 items-center justify-center rounded-[10px] text-[11px] font-extrabold"
-          style={{ background: badge.bg, color: badge.fg }}
+          style={sectionStyle(activity.section)}
           aria-hidden
         >
           {badge.short}

@@ -2,6 +2,7 @@ import "server-only";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { activities, activityProducts, categories, products } from "@/db/schema";
+import type { Section } from "@/lib/domain";
 
 export type ActivityRow = typeof activities.$inferSelect;
 
@@ -50,6 +51,7 @@ export async function catalogForActivity(selected: string[] = []) {
       name: products.name,
       priceCents: products.priceCents,
       active: products.active,
+      sections: products.sections,
       categoryId: categories.id,
       categoryName: categories.name,
     })
@@ -59,13 +61,13 @@ export async function catalogForActivity(selected: string[] = []) {
   const groups: {
     id: string;
     name: string;
-    items: { id: string; name: string; priceCents: number; active: boolean }[];
+    items: { id: string; name: string; priceCents: number; active: boolean; sections: Section[] }[];
   }[] = [];
   for (const r of rows) {
     if (!r.active && !selected.includes(r.id)) continue;
     let g = groups.find((x) => x.id === r.categoryId);
     if (!g) groups.push((g = { id: r.categoryId, name: r.categoryName, items: [] }));
-    g.items.push({ id: r.id, name: r.name, priceCents: r.priceCents, active: r.active });
+    g.items.push({ id: r.id, name: r.name, priceCents: r.priceCents, active: r.active, sections: r.sections });
   }
   return groups;
 }

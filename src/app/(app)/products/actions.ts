@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { SECTIONS } from "@/lib/domain";
 import { parseEuroToCents } from "@/lib/money";
 import { adminAction } from "@/server/action-result";
 import { createProduct, deleteProduct, setProductActive, updateProduct } from "@/server/services/catalog";
@@ -30,6 +31,7 @@ const formSchema = z.object({
   price: euro("Prix de vente"),
   active: z.boolean(),
   activityIds: z.array(z.string()).optional(),
+  sections: z.array(z.enum(SECTIONS)).optional(),
   removeImage: z.boolean().optional(),
 });
 
@@ -43,6 +45,7 @@ export async function saveProductAction(id: string | null, formData: FormData) {
       price: String(formData.get("price") ?? ""),
       active: formData.get("active") === "on" || formData.get("active") === "true",
       activityIds: formData.has("activitiesSubmitted") ? formData.getAll("activityIds").map(String) : undefined,
+      sections: formData.has("sectionsSubmitted") ? formData.getAll("sections").map(String) : undefined,
       removeImage: formData.get("removeImage") === "true",
     };
     const data = formSchema.parse(raw);
@@ -56,6 +59,7 @@ export async function saveProductAction(id: string | null, formData: FormData) {
       priceCents: data.price,
       active: data.active,
       activityIds: data.activityIds,
+      sections: data.sections,
       ...(imageUrl !== undefined ? { imageUrl } : {}),
     };
     const row = id ? await updateProduct(id, input) : await createProduct(input);

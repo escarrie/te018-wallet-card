@@ -4,6 +4,8 @@ import { z } from "zod";
 import { db, type Tx } from "@/db";
 import { activityProducts, categories, products, transactionItems } from "@/db/schema";
 import { CATEGORY_COLOR_KEYS } from "@/lib/catalog";
+import { SECTIONS } from "@/lib/domain";
+import { normalizeSections } from "@/lib/sections";
 import { DomainError } from "@/server/errors";
 
 const nameSchema = z.string().trim().min(1, "Le nom est obligatoire").max(60, "60 caractères maximum");
@@ -63,6 +65,11 @@ export const productInputSchema = z.object({
   priceCents: z.number().int().min(0).max(1000_00),
   active: z.boolean().default(true),
   imageUrl: z.string().max(500).nullable().optional(),
+  /**
+   * Sections du produit (plan 22), dédoublonnées et triées ; [] = « Unité ». Ne restreint pas la vente.
+   * Absent à la création → [] ; absent à la modification → inchangé.
+   */
+  sections: z.array(z.enum(SECTIONS)).transform(normalizeSections).optional(),
   /** Activités où le produit est vendu (undefined = inchangé). */
   activityIds: z.array(z.string().uuid()).optional(),
 });

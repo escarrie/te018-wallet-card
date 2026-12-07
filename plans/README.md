@@ -45,6 +45,12 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 19 | [Passerelle NFC (ACR122U) et installateurs](done/19-passerelle-nfc.md) | 03, 08 |
 | 20 | [Consultation publique du solde (lien NFC sur la carte)](done/20-consultation-publique-solde.md) | 02, 03, 04, 05, 19 — nuance la décision 3 |
 | 21 | [Identité du détenteur : nom et prénom, totem, ou les deux](done/21-identite-totem.md) | 02, 04, 05, 06, 09, 13, 14 |
+| 22 | [Produits liés aux sections et couleurs des sections](done/22-sections-produits-couleurs.md) | 00, 07, 08, 17 |
+| 23 | [Barre de navigation mobile et installation de la web app](todo/23-navigation-mobile-installation.md) | 00, 08, 10 — nuance la décision 9 |
+| 24 | [Vendre depuis le lien public de la carte (animateur connecté)](todo/24-vente-depuis-lien-public.md) | 12, 13, 20 |
+| 25 | [Gestion du stock des produits (quantités)](todo/25-gestion-stock.md) | 02, 04, 08, 10 |
+| 26 | [Gains par section : produits, activités multi-sections, tableau de bord](todo/26-gains-par-section.md) | 07, 09, 17, 22 — modifie la décision 17 |
+| 27 | [Mode développeur et fusion de produits](todo/27-mode-developpeur-fusion-produits.md) | 08, 25, 26 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
@@ -118,3 +124,9 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 14. **Carte inexistante scannée** (demande du 30/11/2026) — ouvre directement la vente de carte, UID déjà rempli, sans passer par l'écran « Carte inconnue ».
 15. **Consultation publique du solde** (demande du 04/12/2026) — exception à « les détenteurs n'ont aucune interface » : une page publique `/s/<jeton>`, sans compte, montre le solde d'une carte. Le lien est inscrit sur la carte (NDEF, **sans verrouillage**) depuis Android (Web NFC) ou la passerelle ACR122U, et reprogrammé si besoin (réattribution, contenu modifié). Les iPhone ne font que lire le lien (plan 20).
 16. **Identité du détenteur** (demande du 04/12/2026) — une carte se vend avec nom et prénom, **ou** totem, **ou** les deux (le prénom et le nom restent indissociables). Sur les écrans d'opération après un scan, le totem s'affiche à la place du prénom s'il existe (plan 21).
+17. **Produits par section et couleurs des sections** (demande du 04/12/2026) — un produit peut être lié à une ou plusieurs sections (aucune = « Unité »), sans restreindre la vente. Chaque section a sa couleur pleine avec un texte blanc : Baladins bleu foncé, Louveteaux vert foncé, Éclaireurs bleu roi, Pionniers rouge (plan 22).
+18. **Navigation téléphone** (demande du 07/12/2026) — sous 768 px, une barre d'onglets fixe en bas (Caisse, Cartes, Activités, Tableau de bord, Plus), masquée sur les écrans de tâche. Paramètres propose d'installer la web app (plan 23).
+19. **Vendre depuis le lien public** (demande du 07/12/2026) — un animateur connecté qui ouvre `/s/<jeton>` voit « Vendre » (activité de l'appareil) ; un visiteur anonyme voit la page inchangée (plan 24).
+20. **Stock des produits** (demande du 07/12/2026) — quantités seulement, suivi facultatif par produit, décrément atomique à la vente, journal `stock_movements` en ajout seul (plan 25).
+21. **Gains par section** (demande du 07/12/2026) — l'argent d'une vente revient aux sections du produit, sinon aux sections de l'activité selon leurs pourcentages (le reste à l'Unité), sinon à l'Unité. Calculé à la lecture, ventes passées comprises, sans toucher au journal. Une activité peut avoir plusieurs sections. Modifie la décision 17 : la section d'un produit a désormais un effet sur les rapports (toujours pas sur la vente) (plan 26).
+22. **Mode développeur** (demande du 07/12/2026) — paramètre global qui ouvre des options avancées, dont la fusion de produits (sans réécrire le journal : `products.merged_into_id`) (plan 27).

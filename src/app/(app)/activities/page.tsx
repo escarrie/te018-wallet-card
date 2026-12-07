@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { ScreenLayout } from "@/components/context-panel";
 import { Page } from "@/components/page";
+import { SectionBadge, sectionStyle } from "@/components/section-badge";
 import { EmptyState } from "@/components/states";
 import {
   ACTIVITY_STATUS_LABELS,
@@ -99,8 +100,10 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/activ
               >
                 <div className="flex items-center gap-3">
                   <span
+                    data-testid="section-badge"
+                    data-section={a.section ?? "unit"}
                     className="flex size-12 shrink-0 items-center justify-center rounded-[14px] text-[15px] font-extrabold"
-                    style={{ background: badge.bg, color: badge.fg }}
+                    style={sectionStyle(a.section)}
                     aria-hidden
                   >
                     {badge.short}
@@ -175,6 +178,7 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/activ
                           ].join(" · ")}
                         </span>
                       </div>
+                      {a.section && <SectionBadge section={a.section} size="xs" />}
                       <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", BADGE[status])}>
                         {ACTIVITY_STATUS_LABELS[status]}
                       </span>

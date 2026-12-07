@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { ScreenLayout } from "@/components/context-panel";
 import { Page } from "@/components/page";
+import { SectionBadges } from "@/components/section-badge";
 import { EmptyState } from "@/components/states";
 import { UrlSearch } from "@/components/url-search";
 import { formatCardNumber } from "@/components/wood-card";
@@ -69,7 +70,8 @@ function CardRow({ card, now }: { card: CardListItem; now: Date }) {
           </span>
           <span className="flex flex-wrap items-center gap-1.5">
             <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold", badge.className)}>{badge.label}</span>
-            <span className="text-xs text-muted-foreground">{cardMetaLabel(card, now)}</span>
+            <SectionBadges sections={card.sections} size="xs" />
+            <span className="text-xs text-muted-foreground">{cardMetaLabel(card, now, { withSections: false })}</span>
           </span>
         </div>
         <span

@@ -1,7 +1,8 @@
 import "server-only";
-import { asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, type SQL, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { activities, activityProducts, categories, products } from "@/db/schema";
+import type { ProductSectionFilter } from "@/lib/sections";
 
 export async function listCategoriesWithCounts() {
   return db
@@ -19,7 +20,19 @@ export async function listCategoriesWithCounts() {
 
 export type CategoryRow = Awaited<ReturnType<typeof listCategoriesWithCounts>>[number];
 
-export async function listProducts() {
+/**
+ * Produits du catalogue. Filtre facultatif par section (plan 22) : `"unit"` = sans section ;
+ * une section = produits liés à cette section, plus les produits « Unité » si `includeUnit`.
+ */
+export async function listProducts(filter: { section?: ProductSectionFilter; includeUnit?: boolean } = {}) {
+  const { section = "all", includeUnit = false } = filter;
+  let where: SQL | undefined;
+  if (section === "unit") where = sql`cardinality(${products.sections}) = 0`;
+  else if (section !== "all") {
+    where = includeUnit
+      ? sql`(${section}::section = any(${products.sections}) or cardinality(${products.sections}) = 0)`
+      : sql`${section}::section = any(${products.sections})`;
+  }
   const rows = await db
     .select({
       product: products,
@@ -29,6 +42,7 @@ export async function listProducts() {
     })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(where))
     .orderBy(asc(categories.sortOrder), asc(products.sortOrder), asc(products.name));
   const links = await db
     .select({ productId: activityProducts.productId, activityId: activities.id, name: activities.name })

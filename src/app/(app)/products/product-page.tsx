@@ -26,6 +26,7 @@ export async function ProductPage({ id }: { id: string | null }) {
       active: true,
       imageUrl: null,
       activityIds: [],
+      sections: [],
       sold: false,
     };
   }

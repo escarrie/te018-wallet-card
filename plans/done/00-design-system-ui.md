@@ -31,12 +31,18 @@
 | `unit` / `unit-soft` | `#9F1239` / `#FCEBEC` | reversements à l'unité |
 | `wood` / `wood-border` / `wood-ink` | `#C9925A` / `#8A5A2B` / `#5C3612` | visuel carte en bois |
 | `engraved` / `engraved-ink` | `#F3E6D6` / `#6B3F17` | badge « Gravée », vente de carte |
+| `section-baladins` | `#0F2259` | pastille Baladins, texte blanc (*ajouté par le plan 22*) |
+| `section-louveteaux` | `#1E6B3A` | pastille Louveteaux, texte blanc (*plan 22*) |
+| `section-eclaireurs` | `#2647B5` | pastille Éclaireurs, texte blanc (*plan 22*) |
+| `section-pionniers` | `#C8102E` | pastille Pionniers, texte blanc (*plan 22*) |
+| `section-staff` | `#5B3AA8` | pastille Staff d'Unité, texte blanc (*plan 22*) |
 
 - Police : **Inter** (400–800) via `next/font/google`.
 - Rayons : 12 / 14 / 16 / 18 / 20 / 24 / 28 px. Cibles tactiles ≥ 44 px, boutons principaux 56–62 px.
 - Montants : `font-variant-numeric: tabular-nums`, solde fiche carte 60 px / 800.
 - Icônes : SVG trait (lucide-react couvre tout : `Nfc`, `Search`, `ArrowLeftRight`, `Package`, `BarChart3`, `Clock`, `Store`, `Settings`, `WifiOff`…).
 - Pas de dark mode en V1 (usage extérieur, contraste maximal).
+- Couleurs des sections (ajouté par le plan 22) : source TypeScript `SECTION_COLORS` (`src/lib/sections.ts`), reprise par les variables `--section-<id>` de `globals.css` (égalité vérifiée par `tests/unit/sections.test.ts`). Composants `SectionBadge` / `SectionBadges` et `SectionToggleGroup`.
 
 ## Tâches
 

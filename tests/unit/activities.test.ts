@@ -17,8 +17,8 @@ describe("activités", () => {
     expect(productsLabel(6)).toBe("6 produits");
     expect(chipPreview(["a", "b", "c", "d", "e", "f"])).toEqual(["a", "b", "c", "d", "+2"]);
     expect(chipPreview(["a", "b"])).toEqual(["a", "b"]);
-    expect(sectionBadge("eclaireurs")).toMatchObject({ short: "ÉCL", fg: "#1B3A8F" });
-    expect(sectionBadge("pionniers")).toMatchObject({ short: "PIO", fg: "#9F1239" });
+    expect(sectionBadge("eclaireurs")).toMatchObject({ short: "ÉCL", bg: "#2647B5", fg: "#FFFFFF" });
+    expect(sectionBadge("pionniers")).toMatchObject({ short: "PIO", bg: "#C8102E", fg: "#FFFFFF" });
     expect(sectionBadge(null).label).toBe("Unité");
   });
 });

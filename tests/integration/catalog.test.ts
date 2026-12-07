@@ -110,6 +110,48 @@ describe("produits", () => {
     expect((await sellableProducts()).map((r) => r.product.name)).toEqual(["Gaufre", "Coca"]);
   });
 
+  it("sections : création, modification, normalisation, filtre ; un produit sans section est « Unité »", async () => {
+    const cat = await createCategory({ name: "Boissons" });
+    // Produit créé sans sections (comme un produit existant avant la migration) → [].
+    const coca = await createProduct({ name: "Coca", categoryId: cat.id, costCents: 60, priceCents: 150 });
+    expect(coca.sections).toEqual([]);
+    const biere = await createProduct({
+      name: "Bière",
+      categoryId: cat.id,
+      costCents: 90,
+      priceCents: 200,
+      sections: ["pionniers", "eclaireurs", "pionniers"],
+    });
+    expect(biere.sections).toEqual(["eclaireurs", "pionniers"]);
+    const jus = await createProduct({
+      name: "Jus",
+      categoryId: cat.id,
+      costCents: 40,
+      priceCents: 100,
+      sections: ["baladins"],
+    });
+    await expect(
+      createProduct({ name: "X", categoryId: cat.id, costCents: 0, priceCents: 100, sections: ["scouts" as never] }),
+    ).rejects.toThrow();
+
+    const names = async (f: Parameters<typeof listProducts>[0]) => (await listProducts(f)).map((p) => p.name).sort();
+    expect(await names({})).toEqual(["Bière", "Coca", "Jus"]);
+    expect(await names({ section: "pionniers" })).toEqual(["Bière"]);
+    expect(await names({ section: "pionniers", includeUnit: true })).toEqual(["Bière", "Coca"]);
+    expect(await names({ section: "unit" })).toEqual(["Coca"]);
+    expect(await names({ section: "staff" })).toEqual([]);
+    expect((await listProducts({ section: "baladins" }))[0]).toMatchObject({ id: jus.id, sections: ["baladins"] });
+
+    // Modification sans `sections` → inchangées ; avec [] → « Unité ».
+    const base = { name: "Bière", categoryId: cat.id, costCents: 90, priceCents: 220 };
+    expect((await updateProduct(biere.id, base)).sections).toEqual(["eclaireurs", "pionniers"]);
+    expect((await updateProduct(biere.id, { ...base, sections: ["staff"] })).sections).toEqual(["staff"]);
+    expect((await updateProduct(biere.id, { ...base, sections: [] })).sections).toEqual([]);
+
+    // La section ne restreint pas la vente.
+    expect((await sellableProducts()).map((r) => r.product.name).sort()).toEqual(["Bière", "Coca", "Jus"]);
+  });
+
   it("refuse montants négatifs, catégorie inconnue", async () => {
     const cat = await createCategory({ name: "Boissons" });
     await expect(createProduct({ name: "X", categoryId: cat.id, costCents: -1, priceCents: 100 })).rejects.toThrow();

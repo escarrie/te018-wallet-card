@@ -45,6 +45,12 @@
   --engraved: #f3e6d6;
   --engraved-ink: #6b3f17;
   --on-primary-muted: #d5def7;
+  /* Couleurs des sections (plan 22) : mêmes valeurs que SECTION_COLORS (src/lib/sections.ts), texte blanc. */
+  --section-baladins: #0f2259;
+  --section-louveteaux: #1e6b3a;
+  --section-eclaireurs: #2647b5;
+  --section-pionniers: #c8102e;
+  --section-staff: #5b3aa8;
   --radius: 16px;
 }
 
@@ -87,6 +93,11 @@
   --color-engraved: var(--engraved);
   --color-engraved-ink: var(--engraved-ink);
   --color-on-primary-muted: var(--on-primary-muted);
+  --color-section-baladins: var(--section-baladins);
+  --color-section-louveteaux: var(--section-louveteaux);
+  --color-section-eclaireurs: var(--section-eclaireurs);
+  --color-section-pionniers: var(--section-pionniers);
+  --color-section-staff: var(--section-staff);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
 

@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "sections" "section"[] DEFAULT '{}'::section[] NOT NULL;
