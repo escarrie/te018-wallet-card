@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 # Dockerfile multi-stage : base → deps → dev | build → prod / staging
 
-FROM node:22-alpine AS base
+# Alpine épinglé : à partir de 3.25, `postgresql16-client` n'existe plus (seulement 17+), alors que le
+# serveur est en PostgreSQL 16 (pg_dump / pg_restore de la sauvegarde doivent être de la même version).
+FROM node:22-alpine3.24 AS base
 
 ARG USER_ID=10001
 ARG GROUP_ID=10001
