@@ -49,7 +49,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 23 | [Barre de navigation mobile et installation de la web app](done/23-navigation-mobile-installation.md) | 00, 08, 10 — nuance la décision 9 |
 | 24 | [Vendre depuis le lien public de la carte (animateur connecté)](done/24-vente-depuis-lien-public.md) | 12, 13, 20 |
 | 25 | [Gestion du stock des produits (quantités)](done/25-gestion-stock.md) | 02, 04, 08, 10 |
-| 26 | [Gains par section : produits, activités multi-sections, tableau de bord](todo/26-gains-par-section.md) | 07, 09, 17, 22 — modifie la décision 17 |
+| 26 | [Gains par section : produits, activités multi-sections, tableau de bord](done/26-gains-par-section.md) | 07, 09, 17, 22 — modifie la décision 17 |
 | 27 | [Mode développeur et fusion de produits](todo/27-mode-developpeur-fusion-produits.md) | 08, 25, 26 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.

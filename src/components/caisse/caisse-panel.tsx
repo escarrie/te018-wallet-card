@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CardNumberSearch } from "@/components/card-number-search";
 import { CurrentActivityPicker } from "@/components/current-activity-picker";
 import { formatCardNumber } from "@/components/wood-card";
-import type { Section } from "@/lib/domain";
+import type { SectionShare } from "@/lib/section-split";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { ScanHero } from "./scan-hero";
@@ -22,7 +22,7 @@ export function CaissePanel({
   recent,
   currentCardId,
 }: {
-  activity: { name: string; section: Section | null } | null;
+  activity: { name: string; sections: SectionShare[] } | null;
   recent: RecentCard[];
   currentCardId?: string;
 }) {

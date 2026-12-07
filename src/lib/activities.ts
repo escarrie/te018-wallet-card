@@ -1,5 +1,7 @@
 import type { Section } from "./domain";
-import { sectionBadgeInfo } from "./sections";
+import { formatShare, FULL_SHARE_BP, type SectionShare, sharesTotal } from "./section-split";
+import { sectionBadgeInfo, UNIT_LABEL } from "./sections";
+import { SECTION_LABELS } from "./domain";
 
 export type ActivityStatus = "open" | "planned" | "ended";
 
@@ -47,4 +49,17 @@ export function productsLabel(n: number) {
 /** Aperçu : 4 produits puis « +N ». */
 export function chipPreview(names: string[], max = 4): string[] {
   return names.length <= max ? names : [...names.slice(0, max), `+${names.length - max}`];
+}
+
+/**
+ * Libellé des sections d'une activité (plan 26) : « Unité », « Pionniers » (100 %),
+ * « Louveteaux 50 % · Éclaireurs 50 % », avec « Unité 30 % » s'il reste une part.
+ */
+export function activitySectionsLabel(shares: readonly SectionShare[]): string {
+  if (shares.length === 0) return UNIT_LABEL;
+  if (shares.length === 1 && shares[0].shareBp === FULL_SHARE_BP) return SECTION_LABELS[shares[0].section];
+  const parts = shares.map((s) => `${SECTION_LABELS[s.section]} ${formatShare(s.shareBp)}`);
+  const rest = FULL_SHARE_BP - sharesTotal(shares);
+  if (rest > 0) parts.push(`${UNIT_LABEL} ${formatShare(rest)}`);
+  return parts.join(" · ");
 }

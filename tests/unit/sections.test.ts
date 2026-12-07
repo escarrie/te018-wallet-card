@@ -95,6 +95,11 @@ describe("sections d'un produit", () => {
     const r = sortProductsForSection(items, "pionniers");
     expect(r.featured.map((p) => p.id)).toEqual(["c", "d", "b", "e"]);
     expect(r.others.map((p) => p.id)).toEqual(["a"]);
+    // Plan 26 : plusieurs sections → union des produits des sections, puis « Unité ».
+    const multi = sortProductsForSection(items, ["pionniers", "baladins"]);
+    expect(multi.featured.map((p) => p.id)).toEqual(["a", "c", "d", "b", "e"]);
+    expect(multi.others).toEqual([]);
+    expect(sortProductsForSection(items, []).featured).toEqual([]);
     const none = sortProductsForSection(items, null);
     expect(none.featured).toEqual([]);
     expect(none.others.map((p) => p.id)).toEqual(["a", "b", "c", "d", "e"]);

@@ -63,7 +63,8 @@ export async function insertActivityWithProducts(name: string, products: { name:
   >`INSERT INTO categories (name, sort_order, color) VALUES (${`Cat ${name}`}, 0, 'blue') RETURNING id`;
   const [activity] = await sql<
     { id: string }[]
-  >`INSERT INTO activities (name, section, is_open) VALUES (${name}, 'eclaireurs', true) RETURNING id`;
+  >`INSERT INTO activities (name, is_open) VALUES (${name}, true) RETURNING id`;
+  await sql`INSERT INTO activity_sections (activity_id, section, share_bp) VALUES (${activity.id}, 'eclaireurs', 10000)`;
   const ids: string[] = [];
   for (const p of products) {
     const [row] = await sql<

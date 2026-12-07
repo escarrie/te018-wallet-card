@@ -3,6 +3,7 @@ import { Download, Phone } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { HourColumns, RankedBars, SegmentedBar } from "@/components/dashboard/charts";
+import { SectionEarnings } from "@/components/dashboard/section-earnings";
 import { VerifyBalances } from "@/components/dashboard/verify-balances";
 import { Page } from "@/components/page";
 import { UrlSelect } from "@/components/url-select";
@@ -225,6 +226,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           )}
         </section>
       </div>
+
+      <SectionEarnings products={d.sections.products} unitExtras={d.sections.unitExtras} />
 
       <div className="grid gap-3 lg:grid-cols-2">
         <section className={cn(tile, "gap-3 lg:order-2")}>

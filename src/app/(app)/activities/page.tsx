@@ -3,15 +3,15 @@ import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { ScreenLayout } from "@/components/context-panel";
 import { Page } from "@/components/page";
-import { SectionBadge, sectionStyle } from "@/components/section-badge";
+import { ActivityMark, SectionBadges } from "@/components/section-badge";
 import { EmptyState } from "@/components/states";
 import {
   ACTIVITY_STATUS_LABELS,
+  activitySectionsLabel,
   activityStatus,
   chipPreview,
   monthYearLabel,
   productsLabel,
-  sectionBadge,
   todayIso,
 } from "@/lib/activities";
 import { formatDate } from "@/lib/dates";
@@ -81,12 +81,15 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/activ
           />
         ) : (
           open.map((a) => {
-            const badge = sectionBadge(a.section);
+            const sections = a.sections.map((x) => x.section);
             const isCurrent = current?.id === a.id;
             const meta = [
-              a.startsOn ? formatDate(new Date(`${a.startsOn}T12:00:00`)) : badge.label,
+              a.startsOn ? formatDate(new Date(`${a.startsOn}T12:00:00`)) : null,
+              activitySectionsLabel(a.sections),
               productsLabel(a.productNames.length),
-            ].join(" · ");
+            ]
+              .filter(Boolean)
+              .join(" · ");
             return (
               <article
                 key={a.id}
@@ -99,15 +102,7 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/activ
                 )}
               >
                 <div className="flex items-center gap-3">
-                  <span
-                    data-testid="section-badge"
-                    data-section={a.section ?? "unit"}
-                    className="flex size-12 shrink-0 items-center justify-center rounded-[14px] text-[15px] font-extrabold"
-                    style={sectionStyle(a.section)}
-                    aria-hidden
-                  >
-                    {badge.short}
-                  </span>
+                  <ActivityMark sections={sections} className="size-12 rounded-[14px] text-[15px]" />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="truncate text-[17px] font-bold">{a.name}</span>
                     <span className="text-[13px] text-muted-foreground">{meta}</span>
@@ -173,12 +168,15 @@ export default async function ActivitiesPage({ searchParams }: PageProps<"/activ
                         <span className="text-[15px] font-semibold">{a.name}</span>
                         <span className="text-xs text-muted-foreground">
                           {[
-                            a.startsOn ? monthYearLabel(a.startsOn) : sectionBadge(a.section).label,
+                            a.startsOn ? monthYearLabel(a.startsOn) : null,
+                            activitySectionsLabel(a.sections),
                             productsLabel(a.productIds.length),
-                          ].join(" · ")}
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                       </div>
-                      {a.section && <SectionBadge section={a.section} size="xs" />}
+                      <SectionBadges sections={a.sections.map((x) => x.section)} size="xs" />
                       <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold", BADGE[status])}>
                         {ACTIVITY_STATUS_LABELS[status]}
                       </span>

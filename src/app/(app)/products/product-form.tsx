@@ -300,7 +300,10 @@ export function ProductForm({
       <fieldset className="flex flex-col gap-1.5" data-testid="product-sections">
         <legend className="mb-1.5 text-[13px] font-bold">Sections</legend>
         <SectionToggleGroup value={sections} onChange={setSections} size={panel ? "sm" : "md"} />
-        <span className="text-xs text-muted-foreground">Aucune = produit commun à l&apos;unité.</span>
+        <span className="text-xs text-muted-foreground">
+          Aucune = produit commun à l&apos;unité. L&apos;argent de ses ventes revient à ces sections, ventes déjà faites
+          comprises.
+        </span>
         {errors.sections && <span className="text-xs font-medium text-danger">{errors.sections}</span>}
       </fieldset>
 

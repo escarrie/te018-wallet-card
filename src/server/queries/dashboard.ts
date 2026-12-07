@@ -5,6 +5,8 @@ import { cards, categories, members, products, transactionItems, transactions } 
 import { addMonths } from "@/lib/dates";
 import { CARD_STATUSES, type CardStatus } from "@/lib/domain";
 import { type Period, periodRange } from "@/lib/history";
+import { attributeLine, type Beneficiary, BENEFICIARIES } from "@/lib/section-split";
+import { sharesByActivity } from "@/server/queries/activities";
 import { lastActivitySql } from "@/server/services/expiry";
 import { getSettings } from "@/server/services/settings";
 
@@ -16,6 +18,52 @@ export interface DashboardFilters {
 function periodCond(f: DashboardFilters, now: Date): SQL[] {
   const { from } = periodRange(f.period, now);
   return from ? [sql`${transactions.createdAt} >= ${from.toISOString()}::timestamptz`] : [];
+}
+
+export interface SectionEarning {
+  beneficiary: Beneficiary;
+  /** Recettes des ventes de produits attribuées (plan 26). */
+  revenueCents: number;
+  /** Marge (prix − coût snapshot) des ventes attribuées. */
+  marginCents: number;
+}
+
+/**
+ * Gains par section (plan 26) : chaque ligne de vente de la période est attribuée selon la règle
+ * « Produit › Section › pourcentage » (`attributeLine`), avec les sections **actuelles** des produits et les
+ * parts **actuelles** des activités — les ventes passées suivent donc un changement de section.
+ * Agrégat SQL par (sections du produit, activité), puis répartition au centime près en TypeScript.
+ */
+export async function sectionEarnings(f: DashboardFilters, now: Date = new Date()): Promise<SectionEarning[]> {
+  const rows = await db
+    .select({
+      sections: products.sections,
+      activityId: transactions.activityId,
+      revenue: sql<number>`coalesce(sum(${transactionItems.unitPriceCents} * ${transactionItems.quantity}), 0)::int`,
+      margin: sql<number>`coalesce(sum((${transactionItems.unitPriceCents} - ${transactionItems.unitCostCents}) * ${transactionItems.quantity}), 0)::int`,
+    })
+    .from(transactionItems)
+    .innerJoin(transactions, eq(transactions.id, transactionItems.transactionId))
+    .innerJoin(products, eq(products.id, transactionItems.productId))
+    .where(
+      and(
+        eq(transactions.type, "sale"),
+        ...periodCond(f, now),
+        ...(f.activityId ? [eq(transactions.activityId, f.activityId)] : []),
+      ),
+    )
+    .groupBy(products.sections, transactions.activityId);
+  const activityIds = [...new Set(rows.map((r) => r.activityId).filter((id): id is string => id !== null))];
+  const shares = await sharesByActivity(activityIds);
+  const totals = new Map<Beneficiary, { revenueCents: number; marginCents: number }>(
+    BENEFICIARIES.map((b) => [b, { revenueCents: 0, marginCents: 0 }]),
+  );
+  for (const r of rows) {
+    const act = r.activityId ? (shares.get(r.activityId) ?? []) : [];
+    for (const [b, v] of attributeLine(Number(r.revenue), r.sections, act)) totals.get(b)!.revenueCents += v;
+    for (const [b, v] of attributeLine(Number(r.margin), r.sections, act)) totals.get(b)!.marginCents += v;
+  }
+  return BENEFICIARIES.map((b) => ({ beneficiary: b, ...totals.get(b)! }));
 }
 
 /** Cartes actives entrant dans la fenêtre d'alerte de péremption (échéance la plus proche d'abord). */
@@ -177,6 +225,7 @@ export async function getDashboard(f: DashboardFilters, now: Date = new Date()) 
   const expiry = by("expiry_to_unit");
   const departures = by("balance_to_unit");
   const expiring = await expiringCards(now, 10);
+  const earnings = await sectionEarnings(f, now);
   return {
     circulation: { totalCents: Number(circ.total), cards: Number(circ.n) },
     cardsSold: { count: by("card_sale").n, engraved: by("engraving").n },
@@ -212,6 +261,21 @@ export async function getDashboard(f: DashboardFilters, now: Date = new Date()) 
     byCategory: byCategory.map((c) => ({ name: c.name, color: c.color, revenueCents: Number(c.revenue) })),
     hours: hours.map((h) => ({ hour: Number(h.hour), sales: Number(h.n), totalCents: Number(h.total) })),
     suspicious: Number(suspicious.n),
+    /**
+     * Gains par section (plan 26) : ventes de produits attribuées ; l'Unité reçoit en plus les recettes des
+     * cartes (vente + gravure, marge = moins le coût d'achat) et l'argent reversé (départs + péremption).
+     */
+    sections: {
+      products: earnings,
+      unitExtras: {
+        revenueCents: by("card_sale").total + by("engraving").total + (0 - departures.total - expiry.total),
+        marginCents:
+          by("card_sale").total +
+          by("engraving").total -
+          Number(by("card_sale").cost) +
+          (0 - departures.total - expiry.total),
+      },
+    },
   };
 }
 

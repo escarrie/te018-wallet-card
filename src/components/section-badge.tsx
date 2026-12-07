@@ -75,3 +75,33 @@ export function SectionBadges({
     </span>
   );
 }
+
+/**
+ * Repère carré d'une activité (plan 26) : couleur de sa section, bandes verticales de chaque couleur si elle en a
+ * plusieurs, ardoise « Unité » si aucune. Décoratif : le nom et les sections sont donnés en texte à côté.
+ */
+export function ActivityMark({ sections, className }: { sections: readonly Section[]; className?: string }) {
+  const list = SECTIONS.filter((s) => sections.includes(s));
+  const single = list.length <= 1 ? (list[0] ?? null) : null;
+  const style: CSSProperties =
+    list.length > 1
+      ? {
+          background: `linear-gradient(90deg, ${list
+            .map((s, i) => `var(${sectionCssVar(s)}) ${(i * 100) / list.length}% ${((i + 1) * 100) / list.length}%`)
+            .join(", ")})`,
+          color: "#FFFFFF",
+        }
+      : sectionStyle(single);
+  return (
+    <span
+      data-testid="section-badge"
+      data-section={list[0] ?? "unit"}
+      data-sections={list.join(" ") || "unit"}
+      className={cn("flex shrink-0 items-center justify-center font-extrabold", className)}
+      style={style}
+      aria-hidden
+    >
+      {list.length > 1 ? "" : sectionBadgeInfo(single).short}
+    </span>
+  );
+}

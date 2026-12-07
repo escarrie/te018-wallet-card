@@ -5,8 +5,18 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { SectionBadges } from "@/components/section-badge";
+import { SectionToggleGroup } from "@/components/section-toggle-group";
 import { ToggleSwitch } from "@/components/toggle-switch";
-import { SECTION_LABELS, SECTIONS, type Section } from "@/lib/domain";
+import { SECTION_LABELS, type Section } from "@/lib/domain";
+import {
+  bpToPercentInput,
+  equalShares,
+  formatShare,
+  FULL_SHARE_BP,
+  parsePercentToBp,
+  type SectionShare,
+} from "@/lib/section-split";
+import { UNIT_LABEL } from "@/lib/sections";
 import { sortProductsForSection } from "@/lib/sections";
 import { formatCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -15,7 +25,8 @@ import { saveActivityAction } from "./actions";
 export interface ActivityFormData {
   id: string | null;
   name: string;
-  section: Section | null;
+  /** Sections et parts (plan 26) ; [] = activité de l'Unité. */
+  sections: SectionShare[];
   startsOn: string | null;
   isOpen: boolean;
   productIds: string[];
@@ -42,7 +53,18 @@ const field =
 export function ActivityForm({ activity, groups }: { activity: ActivityFormData; groups: Group[] }) {
   const router = useRouter();
   const [name, setName] = useState(activity.name);
-  const [section, setSection] = useState<Section | "">(activity.section ?? "");
+  // Parts saisies en % (texte), une ligne par section choisie, dans l'ordre de l'unité.
+  const [shares, setShares] = useState<{ section: Section; input: string }[]>(
+    activity.sections.map((s) => ({ section: s.section, input: bpToPercentInput(s.shareBp) })),
+  );
+  const sections = shares.map((s) => s.section);
+  const parsed = shares.map((s) => ({ section: s.section, shareBp: parsePercentToBp(s.input) }));
+  const invalidShare = parsed.some((s) => s.shareBp === null);
+  const totalBp = parsed.reduce((a, s) => a + (s.shareBp ?? 0), 0);
+  const restBp = FULL_SHARE_BP - totalBp;
+  // Choisir ou retirer une section répartit à nouveau à parts égales.
+  const pickSections = (next: Section[]) =>
+    setShares(equalShares(next).map((s) => ({ section: s.section, input: bpToPercentInput(s.shareBp) })));
   const [startsOn, setStartsOn] = useState(activity.startsOn ?? "");
   const [isOpen, setIsOpen] = useState(activity.isOpen);
   const [selected, setSelected] = useState<string[]>(activity.productIds);
@@ -55,7 +77,7 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
 
   // Activité d'une section : ses produits et les produits « Unité » d'abord (plan 22).
   const flat = groups.flatMap((g) => g.items.map((p) => ({ ...p, groupId: g.id, groupName: g.name })));
-  const sorted = sortProductsForSection(flat, section || null);
+  const sorted = sortProductsForSection(flat, sections);
   const featured = regroup(sorted.featured);
   const others = regroup(sorted.others);
   const toAdd = sorted.featured.filter((p) => p.active && !selected.includes(p.id)).map((p) => p.id);
@@ -106,10 +128,12 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
   function save() {
     setErrors({});
     setError(undefined);
+    if (invalidShare) return setErrors({ sections: "Pourcentage invalide (ex. 50 ou 33,34)." });
+    if (restBp < 0) return setErrors({ sections: "Le total des pourcentages dépasse 100 %." });
     start(async () => {
       const res = await saveActivityAction(activity.id, {
         name,
-        section: section || null,
+        sections: parsed.map((s) => ({ section: s.section, shareBp: s.shareBp ?? 0 })),
         startsOn: startsOn || null,
         isOpen,
         productIds: selected,
@@ -147,32 +171,54 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
           />
           {errors.name && <span className="text-xs font-medium text-danger">{errors.name}</span>}
         </label>
-        <div className="grid grid-cols-2 gap-2.5">
-          <label className="flex flex-col gap-1.5 text-sm font-bold">
-            Section
-            <select
-              value={section}
-              onChange={(e) => setSection(e.target.value as Section | "")}
-              className={cn(field, "px-2.5 text-[15px] font-normal")}
-            >
-              <option value="">Unité (toutes)</option>
-              {[...SECTIONS].reverse().map((s) => (
-                <option key={s} value={s}>
-                  {SECTION_LABELS[s]}
-                </option>
+        <label className="flex flex-col gap-1.5 text-sm font-bold">
+          Date
+          <input
+            type="date"
+            value={startsOn}
+            onChange={(e) => setStartsOn(e.target.value)}
+            className={cn(field, "px-3 text-[15px] font-normal")}
+          />
+        </label>
+        <fieldset className="flex flex-col gap-2" data-testid="activity-sections">
+          <legend className="mb-1.5 text-sm font-bold">Sections</legend>
+          <SectionToggleGroup value={sections} onChange={pickSections} size="sm" />
+          {shares.length === 0 ? (
+            <span className="text-xs text-muted-foreground">Aucune = activité de l&apos;unité (tout lui revient).</span>
+          ) : (
+            <div className="flex flex-col gap-1.5 rounded-[14px] bg-background p-2.5">
+              <span className="text-xs text-muted-foreground">
+                Part de l&apos;argent des produits « Unité » reversée à chaque section :
+              </span>
+              {shares.map((s, i) => (
+                <label key={s.section} className="flex items-center gap-2 text-[15px] font-semibold">
+                  <span className="flex-1">{SECTION_LABELS[s.section]}</span>
+                  <input
+                    inputMode="decimal"
+                    value={s.input}
+                    aria-label={`Part ${SECTION_LABELS[s.section]} (%)`}
+                    onChange={(e) =>
+                      setShares((list) => list.map((x, j) => (j === i ? { ...x, input: e.target.value } : x)))
+                    }
+                    className="h-11 w-[84px] rounded-md border-[1.5px] border-[#CDD2DB] bg-surface px-2.5 text-right font-bold tabular-nums outline-none focus:border-2 focus:border-primary"
+                  />
+                  <span className="w-4 text-muted-foreground">%</span>
+                </label>
               ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm font-bold">
-            Date
-            <input
-              type="date"
-              value={startsOn}
-              onChange={(e) => setStartsOn(e.target.value)}
-              className={cn(field, "px-3 text-[15px] font-normal")}
-            />
-          </label>
-        </div>
+              <div
+                data-testid="unit-rest"
+                className={cn(
+                  "flex items-center justify-between border-t border-border pt-1.5 text-sm font-semibold",
+                  restBp < 0 || invalidShare ? "text-danger" : "text-muted-foreground",
+                )}
+              >
+                <span>{UNIT_LABEL} : reste</span>
+                <span className="tabular-nums">{invalidShare ? "—" : formatShare(restBp)}</span>
+              </div>
+            </div>
+          )}
+          {errors.sections && <span className="text-xs font-medium text-danger">{errors.sections}</span>}
+        </fieldset>
         <div className="flex items-center gap-3">
           <span className="flex flex-1 flex-col gap-0.5">
             <span className="text-[15px] font-bold">Ouverte à la vente</span>
@@ -197,22 +243,24 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
           Le catalogue est vide : ajoutez d&apos;abord des produits.
         </p>
       )}
-      {section && flat.length > 0 && (
+      {sections.length > 0 && flat.length > 0 && (
         <div className="flex flex-col gap-2.5" data-testid="section-products">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[15px] font-bold">Produits {SECTION_LABELS[section]} et Unité</h3>
+            <h3 className="text-[15px] font-bold">
+              Produits {sections.map((x) => SECTION_LABELS[x]).join(", ")} et Unité
+            </h3>
             <button
               type="button"
               onClick={addSectionProducts}
               disabled={toAdd.length === 0}
               className="h-11 rounded-[14px] border-[1.5px] border-primary px-3.5 text-sm font-bold text-primary disabled:border-[#CDD2DB] disabled:text-muted-foreground"
             >
-              Ajouter les produits de la section
+              {sections.length > 1 ? "Ajouter les produits des sections" : "Ajouter les produits de la section"}
             </button>
           </div>
           {featured.length === 0 ? (
             <p className="rounded-lg bg-surface p-3 text-sm text-muted-foreground">
-              Aucun produit lié à cette section ni commun à l&apos;unité.
+              Aucun produit lié à ces sections ni commun à l&apos;unité.
             </p>
           ) : (
             featured.map(renderGroup)
@@ -220,7 +268,7 @@ export function ActivityForm({ activity, groups }: { activity: ActivityFormData;
           {others.length > 0 && <h3 className="mt-2 text-[15px] font-bold">Autres produits</h3>}
         </div>
       )}
-      {(section ? others : groups).map(renderGroup)}
+      {(sections.length ? others : groups).map(renderGroup)}
 
       {error && (
         <p role="alert" className="text-sm font-medium text-danger">

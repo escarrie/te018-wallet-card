@@ -1,12 +1,11 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { clearActivityAction } from "@/app/(app)/activities/actions";
-import { sectionStyle } from "@/components/section-badge";
-import { sectionBadge } from "@/lib/activities";
-import type { Section } from "@/lib/domain";
+import { ActivityMark } from "@/components/section-badge";
+import type { SectionShare } from "@/lib/section-split";
 
 /** Bandeau « Activité en cours · Changer » de l'accueil caisse (maquette Main). */
-export function CurrentActivityPicker({ activity }: { activity: { name: string; section: Section | null } | null }) {
+export function CurrentActivityPicker({ activity }: { activity: { name: string; sections: SectionShare[] } | null }) {
   if (!activity) {
     return (
       <Link
@@ -22,7 +21,6 @@ export function CurrentActivityPicker({ activity }: { activity: { name: string; 
       </Link>
     );
   }
-  const badge = sectionBadge(activity.section);
   return (
     <div className="relative">
       <Link
@@ -30,13 +28,10 @@ export function CurrentActivityPicker({ activity }: { activity: { name: string; 
         data-testid="current-activity"
         className="flex h-14 items-center gap-3 rounded-2xl border-[1.5px] border-[#CDD2DB] bg-surface px-3.5"
       >
-        <span
-          className="flex size-9 items-center justify-center rounded-[10px] text-[11px] font-extrabold"
-          style={sectionStyle(activity.section)}
-          aria-hidden
-        >
-          {badge.short}
-        </span>
+        <ActivityMark
+          sections={activity.sections.map((s) => s.section)}
+          className="size-9 rounded-[10px] text-[11px]"
+        />
         <span className="flex flex-1 flex-col">
           <span className="text-xs text-muted-foreground">Activité en cours</span>
           <span className="text-base font-bold">{activity.name}</span>

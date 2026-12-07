@@ -15,7 +15,8 @@ async function seedProducts() {
 async function insertActivity(name: string, isOpen: boolean) {
   const [a] = await sql<
     { id: string }[]
-  >`INSERT INTO activities (name, section, is_open) VALUES (${name}, 'eclaireurs', ${isOpen}) RETURNING id`;
+  >`INSERT INTO activities (name, is_open) VALUES (${name}, ${isOpen}) RETURNING id`;
+  await sql`INSERT INTO activity_sections (activity_id, section, share_bp) VALUES (${a.id}, 'eclaireurs', 10000)`;
   return a.id;
 }
 
@@ -27,7 +28,7 @@ test.describe("activités", () => {
     await page.getByRole("link", { name: "Créer" }).click();
     const form = page.getByTestId("activity-form");
     await form.getByLabel("Nom de l'activité").fill(name);
-    await form.getByLabel("Section").selectOption({ label: "Éclaireurs" });
+    await form.getByTestId("activity-sections").getByRole("button", { name: "Éclaireurs" }).click();
     await form.getByLabel("Date").fill("2026-12-14");
     await form.getByRole("checkbox", { name: new RegExp(iceTea) }).click();
     await form.getByRole("checkbox", { name: new RegExp(gaufre) }).click();
@@ -37,6 +38,7 @@ test.describe("activités", () => {
     await expect(page).toHaveURL(/\/activities$/);
     const card = page.locator(`[data-testid=activity-card][data-name="${name}"]`);
     await expect(card).toContainText("2 produits");
+    await expect(card).toContainText("Éclaireurs");
     await expect(card).toContainText(iceTea);
     await card.getByRole("button", { name: "Vendre pour cette activité" }).click();
 

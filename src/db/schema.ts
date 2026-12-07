@@ -255,7 +255,6 @@ export const products = pgTable(
 export const activities = pgTable("activities", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
-  section: sectionEnum("section"),
   startsOn: date("starts_on"),
   endsOn: date("ends_on"),
   isOpen: boolean("is_open").notNull().default(false),
@@ -273,6 +272,25 @@ export const activityProducts = pgTable(
       .references(() => products.id),
   },
   (t) => [primaryKey({ columns: [t.activityId, t.productId] })],
+);
+
+/**
+ * Sections d'une activité et leur part de l'argent (plan 26), en points de base (10 000 = 100 %).
+ * Somme ≤ 10 000 (vérifiée par le service) ; le reste revient à l'Unité. Aucune ligne = activité de l'Unité.
+ */
+export const activitySections = pgTable(
+  "activity_sections",
+  {
+    activityId: uuid("activity_id")
+      .notNull()
+      .references(() => activities.id, { onDelete: "cascade" }),
+    section: sectionEnum("section").notNull(),
+    shareBp: integer("share_bp").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.activityId, t.section] }),
+    check("activity_sections_share_range", sql`${t.shareBp} BETWEEN 0 AND 10000`),
+  ],
 );
 
 // ─── Journal des opérations (append-only) ───────────────────────────────────

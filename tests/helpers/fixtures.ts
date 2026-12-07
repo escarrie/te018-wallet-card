@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { db } from "@/db";
-import { activities, activityProducts, categories, products, users } from "@/db/schema";
+import { activities, activityProducts, activitySections, categories, products, users } from "@/db/schema";
 import { seed } from "@/db/seed";
 import { sellCard } from "@/server/services/cards";
 import { resetDb } from "./db";
@@ -58,10 +58,8 @@ export async function makeCatalog() {
       { categoryId: drinks.id, name: "Bière 25 cl", priceCents: 200, costCents: 90 },
     ])
     .returning();
-  const [bar] = await db
-    .insert(activities)
-    .values({ name: "Bar Éclaireurs", section: "eclaireurs", isOpen: true })
-    .returning();
+  const [bar] = await db.insert(activities).values({ name: "Bar Éclaireurs", isOpen: true }).returning();
+  await db.insert(activitySections).values({ activityId: bar.id, section: "eclaireurs", shareBp: 10_000 });
   await db.insert(activityProducts).values([
     { activityId: bar.id, productId: coca.id },
     { activityId: bar.id, productId: gaufre.id },

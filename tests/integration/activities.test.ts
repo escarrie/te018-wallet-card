@@ -22,13 +22,13 @@ describe("activités", () => {
     const { coca, biere, gaufre } = await catalog();
     const pio = await saveActivity(null, {
       name: "Bar Pio",
-      section: "pionniers",
+      sections: [{ section: "pionniers", shareBp: 10_000 }],
       isOpen: true,
       productIds: [biere.id, gaufre.id],
     });
     const ecl = await saveActivity(null, {
       name: "Bar Éclaireurs",
-      section: "eclaireurs",
+      sections: [{ section: "eclaireurs", shareBp: 10_000 }],
       isOpen: true,
       productIds: [coca.id, gaufre.id, coca.id],
     });

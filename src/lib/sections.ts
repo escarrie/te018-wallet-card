@@ -61,16 +61,18 @@ export function matchesSectionFilter(
 }
 
 /**
- * Sélecteur de produits d'une activité : avec une section, ses produits puis les produits « Unité »
- * d'abord (ordre d'origine conservé à l'intérieur de chaque groupe), puis les autres.
+ * Sélecteur de produits d'une activité : avec une ou plusieurs sections (plan 26), les produits de ces sections
+ * puis les produits « Unité » d'abord (ordre d'origine conservé à l'intérieur de chaque groupe), puis les autres.
  */
 export function sortProductsForSection<T extends { sections: readonly Section[] }>(
   items: readonly T[],
-  section: Section | null,
+  section: Section | null | readonly Section[],
 ): { featured: T[]; others: T[] } {
-  if (!section) return { featured: [], others: [...items] };
-  const own = items.filter((p) => p.sections.includes(section));
+  const wanted: readonly Section[] = section === null ? [] : typeof section === "string" ? [section] : section;
+  if (wanted.length === 0) return { featured: [], others: [...items] };
+  const mine = (p: T) => p.sections.some((s) => wanted.includes(s));
+  const own = items.filter(mine);
   const unit = items.filter((p) => p.sections.length === 0);
-  const others = items.filter((p) => p.sections.length > 0 && !p.sections.includes(section));
+  const others = items.filter((p) => p.sections.length > 0 && !mine(p));
   return { featured: [...own, ...unit], others };
 }

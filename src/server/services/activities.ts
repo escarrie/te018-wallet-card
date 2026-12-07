@@ -2,13 +2,25 @@ import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { activities, activityProducts, products } from "@/db/schema";
+import { activities, activityProducts, activitySections, products } from "@/db/schema";
 import { SECTIONS } from "@/lib/domain";
+import { validateShares } from "@/lib/section-split";
 import { DomainError } from "@/server/errors";
 
 export const activityInputSchema = z.object({
   name: z.string().trim().min(1, "Le nom est obligatoire").max(60, "60 caractères maximum"),
-  section: z.enum(SECTIONS).nullable().default(null),
+  /**
+   * Sections de l'activité et leur part de l'argent (plan 26), en points de base. Somme ≤ 10 000 ;
+   * le reste revient à l'Unité. [] = activité de l'Unité.
+   */
+  sections: z
+    .array(z.object({ section: z.enum(SECTIONS), shareBp: z.number().int().min(0).max(10_000) }))
+    .default([])
+    .superRefine((shares, ctx) => {
+      const error = validateShares(shares);
+      if (error) ctx.addIssue({ code: "custom", message: error });
+    })
+    .transform((shares) => [...shares].sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section))),
   startsOn: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Date invalide")
@@ -19,9 +31,9 @@ export const activityInputSchema = z.object({
 });
 export type ActivityInput = z.input<typeof activityInputSchema>;
 
-/** Création / modification d'une activité et de ses produits (prix = catalogue), en une transaction. */
+/** Création / modification d'une activité, de ses sections (parts) et de ses produits (prix = catalogue), en une transaction. */
 export async function saveActivity(id: string | null, input: ActivityInput) {
-  const { productIds, ...data } = activityInputSchema.parse(input);
+  const { productIds, sections, ...data } = activityInputSchema.parse(input);
   const unique = [...new Set(productIds)];
   return db.transaction(async (tx) => {
     if (unique.length) {
@@ -40,6 +52,9 @@ export async function saveActivity(id: string | null, input: ActivityInput) {
       const [row] = await tx.insert(activities).values(data).returning({ id: activities.id });
       activityId = row.id;
     }
+    await tx.delete(activitySections).where(eq(activitySections.activityId, activityId));
+    if (sections.length)
+      await tx.insert(activitySections).values(sections.map((s) => ({ activityId: activityId!, ...s })));
     await tx.delete(activityProducts).where(eq(activityProducts.activityId, activityId));
     if (unique.length)
       await tx.insert(activityProducts).values(unique.map((productId) => ({ activityId: activityId!, productId })));
