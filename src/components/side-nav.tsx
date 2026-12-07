@@ -1,29 +1,12 @@
 "use client";
 
-import { BarChart3, Clock, CreditCard, LogOut, Package, Settings, Store, Tags, WalletCards } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/(auth)/actions";
 import { UnitLogo } from "@/components/brand";
+import { isNavActive, NAV_LINKS } from "@/components/nav-links";
 import { cn } from "@/lib/utils";
-
-export const NAV_LINKS = [
-  { href: "/", label: "Caisse", icon: CreditCard, exact: true },
-  { href: "/cards", label: "Cartes", icon: WalletCards, exact: true },
-  { href: "/activities", label: "Activités", icon: Store },
-  { href: "/products", label: "Produits", icon: Package },
-  { href: "/categories", label: "Catégories", icon: Tags },
-  { href: "/dashboard", label: "Tableau de bord", icon: BarChart3 },
-  { href: "/history", label: "Historique", icon: Clock },
-  { href: "/settings", label: "Paramètres", icon: Settings },
-] as const;
-
-function isActive(pathname: string, href: string, exact?: boolean) {
-  // « Caisse » couvre l'accueil et les écrans d'une carte (fiche, vente…) ; « Cartes » la liste seule.
-  if (href === "/") return pathname === "/" || (pathname.startsWith("/cards/") && pathname !== "/cards");
-  if (exact) return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
 
 /** Navigation latérale : barre d'icônes (76 px) en tablette portrait, complète (220 px) dès 1024 px ; item actif en blanc. */
 export function SideNav({
@@ -55,8 +38,8 @@ export function SideNav({
         </div>
       </div>
       <ul className="flex flex-col gap-1">
-        {NAV_LINKS.map(({ href, label, icon: Icon, ...rest }) => {
-          const active = isActive(pathname, href, "exact" in rest ? rest.exact : false);
+        {NAV_LINKS.map(({ href, label, icon: Icon, exact }) => {
+          const active = isNavActive(pathname, href, exact);
           const badge = badges?.[href];
           return (
             <li key={href}>

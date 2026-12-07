@@ -13,10 +13,12 @@ test.describe("design system & mise en page responsive", () => {
 
   test("navigation et panneau de contexte selon la taille d'écran", async ({ page }, testInfo) => {
     await page.goto("/dev/ui");
-    const nav = page.getByRole("navigation", { name: "Navigation principale" });
+    const nav = page.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true });
     const context = page.getByTestId("context-panel");
     if (testInfo.project.name === "mobile") {
-      await expect(nav).toBeHidden();
+      // Plan 23 : pas de SideNav, mais la barre de navigation du bas.
+      await expect(nav).toHaveCount(1);
+      await expect(nav).toHaveAttribute("data-testid", "bottom-nav");
       await expect(context).toBeHidden();
     } else if (testInfo.project.name === "tablette") {
       // Barre d'icônes : liens présents, libellés masqués visuellement, pas de panneau de contexte.

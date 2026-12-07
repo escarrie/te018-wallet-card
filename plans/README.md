@@ -46,7 +46,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 20 | [Consultation publique du solde (lien NFC sur la carte)](done/20-consultation-publique-solde.md) | 02, 03, 04, 05, 19 — nuance la décision 3 |
 | 21 | [Identité du détenteur : nom et prénom, totem, ou les deux](done/21-identite-totem.md) | 02, 04, 05, 06, 09, 13, 14 |
 | 22 | [Produits liés aux sections et couleurs des sections](done/22-sections-produits-couleurs.md) | 00, 07, 08, 17 |
-| 23 | [Barre de navigation mobile et installation de la web app](todo/23-navigation-mobile-installation.md) | 00, 08, 10 — nuance la décision 9 |
+| 23 | [Barre de navigation mobile et installation de la web app](done/23-navigation-mobile-installation.md) | 00, 08, 10 — nuance la décision 9 |
 | 24 | [Vendre depuis le lien public de la carte (animateur connecté)](todo/24-vente-depuis-lien-public.md) | 12, 13, 20 |
 | 25 | [Gestion du stock des produits (quantités)](todo/25-gestion-stock.md) | 02, 04, 08, 10 |
 | 26 | [Gains par section : produits, activités multi-sections, tableau de bord](todo/26-gains-par-section.md) | 07, 09, 17, 22 — modifie la décision 17 |

@@ -40,7 +40,7 @@ export function AppHeader({
   );
 }
 
-/** En-tête de l'accueil caisse (maquette Main) : logo, « Caisse de l'unité », compte connecté, paramètres. */
+/** En-tête de l'accueil caisse (maquette Main) : logo, « Caisse de l'unité », compte connecté, paramètres (tablette / PC). */
 export function HomeHeader({ username }: { username: string }) {
   return (
     <header className="flex items-center gap-3">
@@ -49,7 +49,8 @@ export function HomeHeader({ username }: { username: string }) {
         <span className="text-[17px] font-bold">Caisse de l&apos;unité</span>
         <span className="text-[13px] text-muted-foreground">Connecté : {username}</span>
       </div>
-      <IconLink href="/settings" label="Paramètres">
+      {/* Mobile : Paramètres est dans « Plus » de la barre du bas (plan 23). */}
+      <IconLink href="/settings" label="Paramètres" className="hidden md:flex">
         <Settings className="size-[22px]" aria-hidden />
       </IconLink>
     </header>
