@@ -63,3 +63,7 @@ Pour chaque plan : implémentation → tests Vitest (`make unittest`) + Playwrig
 - Migrations 0009 (stock), 0010 (activités multi-sections, avec copie des données) et 0011 (fusion) : à appliquer en prod par `make db-migrate`. La 0009 crée un trigger `stock_movements_append_only` (ajouté à la main en dev le 07/12 car la migration avait été appliquée avant son ajout).
 - Un `submit` dans un dialogue Radix (portail) remonte quand même jusqu'au `<form>` React parent : `e.stopPropagation()` (voir `stock-panel.tsx`).
 - Paramètre global `developer_mode` : les tests E2E qui l'activent le remettent à `false` (`afterEach`).
+
+## 07/12/2026 — Section « Iama » (plan 28)
+- Branche `feat/28-section-iama` (non fusionnée) : valeur d'enum `iama` (migration `0012_section_iama`, `ADD VALUE … BEFORE 'staff'`), libellé « Iama », pastille « IAM », couleur `#0E6B6B`.
+- À confirmer : couleur officielle et position dans l'ordre des sections.

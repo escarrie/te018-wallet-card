@@ -78,7 +78,7 @@ test.describe("sections des produits", () => {
     >`INSERT INTO categories (name, color, sort_order) VALUES (${cat}, 'blue', 0) RETURNING id`;
     const name = uniq("Foulard");
     await sql`INSERT INTO products (category_id, name, price_cents, sections)
-      VALUES (${c.id}, ${name}, 800, '{baladins,louveteaux,eclaireurs,pionniers,staff}')`;
+      VALUES (${c.id}, ${name}, 800, '{baladins,louveteaux,eclaireurs,pionniers,iama,staff}')`;
     await page.goto("/products");
     await expect(page.getByText(name, { exact: true }).filter({ visible: true }).first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

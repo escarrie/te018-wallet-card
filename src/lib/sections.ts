@@ -10,6 +10,7 @@ export const SECTION_COLORS: Record<Section, { bg: string; fg: string }> = {
   louveteaux: { bg: "#1E6B3A", fg: "#FFFFFF" },
   eclaireurs: { bg: "#2647B5", fg: "#FFFFFF" },
   pionniers: { bg: "#C8102E", fg: "#FFFFFF" },
+  iama: { bg: "#0E6B6B", fg: "#FFFFFF" },
   staff: { bg: "#5B3AA8", fg: "#FFFFFF" },
 };
 

@@ -19,6 +19,7 @@ describe("activités", () => {
     expect(chipPreview(["a", "b"])).toEqual(["a", "b"]);
     expect(sectionBadge("eclaireurs")).toMatchObject({ short: "ÉCL", bg: "#2647B5", fg: "#FFFFFF" });
     expect(sectionBadge("pionniers")).toMatchObject({ short: "PIO", bg: "#C8102E", fg: "#FFFFFF" });
+    expect(sectionBadge("iama")).toMatchObject({ short: "IAM", label: "Iama", bg: "#0E6B6B", fg: "#FFFFFF" });
     expect(sectionBadge(null).label).toBe("Unité");
   });
 });

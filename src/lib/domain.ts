@@ -18,13 +18,14 @@ export const BLOCK_REASON_LABELS: Record<BlockReason, string> = {
 export const STOCK_MOVEMENT_REASONS = ["sale", "restock", "correction", "merge"] as const;
 export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
 
-export const SECTIONS = ["baladins", "louveteaux", "eclaireurs", "pionniers", "staff"] as const;
+export const SECTIONS = ["baladins", "louveteaux", "eclaireurs", "pionniers", "iama", "staff"] as const;
 export type Section = (typeof SECTIONS)[number];
 export const SECTION_LABELS: Record<Section, string> = {
   baladins: "Baladins",
   louveteaux: "Louveteaux",
   eclaireurs: "Éclaireurs",
   pionniers: "Pionniers",
+  iama: "Iama",
   staff: "Staff d'Unité",
 };
 /** « Éclaireurs, Pionniers » (ordre des sections de l'unité) ; chaîne vide si aucune. */
@@ -46,6 +47,7 @@ export const SECTION_SHORT: Record<Section, string> = {
   louveteaux: "LOU",
   eclaireurs: "ÉCL",
   pionniers: "PIO",
+  iama: "IAM",
   staff: "STA",
 };
 

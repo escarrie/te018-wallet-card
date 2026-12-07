@@ -51,6 +51,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 25 | [Gestion du stock des produits (quantités)](done/25-gestion-stock.md) | 02, 04, 08, 10 |
 | 26 | [Gains par section : produits, activités multi-sections, tableau de bord](done/26-gains-par-section.md) | 07, 09, 17, 22 — modifie la décision 17 |
 | 27 | [Mode développeur et fusion de produits](done/27-mode-developpeur-fusion-produits.md) | 08, 25, 26 |
+| 28 | [Section « Iama »](done/28-section-iama.md) | 17, 22, 26 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
@@ -130,3 +131,4 @@ Gabarit commun : SideNav 220 px + panneau de contexte 380 px (`ContextPanel`) + 
 20. **Stock des produits** (demande du 07/12/2026) — quantités seulement, suivi facultatif par produit, décrément atomique à la vente, journal `stock_movements` en ajout seul (plan 25).
 21. **Gains par section** (demande du 07/12/2026) — l'argent d'une vente revient aux sections du produit, sinon aux sections de l'activité selon leurs pourcentages (le reste à l'Unité), sinon à l'Unité. Calculé à la lecture, ventes passées comprises, sans toucher au journal. Une activité peut avoir plusieurs sections. Modifie la décision 17 : la section d'un produit a désormais un effet sur les rapports (toujours pas sur la vente) (plan 26).
 22. **Mode développeur** (demande du 07/12/2026) — paramètre global qui ouvre des options avancées, dont la fusion de produits (sans réécrire le journal : `products.merged_into_id`) (plan 27).
+23. **Section « Iama »** (demande du 07/12/2026) — sixième section de l'unité, entre Pionniers et Staff d'Unité : pastille « IAM », couleur pleine sarcelle `#0E6B6B` (texte blanc, contraste AA). Disponible partout où une section se choisit (membres, produits, activités, gains par section) (plan 28).

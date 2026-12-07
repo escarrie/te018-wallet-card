@@ -50,6 +50,7 @@
   --section-louveteaux: #1e6b3a;
   --section-eclaireurs: #2647b5;
   --section-pionniers: #c8102e;
+  --section-iama: #0e6b6b;
   --section-staff: #5b3aa8;
   --radius: 16px;
 }
@@ -97,6 +98,7 @@
   --color-section-louveteaux: var(--section-louveteaux);
   --color-section-eclaireurs: var(--section-eclaireurs);
   --color-section-pionniers: var(--section-pionniers);
+  --color-section-iama: var(--section-iama);
   --color-section-staff: var(--section-staff);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;

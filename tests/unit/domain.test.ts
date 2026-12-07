@@ -52,6 +52,7 @@ describe("sections multiples", async () => {
   const { formatSections, toggleSection } = await import("@/lib/domain");
   it("formate dans l'ordre de l'unité", () => {
     expect(formatSections(["pionniers", "baladins"])).toBe("Baladins, Pionniers");
+    expect(formatSections(["staff", "iama", "pionniers"])).toBe("Pionniers, Iama, Staff d'Unité");
     expect(formatSections([])).toBe("");
     expect(formatSections(null)).toBe("");
   });
