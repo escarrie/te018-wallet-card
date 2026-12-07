@@ -61,11 +61,12 @@ test.describe("historique et tableau de bord", () => {
     expect(body.charCodeAt(0)).toBe(0xfeff);
     const lines = body.slice(1).trim().split("\r\n");
     expect(lines[0]).toBe(
-      "Date;Heure;Type;Carte;Détenteur;Détail;Activité;Utilisateur;Montant (EUR);Solde après (EUR);Suspecte",
+      "Date;Heure;Activité;Type;Carte;Détenteur;Produit;Quantité;Détail;Montant produit (EUR);Montant total (EUR);Solde carte après (EUR);Stock après",
     );
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain(";Recharge;");
     expect(lines[1]).toContain(";10,50;10,50;");
+    expect(lines[1].split(";")).toHaveLength(13);
   });
 
   test("tableau de bord : indicateurs, filtre d'activité, vérification des soldes", async ({ page }) => {

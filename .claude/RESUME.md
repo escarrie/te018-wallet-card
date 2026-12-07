@@ -65,5 +65,9 @@ Pour chaque plan : implémentation → tests Vitest (`make unittest`) + Playwrig
 - Paramètre global `developer_mode` : les tests E2E qui l'activent le remettent à `false` (`afterEach`).
 
 ## 07/12/2026 — Section « Iama » (plan 28)
-- Branche `feat/28-section-iama` (non fusionnée) : valeur d'enum `iama` (migration `0012_section_iama`, `ADD VALUE … BEFORE 'staff'`), libellé « Iama », pastille « IAM », couleur `#0E6B6B`.
+- Fusionnée dans `main` : valeur d'enum `iama` (migration `0012_section_iama`, `ADD VALUE … BEFORE 'staff'`), libellé « Iama », pastille « IAM », couleur `#0E6B6B`. Migration 0012 à appliquer en prod (`make db-migrate`).
 - À confirmer : couleur officielle et position dans l'ordre des sections.
+
+## 07/12/2026 — Export CSV par produit (plan 29)
+- Fusionné dans `main` : `src/lib/history-export.ts` (`exportRows`, `EXPORT_HEADER`), `iterateHistoryExport` (articles + `stock_movements.quantity_after`), route `/api/history/export`.
+- Si la base de test porte une migration d'une autre branche (ex. 0012 Iama), `backup.test.ts` échoue : `make init-test-db`.

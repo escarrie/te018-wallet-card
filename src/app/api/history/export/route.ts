@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import { formatDate, formatTime } from "@/lib/dates";
-import { CSV_BOM, csvAmount, csvLine, parseHistoryFilters } from "@/lib/history";
-import { transactionLabel } from "@/lib/transaction-label";
-import { TRANSACTION_STYLES } from "@/lib/transaction-display";
+import { CSV_BOM, csvLine, parseHistoryFilters } from "@/lib/history";
+import { EXPORT_HEADER, exportRows } from "@/lib/history-export";
 import { CredentialsChangeRequiredError, requireAdmin, UnauthorizedError } from "@/server/auth";
-import { iterateHistory } from "@/server/queries/history";
-import { memberFullName } from "@/lib/member";
+import { iterateHistoryExport } from "@/server/queries/history";
 
-/** Export CSV de l'historique (mêmes filtres que l'écran) : `;`, montants `1,50`, BOM UTF-8 — Excel FR / LibreOffice. */
+/** Export CSV de l'historique (mêmes filtres que l'écran, une ligne par produit vendu) : `;`, montants `1,50`, BOM UTF-8 — Excel FR / LibreOffice. */
 export async function GET(req: Request) {
   try {
     await requireAdmin();
@@ -21,42 +18,9 @@ export async function GET(req: Request) {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       try {
-        controller.enqueue(
-          encoder.encode(
-            CSV_BOM +
-              csvLine([
-                "Date",
-                "Heure",
-                "Type",
-                "Carte",
-                "Détenteur",
-                "Détail",
-                "Activité",
-                "Utilisateur",
-                "Montant (EUR)",
-                "Solde après (EUR)",
-                "Suspecte",
-              ]),
-          ),
-        );
-        for await (const r of iterateHistory({ ...filters, cursor: undefined })) {
-          controller.enqueue(
-            encoder.encode(
-              csvLine([
-                formatDate(r.createdAt),
-                formatTime(r.createdAt, true),
-                TRANSACTION_STYLES[r.type].category,
-                r.cardNumber ? `#${String(r.cardNumber).padStart(3, "0")}` : "",
-                memberFullName(r) ?? "",
-                transactionLabel(r),
-                r.activityName ?? "",
-                r.username ?? "automatique",
-                csvAmount(r.amountCents),
-                r.balanceAfterCents === null ? "" : csvAmount(r.balanceAfterCents),
-                r.suspicious ? "oui" : "",
-              ]),
-            ),
-          );
+        controller.enqueue(encoder.encode(CSV_BOM + csvLine([...EXPORT_HEADER])));
+        for await (const t of iterateHistoryExport({ ...filters, cursor: undefined })) {
+          controller.enqueue(encoder.encode(exportRows(t).map(csvLine).join("")));
         }
         controller.close();
       } catch (err) {

@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { activities, cards, members, transactionItems, transactions, users } from "@/db/schema";
+import { activities, cards, members, stockMovements, transactionItems, transactions, users } from "@/db/schema";
 import { parseCardNumber } from "@/lib/card-number";
 import { decodeCursor, encodeCursor, type HistoryFilters, periodRange } from "@/lib/history";
 import { typesForCategory } from "@/lib/transaction-display";
@@ -105,12 +105,37 @@ export async function listHistory(f: HistoryFilters, opts: { limit?: number; now
 
 export type HistoryRow = Awaited<ReturnType<typeof listHistory>>["rows"][number];
 
-/** Toutes les lignes filtrées, par lots (export CSV en streaming). */
-export async function* iterateHistory(f: HistoryFilters, batch = 500, now: Date = new Date()) {
+/**
+ * Export CSV (plan 29) : toutes les lignes filtrées, par lots, avec le détail des produits vendus
+ * (prix unitaire snapshot, stock restant après la vente si le produit était suivi).
+ */
+export async function* iterateHistoryExport(f: HistoryFilters, batch = 500, now: Date = new Date()) {
   let cursor: string | undefined;
   for (;;) {
     const page = await listHistory({ ...f, cursor }, { limit: batch, now });
-    yield* page.rows;
+    const saleIds = page.rows.filter((r) => r.type === "sale").map((r) => r.id);
+    const items = saleIds.length
+      ? await db
+          .select({
+            transactionId: transactionItems.transactionId,
+            productName: transactionItems.productName,
+            quantity: transactionItems.quantity,
+            unitPriceCents: transactionItems.unitPriceCents,
+            stockAfter: stockMovements.quantityAfter,
+          })
+          .from(transactionItems)
+          .leftJoin(
+            stockMovements,
+            and(
+              eq(stockMovements.transactionId, transactionItems.transactionId),
+              eq(stockMovements.productId, transactionItems.productId),
+              eq(stockMovements.reason, "sale"),
+            ),
+          )
+          .where(inArray(transactionItems.transactionId, saleIds))
+          .orderBy(transactionItems.transactionId, transactionItems.productName)
+      : [];
+    for (const r of page.rows) yield { ...r, items: items.filter((i) => i.transactionId === r.id) };
     if (!page.nextCursor) return;
     cursor = page.nextCursor;
   }
