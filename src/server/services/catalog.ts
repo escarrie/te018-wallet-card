@@ -2,7 +2,7 @@ import "server-only";
 import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, type Tx } from "@/db";
-import { activityProducts, categories, products, transactionItems } from "@/db/schema";
+import { activityProducts, categories, products, stockMovements, transactionItems } from "@/db/schema";
 import { CATEGORY_COLOR_KEYS } from "@/lib/catalog";
 import { SECTIONS } from "@/lib/domain";
 import { normalizeSections } from "@/lib/sections";
@@ -72,6 +72,11 @@ export const productInputSchema = z.object({
   sections: z.array(z.enum(SECTIONS)).transform(normalizeSections).optional(),
   /** Activités où le produit est vendu (undefined = inchangé). */
   activityIds: z.array(z.string().uuid()).optional(),
+  /**
+   * Stock initial (plan 25), **à la création seulement** : null / absent = stock non suivi.
+   * Ensuite, le stock ne change que par une vente, un réassort ou un inventaire (`services/stock.ts`).
+   */
+  initialStock: z.number().int().min(0).max(100_000).nullable().optional(),
 });
 export type ProductInput = z.input<typeof productInputSchema>;
 
@@ -90,18 +95,34 @@ async function assertCategory(tx: Tx, id: string) {
   if (!cat) throw new DomainError("CATEGORY_NOT_FOUND");
 }
 
-export async function createProduct(input: ProductInput) {
-  const { activityIds, ...data } = productInputSchema.parse(input);
+export async function createProduct(input: ProductInput, userId: string | null = null) {
+  const { activityIds, initialStock, ...data } = productInputSchema.parse(input);
   return db.transaction(async (tx) => {
     await assertCategory(tx, data.categoryId);
-    const [row] = await tx.insert(products).values(data).returning();
+    const stockQuantity = initialStock ?? null;
+    const [row] = await tx
+      .insert(products)
+      .values({ ...data, stockQuantity })
+      .returning();
+    if (stockQuantity) {
+      await tx.insert(stockMovements).values({
+        productId: row.id,
+        delta: stockQuantity,
+        reason: "correction",
+        quantityAfter: stockQuantity,
+        userId,
+        note: "Stock initial",
+      });
+    }
     await setProductActivities(tx, row.id, activityIds);
     return row;
   });
 }
 
 export async function updateProduct(id: string, input: ProductInput) {
-  const { activityIds, ...data } = productInputSchema.parse(input);
+  // `initialStock` est ignoré : la modification d'un produit ne touche jamais au stock.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { activityIds, initialStock, ...data } = productInputSchema.parse(input);
   return db.transaction(async (tx) => {
     await assertCategory(tx, data.categoryId);
     const [row] = await tx.update(products).set(data).where(eq(products.id, id)).returning();
@@ -130,6 +151,13 @@ export async function hasBeenSold(productId: string): Promise<boolean> {
 /** Suppression définitive uniquement si le produit n'a jamais été vendu. */
 export async function deleteProduct(id: string) {
   if (await hasBeenSold(id)) throw new DomainError("PRODUCT_ALREADY_SOLD");
+  // Le journal des mouvements de stock (plan 25) est en ajout seul : un produit qui en a ne se supprime plus.
+  const [moved] = await db
+    .select({ id: stockMovements.id })
+    .from(stockMovements)
+    .where(eq(stockMovements.productId, id))
+    .limit(1);
+  if (moved) throw new DomainError("PRODUCT_HAS_STOCK_HISTORY");
   await db.transaction(async (tx) => {
     await tx.delete(activityProducts).where(eq(activityProducts.productId, id));
     const deleted = await tx.delete(products).where(eq(products.id, id)).returning({ id: products.id });

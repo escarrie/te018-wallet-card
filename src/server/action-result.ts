@@ -18,7 +18,8 @@ export async function adminAction<T>(fn: (userId: string) => Promise<T>): Promis
     const data = await fn(session.user.id);
     return { ok: true, data } as ActionResult<T>;
   } catch (err) {
-    if (err instanceof DomainError) return { ok: false, error: domainErrorMessage(err.code) };
+    // Le message de l'erreur vaut celui du code, sauf précision métier (ex. nom du produit épuisé).
+    if (err instanceof DomainError) return { ok: false, error: err.message || domainErrorMessage(err.code) };
     if (err instanceof ZodError) {
       const fieldErrors: Record<string, string> = {};
       for (const issue of err.issues) {

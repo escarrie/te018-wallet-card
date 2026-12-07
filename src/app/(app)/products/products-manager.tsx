@@ -7,6 +7,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
 import { ProductThumb } from "@/components/product-thumb";
+import { StockPill } from "@/components/stock-pill";
 import { SectionBadges, sectionStyle } from "@/components/section-badge";
 import { EmptyState } from "@/components/states";
 import { ToggleSwitch } from "@/components/toggle-switch";
@@ -20,6 +21,7 @@ import {
   productSectionFilterLabel,
 } from "@/lib/sections";
 import { marginLabel } from "@/lib/product-display";
+import { stockLevel } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 import { toggleProductAction } from "./actions";
 import { ProductForm, type ProductFormData } from "./product-form";
@@ -31,21 +33,26 @@ export interface ProductItem extends ProductFormData {
   activityNames: string[];
 }
 
-type Filter = { kind: "all" } | { kind: "inactive" } | { kind: "category"; id: string };
+type Filter = { kind: "all" } | { kind: "inactive" } | { kind: "lowStock" } | { kind: "category"; id: string };
 
 /** Écran Produits : liste filtrable (catégorie, inactifs, recherche) ; panneau d'édition sur PC (maquette ProduitsDesk). */
 export function ProductsManager({
   products,
   categories,
   activities,
+  lowStockThreshold,
+  initialLowStock = false,
 }: {
   products: ProductItem[];
   categories: { id: string; name: string; color: string | null }[];
   activities: { id: string; name: string }[];
+  lowStockThreshold: number;
+  /** Ouvre la liste filtrée sur « Stock bas » (lien du tableau de bord, `?stock=low`). */
+  initialLowStock?: boolean;
 }) {
   const router = useRouter();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const [filter, setFilter] = useState<Filter>({ kind: "all" });
+  const [filter, setFilter] = useState<Filter>(initialLowStock ? { kind: "lowStock" } : { kind: "all" });
   const [sectionFilter, setSectionFilter] = useState<ProductSectionFilter>("all");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | "new" | null>(null);
@@ -57,6 +64,8 @@ export function ProductsManager({
   const q = query.trim().toLocaleLowerCase("fr-BE");
   const visible = optimistic.filter((p) => {
     if (filter.kind === "inactive" && p.active) return false;
+    if (filter.kind === "lowStock" && !["low", "out"].includes(stockLevel(p.stockQuantity, lowStockThreshold)))
+      return false;
     if (filter.kind === "category" && p.categoryId !== filter.id) return false;
     if (!matchesSectionFilter(p.sections, sectionFilter)) return false;
     return !q || p.name.toLocaleLowerCase("fr-BE").includes(q);
@@ -82,6 +91,12 @@ export function ProductsManager({
       pick: () => setFilter({ kind: "category", id: c.id }),
     })),
     { key: "inactive", label: "Inactifs", on: filter.kind === "inactive", pick: () => setFilter({ kind: "inactive" }) },
+    {
+      key: "lowStock",
+      label: "Stock bas",
+      on: filter.kind === "lowStock",
+      pick: () => setFilter({ kind: "lowStock" }),
+    },
   ];
 
   const selected: ProductFormData | null =
@@ -97,6 +112,7 @@ export function ProductsManager({
           activityIds: [],
           sections: sectionFilter === "all" || sectionFilter === "unit" ? [] : [sectionFilter],
           sold: false,
+          stockQuantity: null,
         }
       : (optimistic.find((p) => p.id === selectedId) ?? optimistic[0] ?? null);
 
@@ -225,6 +241,7 @@ export function ProductsManager({
                 <Link href={`/products/${p.id}`} className="flex min-w-0 flex-1 flex-col gap-[3px]">
                   <span className="truncate text-[15px] font-bold">{p.name}</span>
                   <SectionBadges sections={p.sections} size="xs" />
+                  <StockPill quantity={p.stockQuantity} threshold={lowStockThreshold} />
                   <span className="text-xs text-muted-foreground">
                     {p.categoryName} · achat {formatCents(p.costCents)}
                   </span>
@@ -315,6 +332,7 @@ export function ProductsManager({
                             </button>
                             <span className="text-xs text-muted-foreground">{p.categoryName}</span>
                             <SectionBadges sections={p.sections} size="xs" showUnit className="mt-1" />
+                            <StockPill quantity={p.stockQuantity} threshold={lowStockThreshold} className="mt-1" />
                           </div>
                         </div>
                       </td>
@@ -358,6 +376,7 @@ export function ProductsManager({
                 categories={categories}
                 activities={activities}
                 variant="panel"
+                lowStockThreshold={lowStockThreshold}
                 onSaved={(id) => setSelectedId(id)}
               />
             </aside>

@@ -19,7 +19,14 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
-import { BLOCK_REASONS, CARD_STATUSES, PAYMENT_METHODS, SECTIONS, TRANSACTION_TYPES } from "../lib/domain";
+import {
+  BLOCK_REASONS,
+  CARD_STATUSES,
+  PAYMENT_METHODS,
+  SECTIONS,
+  STOCK_MOVEMENT_REASONS,
+  TRANSACTION_TYPES,
+} from "../lib/domain";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -100,6 +107,7 @@ export const blockReasonEnum = pgEnum("block_reason", BLOCK_REASONS);
 export const sectionEnum = pgEnum("section", SECTIONS);
 export const transactionTypeEnum = pgEnum("transaction_type", TRANSACTION_TYPES);
 export const paymentMethodEnum = pgEnum("payment_method", PAYMENT_METHODS);
+export const stockMovementReasonEnum = pgEnum("stock_movement_reason", STOCK_MOVEMENT_REASONS);
 export const assignmentEndReasonEnum = pgEnum("assignment_end_reason", ["returned", "left", "lost", "expired"]);
 
 const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -228,6 +236,8 @@ export const products = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::section[]`),
+    /** Stock en quantité (plan 25) : null = non suivi (vente illimitée). Cache de `stock_movements`. */
+    stockQuantity: integer("stock_quantity"),
     active: boolean("active").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt,
@@ -235,6 +245,7 @@ export const products = pgTable(
   (t) => [
     check("products_cost_non_negative", sql`${t.costCents} >= 0`),
     check("products_price_non_negative", sql`${t.priceCents} >= 0`),
+    check("products_stock_non_negative", sql`${t.stockQuantity} >= 0`),
     index("products_category_idx").on(t.categoryId),
   ],
 );
@@ -330,6 +341,32 @@ export const transactionItems = pgTable(
     check("transaction_items_quantity_positive", sql`${t.quantity} > 0`),
     index("transaction_items_tx_idx").on(t.transactionId),
     index("transaction_items_product_idx").on(t.productId),
+  ],
+);
+
+/**
+ * Journal des mouvements de stock (plan 25), en ajout seul comme `transactions` : jamais d'UPDATE ni de DELETE.
+ * `products.stock_quantity` = somme des `delta` du produit.
+ */
+export const stockMovements = pgTable(
+  "stock_movements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productId: uuid("product_id")
+      .notNull()
+      .references(() => products.id),
+    delta: integer("delta").notNull(),
+    reason: stockMovementReasonEnum("reason").notNull(),
+    quantityAfter: integer("quantity_after").notNull(),
+    transactionId: uuid("transaction_id").references(() => transactions.id),
+    userId: text("user_id").references(() => users.id),
+    note: text("note"),
+    createdAt,
+  },
+  (t) => [
+    check("stock_movements_delta_non_zero", sql`${t.delta} <> 0`),
+    check("stock_movements_after_non_negative", sql`${t.quantityAfter} >= 0`),
+    index("stock_movements_product_created_idx").on(t.productId, t.createdAt),
   ],
 );
 

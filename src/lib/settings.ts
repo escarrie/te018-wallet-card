@@ -11,6 +11,8 @@ export const settingsSchema = z.object({
   expiry_alert_months: z.number().int().min(0).max(24),
   dormant_months: z.number().int().min(1).max(120),
   suspicious_window_seconds: z.number().int().min(0).max(3600),
+  /** Alerte « stock bas » (plan 25) : quantité à partir de laquelle un produit suivi est signalé ; 0 = désactivée. */
+  low_stock_threshold: z.number().int().min(0).max(10_000),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -25,4 +27,5 @@ export const SETTINGS_DEFAULTS: Settings = {
   expiry_alert_months: 2,
   dormant_months: 12,
   suspicious_window_seconds: 10,
+  low_stock_threshold: 5,
 };

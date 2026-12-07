@@ -35,6 +35,7 @@ export default async function SellPage({ params, searchParams }: PageProps<"/car
         imageUrl: r.product.imageUrl,
         categoryId: r.category.id,
         categoryColor: r.category.color,
+        stockQuantity: r.product.stockQuantity,
       }))}
     />
   );

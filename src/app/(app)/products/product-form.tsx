@@ -12,6 +12,7 @@ import { parseEuroToCents } from "@/lib/money";
 import { centsToInput, marginLabel } from "@/lib/product-display";
 import { cn } from "@/lib/utils";
 import { deleteProductAction, saveProductAction, toggleProductAction } from "./actions";
+import { StockPanel } from "./stock-panel";
 
 export interface ProductFormData {
   id: string | null;
@@ -26,6 +27,8 @@ export interface ProductFormData {
   sections: Section[];
   sold: boolean;
   categoryColor?: string | null;
+  /** Stock (plan 25) : null = non suivi. */
+  stockQuantity: number | null;
 }
 
 /**
@@ -38,8 +41,10 @@ export function ProductForm({
   activities,
   variant = "page",
   onSaved,
+  lowStockThreshold,
 }: {
   product: ProductFormData;
+  lowStockThreshold: number;
   categories: { id: string; name: string; color: string | null }[];
   activities: { id: string; name: string }[];
   variant?: "page" | "panel";
@@ -53,6 +58,8 @@ export function ProductForm({
   const [active, setActive] = useState(product.active);
   const [activityIds, setActivityIds] = useState(product.activityIds);
   const [sections, setSections] = useState<Section[]>(product.sections);
+  const [trackStock, setTrackStock] = useState(false);
+  const [initialStock, setInitialStock] = useState("");
   const [preview, setPreview] = useState<string | null>(product.imageUrl);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string>();
@@ -78,6 +85,8 @@ export function ProductForm({
     fd.set("sectionsSubmitted", "1");
     fd.delete("sections");
     for (const s of sections) fd.append("sections", s);
+    if (isNew && trackStock) fd.set("initialStock", initialStock || "0");
+    else fd.delete("initialStock");
     start(async () => {
       const res = await saveProductAction(product.id, fd);
       if (!res.ok) {
@@ -245,6 +254,48 @@ export function ProductForm({
         </div>
         <ToggleSwitch checked={active} onChange={setActive} label="Disponible à la vente" />
       </div>
+
+      {isNew ? (
+        <div
+          data-testid="stock-new"
+          className={cn(
+            "flex flex-col gap-3 border border-border bg-surface",
+            panel ? "rounded-md p-3" : "rounded-2xl px-4 py-3.5",
+          )}
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="flex flex-1 flex-col gap-0.5">
+              <span className="text-[15px] font-bold">Suivre le stock</span>
+              <span className="text-[13px] text-muted-foreground">Sinon, la vente est illimitée.</span>
+            </div>
+            <ToggleSwitch checked={trackStock} onChange={setTrackStock} label="Suivre le stock" />
+          </div>
+          {trackStock && (
+            <label className={label}>
+              Quantité en stock
+              <input
+                name="initialStock"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="0"
+                value={initialStock}
+                onChange={(e) => setInitialStock(e.target.value.replace(/\D/g, ""))}
+                className={cn(input, "font-semibold tabular-nums")}
+                aria-invalid={Boolean(errors.initialStock)}
+              />
+              {errors.initialStock && <span className="text-xs font-medium text-danger">{errors.initialStock}</span>}
+            </label>
+          )}
+        </div>
+      ) : (
+        <StockPanel
+          productId={product.id!}
+          productName={product.name}
+          quantity={product.stockQuantity}
+          threshold={lowStockThreshold}
+          compact={panel}
+        />
+      )}
 
       <fieldset className="flex flex-col gap-1.5" data-testid="product-sections">
         <legend className="mb-1.5 text-[13px] font-bold">Sections</legend>

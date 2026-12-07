@@ -9,6 +9,7 @@ import { SuccessAction, SuccessScreen, SuccessSecondaryAction } from "@/componen
 import { formatCardNumber } from "@/components/wood-card";
 import { useIsOnline } from "@/hooks/use-online-status";
 import { formatCents } from "@/lib/money";
+import { canAddToCart } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 import { uuidv4 } from "@/lib/uuid";
 import { sellAction } from "../actions";
@@ -20,6 +21,8 @@ export interface SaleProduct {
   imageUrl: string | null;
   categoryId: string;
   categoryColor: string | null;
+  /** Stock restant (plan 25) ; null = non suivi. */
+  stockQuantity: number | null;
 }
 
 const AUTO_RETURN_MS = 6000;
@@ -61,8 +64,11 @@ export function SaleScreen({
   const visible = cat === "all" ? products : products.filter((p) => p.categoryId === cat);
   const name = card.shortName ?? formatCardNumber(card.number);
 
+  const stockOf = (id: string) => products.find((p) => p.id === id)?.stockQuantity ?? null;
   const add = (id: string, d: number) =>
     setQty((q) => {
+      // Plan 25 : on ne dépasse pas le stock restant d'un produit suivi.
+      if (d > 0 && !canAddToCart(stockOf(id), q[id] ?? 0)) return q;
       const next = { ...q, [id]: Math.max(0, (q[id] ?? 0) + d) };
       if (!next[id]) delete next[id];
       return next;
@@ -189,15 +195,19 @@ export function SaleScreen({
             <div className="grid grid-cols-3 gap-2 md:grid-cols-4 lg:gap-3 xl:grid-cols-5">
               {visible.map((p) => {
                 const n = qty[p.id] ?? 0;
+                const soldOut = p.stockQuantity !== null && p.stockQuantity <= 0;
+                const maxed = !canAddToCart(p.stockQuantity, n);
                 return (
                   <div key={p.id} className="relative" data-testid="sale-product" data-name={p.name}>
                     <button
                       type="button"
                       onClick={() => add(p.id, 1)}
-                      aria-label={`Ajouter ${p.name}`}
+                      disabled={maxed}
+                      aria-label={soldOut ? `${p.name} (épuisé)` : `Ajouter ${p.name}`}
                       className={cn(
                         "flex w-full flex-col gap-1.5 rounded-[18px] bg-surface p-1.5 pb-2.5 text-left lg:gap-2 lg:rounded-[20px] lg:p-2 lg:pb-3.5",
                         n > 0 ? "border-2 border-primary" : "border border-border",
+                        soldOut && "opacity-50",
                       )}
                     >
                       <ProductThumb
@@ -213,6 +223,17 @@ export function SaleScreen({
                       <span className="px-0.5 text-base font-bold text-primary-strong tabular-nums lg:text-xl lg:font-extrabold">
                         {formatCents(p.priceCents)}
                       </span>
+                      {p.stockQuantity !== null && (
+                        <span
+                          data-testid="sale-stock"
+                          className={cn(
+                            "px-0.5 text-[11px] font-semibold tabular-nums lg:text-xs",
+                            soldOut ? "text-danger" : "text-muted-foreground",
+                          )}
+                        >
+                          {soldOut ? "Épuisé" : `Reste ${p.stockQuantity - n}`}
+                        </span>
+                      )}
                     </button>
                     {n > 0 && (
                       <>
@@ -280,8 +301,9 @@ export function SaleScreen({
               <button
                 type="button"
                 onClick={() => add(l.id, 1)}
+                disabled={!canAddToCart(l.stockQuantity, l.quantity)}
                 aria-label={`Ajouter un ${l.name}`}
-                className="size-11 rounded-md bg-primary-soft text-[22px] font-bold text-primary-strong"
+                className="size-11 rounded-md bg-primary-soft text-[22px] font-bold text-primary-strong disabled:opacity-40"
               >
                 +
               </button>

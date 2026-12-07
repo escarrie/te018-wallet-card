@@ -6,6 +6,7 @@ import { DomainError } from "@/server/errors";
 import { debitCard } from "./cards-common";
 import { type OperationContext, runOperation } from "./operation";
 import { getSettings } from "./settings";
+import { recordSaleMovements, reserveStock } from "./stock";
 
 const sellSchema = z.object({
   cardId: z.string().uuid(),
@@ -24,7 +25,8 @@ export interface SaleResult extends Record<string, unknown> {
 
 /**
  * Vente de produits : prix et coûts RECALCULÉS côté serveur (snapshot dans transaction_items),
- * débit atomique, drapeau `suspicious` si la carte a déjà été débitée dans la fenêtre configurée.
+
+ * décrément du stock des produits suivis (plan 25), débit atomique, drapeau `suspicious` si la carte a déjà été débitée dans la fenêtre configurée.
  */
 export async function sell(input: z.input<typeof sellSchema>, ctx: OperationContext) {
   const data = sellSchema.parse(input);
@@ -64,6 +66,17 @@ export async function sell(input: z.input<typeof sellSchema>, ctx: OperationCont
     const totalCents = lines.reduce((sum, l) => sum + l.unitPriceCents * l.quantity, 0);
     if (totalCents <= 0) throw new DomainError("INVALID_AMOUNT");
 
+    // Stock (plan 25) : décrément atomique des produits suivis, avant le débit (même transaction SQL).
+    const reservations = await reserveStock(
+      tx,
+      rows.map((p) => ({
+        productId: p.id,
+        productName: p.name,
+        quantity: quantities.get(p.id)!,
+        stockQuantity: p.stockQuantity,
+      })),
+    );
+
     const { suspicious_window_seconds: windowSec } = await getSettings(tx);
     const balanceCents = await debitCard(tx, data.cardId, totalCents, now);
 
@@ -99,6 +112,7 @@ export async function sell(input: z.input<typeof sellSchema>, ctx: OperationCont
       })
       .returning({ id: transactions.id });
     await tx.insert(transactionItems).values(lines.map((l) => ({ ...l, transactionId: t.id })));
+    await recordSaleMovements(tx, reservations, t.id, ctx.userId);
 
     return {
       cardId: data.cardId,

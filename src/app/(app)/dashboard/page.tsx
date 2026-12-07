@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { requireAdminPage } from "@/server/auth";
 import { listActivitiesBrief } from "@/server/queries/catalog";
 import { getDashboard } from "@/server/queries/dashboard";
+import { lowStockProducts } from "@/server/queries/stock";
+import { getSettings } from "@/server/services/settings";
 import { memberFullName, memberShortName } from "@/lib/member";
 
 export const metadata = { title: "Tableau de bord" };
@@ -30,10 +32,13 @@ const sub = "text-[13px] text-muted-foreground";
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   await requireAdminPage();
   const f = parseHistoryFilters(await searchParams, { period: "season" });
-  const [d, activities] = await Promise.all([
+  const [d, activities, settings] = await Promise.all([
     getDashboard({ period: f.period, activityId: f.activity }),
     listActivitiesBrief(),
+    getSettings(),
   ]);
+  // Plan 25 : produits suivis au seuil d'alerte ou en dessous.
+  const lowStock = await lowStockProducts(settings.low_stock_threshold);
   const pct = d.products.itemsRevenueCents
     ? Math.round((d.products.marginCents / d.products.itemsRevenueCents) * 100)
     : 0;
@@ -92,6 +97,24 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
             {d.suspicious} transaction{d.suspicious > 1 ? "s" : ""} suspecte{d.suspicious > 1 ? "s" : ""}
           </b>
           <span className="font-bold text-primary">Voir dans l&apos;historique</span>
+        </Link>
+      )}
+
+      {lowStock.length > 0 && (
+        <Link
+          href="/products?stock=low"
+          data-testid="low-stock"
+          className="flex items-center justify-between gap-3 rounded-2xl border-[1.5px] border-[#F5C27A] bg-[#FFF6E8] p-3.5 text-sm text-[#6B3A00]"
+        >
+          <span className="min-w-0">
+            <b>
+              {lowStock.length} produit{lowStock.length > 1 ? "s" : ""} en stock bas
+            </b>
+            <span className="block truncate">
+              {lowStock.map((p) => `${p.name} (${p.stockQuantity === 0 ? "épuisé" : p.stockQuantity})`).join(" · ")}
+            </span>
+          </span>
+          <span className="shrink-0 font-bold text-primary">Voir les produits</span>
         </Link>
       )}
 

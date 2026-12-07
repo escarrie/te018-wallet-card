@@ -133,6 +133,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const [expiryYears, setExpiryYears] = useState(Math.max(1, Math.round(initial.expiry_months / 12)));
   const [alertMonths, setAlertMonths] = useState(initial.expiry_alert_months);
   const [dormant, setDormant] = useState(initial.dormant_months);
+  const [lowStock, setLowStock] = useState(initial.low_stock_threshold);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string>();
 
@@ -156,6 +157,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
         expiry_months: expiryYears * 12,
         expiry_alert_months: alertMonths,
         dormant_months: dormant,
+        low_stock_threshold: lowStock,
       });
       if (!res.ok) {
         setError(res.error);
@@ -271,6 +273,19 @@ export function SettingsForm({ initial }: { initial: Settings }) {
           onChange={setDormant}
           min={1}
           max={60}
+          last
+        />
+      </Section>
+
+      <Section title="Stock des produits">
+        <StepperRow
+          label="Alerte stock bas"
+          hint="Produit suivi signalé à partir de cette quantité (0 = jamais)"
+          value={lowStock}
+          unit={(n) => (n === 0 ? "—" : `≤ ${n}`)}
+          onChange={setLowStock}
+          min={0}
+          max={100}
           last
         />
       </Section>

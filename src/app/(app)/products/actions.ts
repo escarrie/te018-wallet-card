@@ -6,6 +6,8 @@ import { SECTIONS } from "@/lib/domain";
 import { parseEuroToCents } from "@/lib/money";
 import { adminAction } from "@/server/action-result";
 import { createProduct, deleteProduct, setProductActive, updateProduct } from "@/server/services/catalog";
+import { listStockMovements } from "@/server/queries/stock";
+import { countStock, restock, setStockTracking } from "@/server/services/stock";
 import { saveProductImage } from "@/server/storage";
 
 function revalidate() {
@@ -33,11 +35,23 @@ const formSchema = z.object({
   activityIds: z.array(z.string()).optional(),
   sections: z.array(z.enum(SECTIONS)).optional(),
   removeImage: z.boolean().optional(),
+  initialStock: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (v === undefined) return undefined;
+      const n = Number(v.trim() || "0");
+      if (!Number.isInteger(n) || n < 0) {
+        ctx.addIssue({ code: "custom", message: "Quantité invalide (nombre entier)" });
+        return z.NEVER;
+      }
+      return n;
+    }),
 });
 
 /** Création / modification d'un produit (FormData : champs + photo optionnelle). */
 export async function saveProductAction(id: string | null, formData: FormData) {
-  return adminAction(async () => {
+  return adminAction(async (userId) => {
     const raw = {
       name: String(formData.get("name") ?? ""),
       categoryId: String(formData.get("categoryId") ?? ""),
@@ -47,6 +61,8 @@ export async function saveProductAction(id: string | null, formData: FormData) {
       activityIds: formData.has("activitiesSubmitted") ? formData.getAll("activityIds").map(String) : undefined,
       sections: formData.has("sectionsSubmitted") ? formData.getAll("sections").map(String) : undefined,
       removeImage: formData.get("removeImage") === "true",
+      // Plan 25 : présent seulement si « Suivre le stock » est coché à la création.
+      initialStock: formData.has("initialStock") ? String(formData.get("initialStock")) : undefined,
     };
     const data = formSchema.parse(raw);
     const photo = formData.get("photo");
@@ -60,9 +76,10 @@ export async function saveProductAction(id: string | null, formData: FormData) {
       active: data.active,
       activityIds: data.activityIds,
       sections: data.sections,
+      initialStock: data.initialStock ?? null,
       ...(imageUrl !== undefined ? { imageUrl } : {}),
     };
-    const row = id ? await updateProduct(id, input) : await createProduct(input);
+    const row = id ? await updateProduct(id, input) : await createProduct(input, userId);
     revalidate();
     return { id: row.id };
   });
@@ -79,5 +96,38 @@ export async function deleteProductAction(id: string) {
   return adminAction(async () => {
     await deleteProduct(id);
     revalidate();
+  });
+}
+
+// ─── Stock (plan 25) ────────────────────────────────────────────────────────
+
+export async function restockAction(productId: string, quantity: number, note?: string) {
+  return adminAction(async (userId) => {
+    const stockQuantity = await restock({ productId, quantity, note }, userId);
+    revalidate();
+    return { stockQuantity };
+  });
+}
+
+export async function countStockAction(productId: string, counted: number, note?: string) {
+  return adminAction(async (userId) => {
+    const res = await countStock({ productId, counted, note }, userId);
+    revalidate();
+    return res;
+  });
+}
+
+export async function setStockTrackingAction(productId: string, enabled: boolean, initial?: number) {
+  return adminAction(async (userId) => {
+    const stockQuantity = await setStockTracking({ productId, enabled, initial }, userId);
+    revalidate();
+    return { stockQuantity };
+  });
+}
+
+export async function stockMovementsAction(productId: string) {
+  return adminAction(async () => {
+    const rows = await listStockMovements(z.string().uuid().parse(productId));
+    return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
   });
 }

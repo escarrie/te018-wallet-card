@@ -14,6 +14,10 @@ export const BLOCK_REASON_LABELS: Record<BlockReason, string> = {
   other: "Autre",
 };
 
+/** Motifs d'un mouvement de stock (plan 25). */
+export const STOCK_MOVEMENT_REASONS = ["sale", "restock", "correction", "merge"] as const;
+export type StockMovementReason = (typeof STOCK_MOVEMENT_REASONS)[number];
+
 export const SECTIONS = ["baladins", "louveteaux", "eclaireurs", "pionniers", "staff"] as const;
 export type Section = (typeof SECTIONS)[number];
 export const SECTION_LABELS: Record<Section, string> = {

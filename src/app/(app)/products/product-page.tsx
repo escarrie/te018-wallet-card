@@ -2,14 +2,16 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { Page } from "@/components/page";
 import { listActivitiesBrief, listCategoriesWithCounts, listProducts } from "@/server/queries/catalog";
+import { getSettings } from "@/server/services/settings";
 import { ProductForm, type ProductFormData } from "./product-form";
 
 /** Page formulaire produit (mobile / tablette portrait ; sur PC le panneau de /products fait la même chose). */
 export async function ProductPage({ id }: { id: string | null }) {
-  const [products, categories, activities] = await Promise.all([
+  const [products, categories, activities, settings] = await Promise.all([
     listProducts(),
     listCategoriesWithCounts(),
     listActivitiesBrief(),
+    getSettings(),
   ]);
   let product: ProductFormData;
   if (id) {
@@ -28,6 +30,7 @@ export async function ProductPage({ id }: { id: string | null }) {
       activityIds: [],
       sections: [],
       sold: false,
+      stockQuantity: null,
     };
   }
   return (
@@ -41,6 +44,7 @@ export async function ProductPage({ id }: { id: string | null }) {
         product={product}
         categories={categories.map(({ id: cid, name, color }) => ({ id: cid, name, color }))}
         activities={activities}
+        lowStockThreshold={settings.low_stock_threshold}
       />
     </Page>
   );
