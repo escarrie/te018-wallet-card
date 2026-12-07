@@ -90,6 +90,35 @@ test.describe("catégories", () => {
 });
 
 test.describe("produits", () => {
+  test("affichage en cartes par défaut, bascule en liste mémorisée", async ({ page }) => {
+    const cat = uniq("Snacks");
+    const id = await insertCategory(cat, 0);
+    const name = uniq("Gaufre");
+    await sql`INSERT INTO products (category_id, name, price_cents) VALUES (${id}, ${name}, 120)`;
+    await page.goto("/products");
+    const toggle = page.getByRole("group", { name: "Affichage des produits" }).filter({ visible: true });
+    const card = page.locator(`[data-testid=product-card][data-name="${name}"]`).filter({ visible: true });
+    await expect(toggle.getByRole("button", { name: "Affichage en cartes" })).toHaveAttribute("aria-pressed", "true");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("1,20 €");
+
+    await toggle.getByRole("button", { name: "Affichage en liste" }).click();
+    await expect(card).toHaveCount(0);
+    await expect(page.getByText(name, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+
+    await page.reload();
+    await expect(toggle.getByRole("button", { name: "Affichage en liste" })).toHaveAttribute("aria-pressed", "true");
+    await expect(card).toHaveCount(0);
+
+    // Retour aux cartes : la carte ouvre la fiche (mobile) ou le panneau d'édition (PC).
+    await toggle.getByRole("button", { name: "Affichage en cartes" }).click();
+    await card.getByText(name, { exact: true }).click();
+    if (isDesk()) await expect(page.getByRole("heading", { name: `Modifier · ${name}` })).toBeVisible();
+    else await expect(page).toHaveURL(/\/products\/[0-9a-f-]+$/);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test("créer un produit : marge en direct, photo, puis désactivation", async ({ page }) => {
     const cat = uniq("Boissons");
     await insertCategory(cat, 0);

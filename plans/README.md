@@ -53,6 +53,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 27 | [Mode développeur et fusion de produits](done/27-mode-developpeur-fusion-produits.md) | 08, 25, 26 |
 | 28 | [Section « Iama »](done/28-section-iama.md) | 17, 22, 26 |
 | 29 | [Export CSV : une ligne par produit vendu](done/29-export-csv-produits.md) | 09, 25 |
+| 30 | [Écran Produits : affichage en cartes ou en liste](done/30-vue-produits-cartes.md) | 04, 08, 22, 25 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
