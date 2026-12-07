@@ -12,6 +12,7 @@ import { parseEuroToCents } from "@/lib/money";
 import { centsToInput, marginLabel } from "@/lib/product-display";
 import { cn } from "@/lib/utils";
 import { deleteProductAction, saveProductAction, toggleProductAction } from "./actions";
+import { type MergeCandidate, MergeProductButton } from "./merge-dialog";
 import { StockPanel } from "./stock-panel";
 
 export interface ProductFormData {
@@ -42,9 +43,14 @@ export function ProductForm({
   variant = "page",
   onSaved,
   lowStockThreshold,
+  developerMode = false,
+  mergeCandidates = [],
 }: {
   product: ProductFormData;
   lowStockThreshold: number;
+  /** Mode développeur (plan 27) : affiche « Fusionner dans un autre produit… ». */
+  developerMode?: boolean;
+  mergeCandidates?: MergeCandidate[];
   categories: { id: string; name: string; color: string | null }[];
   activities: { id: string; name: string }[];
   variant?: "page" | "panel";
@@ -369,6 +375,13 @@ export function ProductForm({
         <p className="text-center text-xs text-muted-foreground">
           Déjà vendu : il ne peut plus être supprimé, seulement désactivé.
         </p>
+      )}
+      {!isNew && developerMode && (
+        <MergeProductButton
+          product={{ id: product.id!, name: product.name }}
+          candidates={mergeCandidates}
+          compact={panel}
+        />
       )}
     </form>
   );

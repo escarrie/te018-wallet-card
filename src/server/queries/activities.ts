@@ -77,6 +77,7 @@ export async function catalogForActivity(selected: string[] = []) {
       priceCents: products.priceCents,
       active: products.active,
       sections: products.sections,
+      mergedIntoId: products.mergedIntoId,
       categoryId: categories.id,
       categoryName: categories.name,
     })
@@ -89,6 +90,7 @@ export async function catalogForActivity(selected: string[] = []) {
     items: { id: string; name: string; priceCents: number; active: boolean; sections: Section[] }[];
   }[] = [];
   for (const r of rows) {
+    if (r.mergedIntoId) continue; // fusionné (plan 27)
     if (!r.active && !selected.includes(r.id)) continue;
     let g = groups.find((x) => x.id === r.categoryId);
     if (!g) groups.push((g = { id: r.categoryId, name: r.categoryName, items: [] }));

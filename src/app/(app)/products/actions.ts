@@ -5,7 +5,15 @@ import { z } from "zod";
 import { SECTIONS } from "@/lib/domain";
 import { parseEuroToCents } from "@/lib/money";
 import { adminAction } from "@/server/action-result";
-import { createProduct, deleteProduct, setProductActive, updateProduct } from "@/server/services/catalog";
+import {
+  createProduct,
+  deleteProduct,
+  mergeProducts,
+  previewProductMerge,
+  setProductActive,
+  updateProduct,
+} from "@/server/services/catalog";
+import { requireDeveloperMode } from "@/server/services/settings";
 import { listStockMovements } from "@/server/queries/stock";
 import { countStock, restock, setStockTracking } from "@/server/services/stock";
 import { saveProductImage } from "@/server/storage";
@@ -129,5 +137,24 @@ export async function stockMovementsAction(productId: string) {
   return adminAction(async () => {
     const rows = await listStockMovements(z.string().uuid().parse(productId));
     return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() }));
+  });
+}
+
+// ─── Fusion (plan 27, mode développeur) ─────────────────────────────────────
+
+export async function previewMergeAction(sourceId: string, targetId: string) {
+  return adminAction(async () => {
+    await requireDeveloperMode();
+    return previewProductMerge({ sourceId, targetId });
+  });
+}
+
+export async function mergeProductsAction(sourceId: string, targetId: string, sections: "target" | "union") {
+  return adminAction(async (userId) => {
+    const res = await mergeProducts({ sourceId, targetId, sections }, userId);
+    revalidate();
+    revalidatePath("/dashboard");
+    revalidatePath("/activities");
+    return res;
   });
 }

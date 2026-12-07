@@ -23,6 +23,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         activities={activities}
         lowStockThreshold={settings.low_stock_threshold}
         initialLowStock={stock === "low"}
+        developerMode={settings.developer_mode}
       />
     </Page>
   );

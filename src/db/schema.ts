@@ -18,6 +18,7 @@ import {
   uniqueIndex,
   uuid,
   varchar,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import {
   BLOCK_REASONS,
@@ -238,6 +239,11 @@ export const products = pgTable(
       .default(sql`'{}'::section[]`),
     /** Stock en quantité (plan 25) : null = non suivi (vente illimitée). Cache de `stock_movements`. */
     stockQuantity: integer("stock_quantity"),
+    /**
+     * Fusion (plan 27) : produit absorbé par un autre. Le journal n'est jamais réécrit ; les rapports résolvent
+     * `coalesce(merged_into_id, id)`. Toujours à un seul niveau (les chaînes sont aplaties à la fusion).
+     */
+    mergedIntoId: uuid("merged_into_id").references((): AnyPgColumn => products.id),
     active: boolean("active").notNull().default(true),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt,
@@ -246,6 +252,7 @@ export const products = pgTable(
     check("products_cost_non_negative", sql`${t.costCents} >= 0`),
     check("products_price_non_negative", sql`${t.priceCents} >= 0`),
     check("products_stock_non_negative", sql`${t.stockQuantity} >= 0`),
+    check("products_not_merged_into_self", sql`${t.mergedIntoId} <> ${t.id}`),
     index("products_category_idx").on(t.categoryId),
   ],
 );

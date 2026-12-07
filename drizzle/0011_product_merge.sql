@@ -1,0 +1,3 @@
+ALTER TABLE "products" ADD COLUMN "merged_into_id" uuid;--> statement-breakpoint
+ALTER TABLE "products" ADD CONSTRAINT "products_merged_into_id_products_id_fk" FOREIGN KEY ("merged_into_id") REFERENCES "public"."products"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "products" ADD CONSTRAINT "products_not_merged_into_self" CHECK ("products"."merged_into_id" <> "products"."id");

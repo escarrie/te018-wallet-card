@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, eq, type SQL, sql } from "drizzle-orm";
+import { and, asc, count, eq, isNull, type SQL, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { activities, activityProducts, categories, products } from "@/db/schema";
 import type { ProductSectionFilter } from "@/lib/sections";
@@ -42,7 +42,8 @@ export async function listProducts(filter: { section?: ProductSectionFilter; inc
     })
     .from(products)
     .innerJoin(categories, eq(categories.id, products.categoryId))
-    .where(and(where))
+    // Produits fusionnés (plan 27) : masqués, leurs ventes comptent pour la cible.
+    .where(and(isNull(products.mergedIntoId), where))
     .orderBy(asc(categories.sortOrder), asc(products.sortOrder), asc(products.name));
   const links = await db
     .select({ productId: activityProducts.productId, activityId: activities.id, name: activities.name })
@@ -69,7 +70,10 @@ export async function listActivitiesBrief() {
 }
 
 export async function countProducts() {
-  const [{ total }] = await db.select({ total: count() }).from(products);
-  const [{ active }] = await db.select({ active: count() }).from(products).where(eq(products.active, true));
+  const [{ total }] = await db.select({ total: count() }).from(products).where(isNull(products.mergedIntoId));
+  const [{ active }] = await db
+    .select({ active: count() })
+    .from(products)
+    .where(and(eq(products.active, true), isNull(products.mergedIntoId)));
   return { total, active };
 }

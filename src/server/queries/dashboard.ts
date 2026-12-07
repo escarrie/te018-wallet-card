@@ -1,5 +1,6 @@
 import "server-only";
 import { and, asc, eq, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { cards, categories, members, products, transactionItems, transactions } from "@/db/schema";
 import { addMonths } from "@/lib/dates";
@@ -19,6 +20,13 @@ function periodCond(f: DashboardFilters, now: Date): SQL[] {
   const { from } = periodRange(f.period, now);
   return from ? [sql`${transactions.createdAt} >= ${from.toISOString()}::timestamptz`] : [];
 }
+
+/**
+ * Produit d'une ligne de vente **résolu** (plan 27) : le produit vendu (`soldProduct`), ou la cible dans laquelle
+ * il a été fusionné. Les rapports regroupent et classent sur `products` (résolu), le journal reste intact.
+ */
+const soldProduct = alias(products, "sold_product");
+const resolvedProductJoin = sql`${products.id} = coalesce(${soldProduct.mergedIntoId}, ${soldProduct.id})`;
 
 export interface SectionEarning {
   beneficiary: Beneficiary;
@@ -44,7 +52,8 @@ export async function sectionEarnings(f: DashboardFilters, now: Date = new Date(
     })
     .from(transactionItems)
     .innerJoin(transactions, eq(transactions.id, transactionItems.transactionId))
-    .innerJoin(products, eq(products.id, transactionItems.productId))
+    .innerJoin(soldProduct, eq(soldProduct.id, transactionItems.productId))
+    .innerJoin(products, resolvedProductJoin)
     .where(
       and(
         eq(transactions.type, "sale"),
@@ -171,17 +180,20 @@ export async function getDashboard(f: DashboardFilters, now: Date = new Date()) 
     .innerJoin(transactions, eq(transactions.id, transactionItems.transactionId))
     .where(itemsWhere);
 
+  // Classement par produit résolu (plan 27) : un produit fusionné compte pour sa cible, sous le nom de la cible.
   const top = await db
     .select({
-      name: transactionItems.productName,
+      name: products.name,
       qty: sql<number>`sum(${transactionItems.quantity})::int`,
       revenue: sql<number>`sum(${transactionItems.unitPriceCents} * ${transactionItems.quantity})::int`,
     })
     .from(transactionItems)
     .innerJoin(transactions, eq(transactions.id, transactionItems.transactionId))
+    .innerJoin(soldProduct, eq(soldProduct.id, transactionItems.productId))
+    .innerJoin(products, resolvedProductJoin)
     .where(itemsWhere)
-    .groupBy(transactionItems.productName)
-    .orderBy(sql`3 desc`, asc(transactionItems.productName))
+    .groupBy(products.id, products.name)
+    .orderBy(sql`3 desc`, asc(products.name))
     .limit(5);
 
   const byCategory = await db
@@ -192,7 +204,8 @@ export async function getDashboard(f: DashboardFilters, now: Date = new Date()) 
     })
     .from(transactionItems)
     .innerJoin(transactions, eq(transactions.id, transactionItems.transactionId))
-    .leftJoin(products, eq(products.id, transactionItems.productId))
+    .leftJoin(soldProduct, eq(soldProduct.id, transactionItems.productId))
+    .leftJoin(products, resolvedProductJoin)
     .leftJoin(categories, eq(categories.id, products.categoryId))
     .where(itemsWhere)
     .groupBy(categories.name, categories.color)

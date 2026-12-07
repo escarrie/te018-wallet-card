@@ -45,6 +45,8 @@ export async function ProductPage({ id }: { id: string | null }) {
         categories={categories.map(({ id: cid, name, color }) => ({ id: cid, name, color }))}
         activities={activities}
         lowStockThreshold={settings.low_stock_threshold}
+        developerMode={settings.developer_mode}
+        mergeCandidates={products.map((x) => ({ id: x.id, name: x.name, categoryName: x.categoryName }))}
       />
     </Page>
   );

@@ -2,6 +2,7 @@ import "server-only";
 import { db, type DbOrTx } from "@/db";
 import { settings } from "@/db/schema";
 import { type Settings, SETTINGS_DEFAULTS, settingsSchema } from "@/lib/settings";
+import { DomainError } from "@/server/errors";
 
 /** Lit tous les paramètres (valeurs par défaut pour les clés absentes). */
 export async function getSettings(conn: DbOrTx = db): Promise<Settings> {
@@ -25,4 +26,13 @@ export async function updateSettings(patch: Partial<Settings>, userId: string | 
     }
   });
   return getSettings();
+}
+
+/**
+ * Garde des options du mode développeur (plan 27) : appelée par chaque service concerné (en plus de
+ * `requireAdmin()` dans l'action), elle lève `DEVELOPER_MODE_REQUIRED` si le mode est inactif.
+ */
+export async function requireDeveloperMode(conn: DbOrTx = db): Promise<void> {
+  const { developer_mode } = await getSettings(conn);
+  if (!developer_mode) throw new DomainError("DEVELOPER_MODE_REQUIRED");
 }

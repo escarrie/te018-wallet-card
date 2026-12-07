@@ -13,6 +13,8 @@ export const settingsSchema = z.object({
   suspicious_window_seconds: z.number().int().min(0).max(3600),
   /** Alerte « stock bas » (plan 25) : quantité à partir de laquelle un produit suivi est signalé ; 0 = désactivée. */
   low_stock_threshold: z.number().int().min(0).max(10_000),
+  /** Mode développeur (plan 27) : ouvre des options de maintenance (fusion de produits…). Global, côté serveur. */
+  developer_mode: z.boolean(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
@@ -28,4 +30,5 @@ export const SETTINGS_DEFAULTS: Settings = {
   dormant_months: 12,
   suspicious_window_seconds: 10,
   low_stock_threshold: 5,
+  developer_mode: false,
 };

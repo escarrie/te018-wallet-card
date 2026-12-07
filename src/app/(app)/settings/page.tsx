@@ -5,6 +5,7 @@ import { isPlaceholderEmail, requireAdminPage } from "@/server/auth";
 import { listBridgeDevices } from "@/server/services/card-link";
 import { getSettings } from "@/server/services/settings";
 import { AccountSection } from "./account-section";
+import { AdvancedSection } from "./advanced-section";
 import { InstallSection } from "./install-section";
 import { NfcBridgeSection } from "./nfc-bridge-section";
 import { SettingsForm } from "./settings-form";
@@ -32,6 +33,7 @@ export default async function SettingsPage() {
         <InstallSection />
         <NfcBridgeSection devices={devices} />
         <AccountSection username={session.user.username ?? ""} email={email} />
+        <AdvancedSection enabled={settings.developer_mode} />
       </Page>
     </ScreenLayout>
   );

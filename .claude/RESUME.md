@@ -2,18 +2,25 @@
 
 > À mettre à jour en fin de chaque session (voir `.claude/CLAUDE.md` › Fin de session).
 
-**Dernière mise à jour** : 2026-12-04
+**Dernière mise à jour** : 2026-12-07
 
 ## État actuel
 
 - **Tous les plans sont terminés** : 01 (setup + auth), 00 (design system), 02 (données + services), 03 (scanner), 08 (catalogue + paramètres), 07 (activités), 04 (caisse), 05 (vente de carte), 06 (blocage / transfert / clôture), 09 (tableau de bord / historique / péremption), 10 (PWA / tablette / déploiement), 11 (coût d'achat des cartes), 12 (retrait de l'activité en cours, Paramètres tablette), 13 (le scan ouvre la vente de produits), 14 (liste des cartes), fusionnés dans `main`.
-- **Plan 22** (produits liés aux sections, couleurs des sections) : livré le 04/12/2026 sur la branche `feat/22-sections-produits-couleurs` (**pas encore commité ni fusionné**). Couleurs par défaut à confirmer par l'unité (Staff violet `#5B3AA8`, teintes, plusieurs sections par produit) : voir la fin de `plans/done/22-…`.
-- **Plan en cours** : aucun, `plans/todo/` est vide. Session du 04/12/2026 : plans **18** (sauvegarde complète + restauration), **21** (identité : nom et prénom, totem, ou les deux) et **20** (lien NFC de consultation publique du solde) livrés et fusionnés dans `main`. Plan 15 (utilisateurs) abandonné (fichier supprimé). Bouton « Mode caisse » retiré (`fix/retirer-plein-ecran`, fusionné).
+- **Session du 07/12/2026** : plans **23 → 27** rédigés puis livrés un par un, chacun sur sa branche, **empilées** et **non fusionnées dans `main`** :
+  `feat/22-sections-produits-couleurs` (plan 22, commité) → `feat/23-navigation-mobile-installation` → `feat/24-vente-depuis-lien-public` → `feat/25-gestion-stock` → `feat/26-gains-par-section` → `feat/27-mode-developpeur-fusion-produits`. Fusionner dans l'ordre (ou seulement la dernière, qui contient tout).
+  - 23 : barre de navigation du bas (mobile), bouton « Installer l'application » dans Paramètres.
+  - 24 : « Vendre » sur la page publique `/s/<jeton>` quand un animateur est connecté.
+  - 25 : stock des produits (quantités), journal `stock_movements` en ajout seul (trigger), alerte stock bas.
+  - 26 : gains par section (produit › parts de l'activité › Unité), activités multi-sections (`activity_sections`, `activities.section` supprimée), encart du tableau de bord.
+  - 27 : mode développeur (`settings.developer_mode`) et fusion de produits (`products.merged_into_id`).
+- **Plan en cours** : aucun, `plans/todo/` est vide.
+- **Points à confirmer par l'unité** (implémentés avec la valeur par défaut) : section « Points à confirmer » de chaque plan 22 à 27. Les plus structurants : stock épuisé = vente bloquée (25) ; produit à plusieurs sections = parts égales, et changement de section / de pourcentage appliqué aux ventes passées (26) ; options du mode développeur autres que la fusion (27).
 - **Questions tranchées par défaut, à confirmer par l'unité** : voir « Décisions et écarts » en fin de `plans/done/18-…`, `20-…` et `21-…` (chiffrement des sauvegardes facultatif, conservation 30 jours ; gravure par défaut = totem ; domaine du lien = `PUBLIC_CARD_BASE_URL` ; appairage par lien et par collage).
 - Plan 19 (passerelle NFC) validé sur Mac ; **version Windows jamais exécutée**. Plan 20 : passerelles compilées (Mac + Windows) mais **écriture sur carte jamais essayée sur du matériel** (Android Web NFC, ACR122U, lecture par iPhone).
-- Derniers résultats (04/12, plan 22) : `make unittest` OK (289 tests), `make e2e` OK (252 tests : mobile, tablette, PC).
+- Derniers résultats (07/12, plan 27) : `make unittest` OK (384 tests), `make e2e` OK (273 tests : mobile, tablette, PC).
 - Ordre suivi : 01 → 00 → 02 → 03 → 08 → 07 → 04 → 05 → 06 → 09 → 10 (08 avant 07, 07 avant 04 pour éviter le mock du sélecteur d'activité).
-- Branches : une par plan (`feat/NN-…`), fusionnées localement dans `main` (`--no-ff`). Pas de remote configuré.
+- Branches : une par plan (`feat/NN-…`), fusionnées localement dans `main` (`--no-ff`) jusqu'au plan 21 ; 22 → 27 en attente de fusion. Pas de remote configuré.
 
 ## Boucle de travail
 
@@ -53,3 +60,6 @@ Pour chaque plan : implémentation → tests Vitest (`make unittest`) + Playwrig
 - Sections : couleurs dans `SECTION_COLORS` (`src/lib/sections.ts`) **et** `--section-*` (`globals.css`), à garder égales (test). Afficher une section avec `SectionBadge(s)`, la choisir avec `SectionToggleGroup`.
 - Membres : `first_name` / `last_name` nullables (totem seul possible) → toujours passer par `memberShortName` / `memberFullName` (`src/lib/member.ts`), jamais de concaténation directe.
 - Messages d'erreur de champ hors du `<label>` (sinon ils changent le nom accessible du champ et cassent `getByLabel`).
+- Migrations 0009 (stock), 0010 (activités multi-sections, avec copie des données) et 0011 (fusion) : à appliquer en prod par `make db-migrate`. La 0009 crée un trigger `stock_movements_append_only` (ajouté à la main en dev le 07/12 car la migration avait été appliquée avant son ajout).
+- Un `submit` dans un dialogue Radix (portail) remonte quand même jusqu'au `<form>` React parent : `e.stopPropagation()` (voir `stock-panel.tsx`).
+- Paramètre global `developer_mode` : les tests E2E qui l'activent le remettent à `false` (`afterEach`).

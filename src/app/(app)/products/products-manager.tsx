@@ -42,6 +42,7 @@ export function ProductsManager({
   activities,
   lowStockThreshold,
   initialLowStock = false,
+  developerMode = false,
 }: {
   products: ProductItem[];
   categories: { id: string; name: string; color: string | null }[];
@@ -49,6 +50,7 @@ export function ProductsManager({
   lowStockThreshold: number;
   /** Ouvre la liste filtrée sur « Stock bas » (lien du tableau de bord, `?stock=low`). */
   initialLowStock?: boolean;
+  developerMode?: boolean;
 }) {
   const router = useRouter();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
@@ -377,6 +379,8 @@ export function ProductsManager({
                 activities={activities}
                 variant="panel"
                 lowStockThreshold={lowStockThreshold}
+                developerMode={developerMode}
+                mergeCandidates={optimistic.map((x) => ({ id: x.id, name: x.name, categoryName: x.categoryName }))}
                 onSaved={(id) => setSelectedId(id)}
               />
             </aside>
