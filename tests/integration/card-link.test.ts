@@ -6,7 +6,7 @@ import { cards } from "@/db/schema";
 import { POST as cardLinkRoute } from "@/app/api/bridge/card-link/route";
 import { GET as pingRoute } from "@/app/api/bridge/ping/route";
 import { decodeNdefUri, encodeNdefUri, fromHex, toHex } from "@/lib/card-link";
-import { getPublicCardView } from "@/server/queries/public-card";
+import { getCardRefByPublicToken, getPublicCardView } from "@/server/queries/public-card";
 import { topup } from "@/server/services/balance";
 import {
   authenticateBridgeDevice,
@@ -177,5 +177,27 @@ describe("passerelle ACR122U", () => {
       new Request("http://x/api/bridge/ping", { headers: { authorization: `Bearer ${token}` } }),
     );
     expect((await ping.text()).trim()).toBe("ok PC");
+  });
+});
+
+describe("référence de la carte pour un animateur connecté (plan 24)", () => {
+  it("jeton inconnu ou mal formé → null", async () => {
+    expect(await getCardRefByPublicToken("0".repeat(32))).toBeNull();
+    expect(await getCardRefByPublicToken("pas-un-jeton")).toBeNull();
+  });
+
+  it("carte active → id et statut", async () => {
+    const { cardId } = await makeCard(admin, 500);
+    const { publicToken } = await cardRow(cardId);
+    expect(await getCardRefByPublicToken(publicToken)).toEqual({ id: cardId, status: "active" });
+  });
+
+  it("carte remise en stock → null (l'ancien jeton ne mène plus à rien)", async () => {
+    const { cardId } = await makeCard(admin, 0);
+    const { publicToken } = await cardRow(cardId);
+    await closeCard({ cardId, motive: "returned", balanceDestination: "refund" }, op(admin));
+    expect(await getCardRefByPublicToken(publicToken)).toBeNull();
+    const { publicToken: fresh } = await cardRow(cardId);
+    expect(await getCardRefByPublicToken(fresh)).toBeNull();
   });
 });

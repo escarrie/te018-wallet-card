@@ -29,20 +29,31 @@
 
 ## Tâches
 
-- [ ] `src/server/queries/public-card.ts` : `getCardRefByPublicToken(token)` → `{ id, status } | null` (carte en stock → null, comme la page neutre)
-- [ ] `src/server/auth.ts` : petit helper `getAdminSessionOrNull()` (session valide et identifiants à jour, sinon null), testé
-- [ ] `src/app/s/[token]/page.tsx` : bloc « Actions animateur » conditionnel (Vendre / Voir la fiche / activité courante)
-- [ ] Vérifier que `src/proxy.ts` laisse passer `/s/` avec ou sans session, et que le service worker n'en met rien en cache
-- [ ] Retour depuis la vente : le bouton retour mène à la fiche (comportement actuel de la vente), la confirmation de vente revient à l'accueil caisse
-- [ ] Responsive : 390 px et tablette
+- [x] `src/server/queries/public-card.ts` : `getCardRefByPublicToken(token)` → `{ id, status } | null` (carte en stock → null, comme la page neutre)
+- [x] `src/server/auth.ts` : petit helper `getAdminSessionOrNull()` (session valide et identifiants à jour, sinon null), testé
+- [x] `src/app/s/[token]/page.tsx` : bloc « Actions animateur » conditionnel (Vendre / Voir la fiche / activité courante)
+- [x] Vérifier que `src/proxy.ts` laisse passer `/s/` avec ou sans session, et que le service worker n'en met rien en cache
+- [x] Retour depuis la vente : le bouton retour mène à la fiche (comportement actuel de la vente), la confirmation de vente revient à l'accueil caisse
+- [x] Responsive : 390 px et tablette
 
 ### Tests
-- [ ] Intégration : `getCardRefByPublicToken` (jeton inconnu, carte en stock, carte active)
-- [ ] E2E : sans session, aucun bouton et aucun id de carte dans le HTML ; connecté avec une activité ouverte, « Vendre » ouvre la vente avec les produits de l'activité, puis la vente aboutit ; carte bloquée → seulement « Voir la fiche »
-- [ ] `make lint && make typecheck && make unittest`
+- [x] Intégration : `getCardRefByPublicToken` (jeton inconnu, carte en stock, carte active)
+- [x] E2E : sans session, aucun bouton et aucun id de carte dans le HTML ; connecté avec une activité ouverte, « Vendre » ouvre la vente avec les produits de l'activité, puis la vente aboutit ; carte bloquée → seulement « Voir la fiche »
+- [x] `make lint && make typecheck && make unittest`
 
 ## Critères d'acceptation
 
-- [ ] Un animateur connecté qui ouvre le lien d'une carte active vend en un geste, avec l'activité de son appareil.
-- [ ] Une famille voit exactement la même page qu'avant, sans aucune donnée supplémentaire.
-- [ ] Mobile 390 px et tablette vérifiés.
+- [x] Un animateur connecté qui ouvre le lien d'une carte active vend en un geste, avec l'activité de son appareil.
+- [x] Une famille voit exactement la même page qu'avant, sans aucune donnée supplémentaire.
+- [x] Mobile 390 px et tablette vérifiés.
+
+## Décisions et écarts (implémentation du 07/12/2026)
+
+- **Points à confirmer** : implémentés avec les valeurs par défaut (pas de lien « Se connecter » sur la page publique, pas de bouton « Recharger »).
+- `getAdminSessionOrNull()` (`src/server/auth.ts`) : session valide et identifiants à jour, sinon null ; ne redirige jamais. Couvert par les E2E (anonyme / connecté) plutôt que par un test unitaire (il dépend des en-têtes de la requête).
+- `getCardRefByPublicToken()` n'est appelé que si la session est valide : sans session, ni l'id interne ni le bloc ne sont rendus (vérifié dans le HTML par l'E2E).
+- Bloc `StaffActions` (`src/app/s/[token]/staff-actions.tsx`) sous le bloc du solde : « Vendre » (`scanHref`), activité de l'appareil ou « Sans activité · tout le catalogue », lien « Changer » vers les activités, « Voir la fiche » (`cardHref` : alerte pour une carte bloquée).
+- Aucun changement nécessaire au proxy ni au service worker : `/s/` reste public, `no-store`, et n'est jamais intercepté par le SW.
+- Après la vente, la confirmation renvoie à l'écran Scan (comportement existant de la vente, plan 13), pas à l'accueil : inchangé.
+- iPhone : l'aide du bloc « Application » (plan 23) rappelle de rester connecté dans Safari.
+- Vérifié : `make lint`, `make typecheck`, `make unittest` (318 tests), `make e2e card-link.spec.ts` (24 tests, mobile / tablette / PC), capture 390 px relue.

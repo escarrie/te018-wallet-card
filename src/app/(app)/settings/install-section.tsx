@@ -62,7 +62,9 @@ export function InstallSection() {
               </li>
             </ol>
             <p className="text-xs text-muted-foreground">
-              La web app installée garde sa propre session : il faudra s&apos;y connecter une fois.
+              La web app installée garde sa propre session : il faudra s&apos;y connecter une fois. Pour vendre depuis
+              le lien d&apos;une carte scannée avec l&apos;iPhone (il s&apos;ouvre dans Safari), reste aussi connecté
+              dans Safari.
             </p>
           </div>
         )}

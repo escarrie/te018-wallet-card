@@ -97,6 +97,17 @@ export async function requireAdmin(options: { allowPendingSetup?: boolean } = {}
   return session;
 }
 
+/**
+ * Session admin **facultative** (pages publiques, plan 24) : la session si elle est valide et que les
+ * identifiants n'ont pas à être changés, sinon null. Ne redirige ni ne lève jamais.
+ */
+export async function getAdminSessionOrNull(): Promise<Session | null> {
+  const session = await getSession();
+  if (!session) return null;
+  if (isCredentialsChangeEnforced() && session.user.mustChangeCredentials) return null;
+  return session;
+}
+
 /** Variante pour les pages (Server Components) : redirige au lieu de lever. */
 export async function requireAdminPage(options: { allowPendingSetup?: boolean } = {}) {
   const session = await getSession();

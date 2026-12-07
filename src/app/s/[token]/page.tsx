@@ -6,7 +6,10 @@ import { formatDate } from "@/lib/dates";
 import { formatCents } from "@/lib/money";
 import { PUBLIC_STATUS_NOTES, publicOperationLabel } from "@/lib/public-card";
 import { cn } from "@/lib/utils";
-import { getPublicCardView } from "@/server/queries/public-card";
+import { getAdminSessionOrNull } from "@/server/auth";
+import { getCurrentActivity } from "@/server/current-activity";
+import { getCardRefByPublicToken, getPublicCardView } from "@/server/queries/public-card";
+import { StaffActions } from "./staff-actions";
 
 export const metadata: Metadata = { title: "Solde de la carte" };
 
@@ -18,10 +21,17 @@ const dateTime = new Intl.DateTimeFormat("fr-BE", {
   timeZone: "Europe/Brussels",
 });
 
-/** Page publique du solde (lien inscrit sur la carte NFC) : sans compte, sans nom ni contact. */
+/** Page publique du solde (lien inscrit sur la carte NFC) : sans compte, sans nom ni contact. Animateur connecté : « Vendre » (plan 24). */
 export default async function PublicCardPage({ params }: PageProps<"/s/[token]">) {
   const { token } = await params;
-  const card = await getPublicCardView(token);
+  const [card, session] = await Promise.all([getPublicCardView(token), getAdminSessionOrNull()]);
+  // Animateur connecté (plan 24) : l'id interne n'est résolu — et envoyé — que dans ce cas.
+  const staff =
+    card && session
+      ? await Promise.all([getCardRefByPublicToken(token), getCurrentActivity()]).then(([ref, activity]) =>
+          ref ? { ref, activity: activity ? { name: activity.name } : null } : null,
+        )
+      : null;
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col md:max-w-[640px]" data-testid="public-card">
       <BrandStripe />
@@ -56,6 +66,7 @@ export default async function PublicCardPage({ params }: PageProps<"/s/[token]">
               <p className="rounded-xl bg-muted p-3 text-sm">{PUBLIC_STATUS_NOTES[card.status]}</p>
             )}
           </section>
+          {staff && <StaffActions card={staff.ref} activity={staff.activity} />}
           <section className="flex flex-col gap-2" aria-labelledby="ops-title">
             <h2 id="ops-title" className="text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase">
               Dernières opérations

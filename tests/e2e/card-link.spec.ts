@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { insertFundedCard, sql } from "./db";
+import { insertActivityWithProducts, insertFundedCard, sql } from "./db";
 
 const token = async (cardId: string) =>
   (await sql<{ public_token: string }[]>`SELECT public_token FROM cards WHERE id = ${cardId}`)[0].public_token;
@@ -21,6 +21,9 @@ test.describe("page publique du solde (sans compte)", () => {
     expect(html).not.toContain("Dubois");
     expect(html).not.toContain(card.uid);
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+    // Plan 24 : aucune action animateur ni id interne pour un visiteur anonyme.
+    await expect(page.getByTestId("staff-actions")).toHaveCount(0);
+    expect(html).not.toContain(card.id);
   });
 
   test("jeton inconnu → page neutre « Carte introuvable »", async ({ page }) => {
@@ -123,5 +126,46 @@ test.describe("liste et paramètres", () => {
       { revoked_at: Date | null }[]
     >`SELECT revoked_at FROM bridge_devices WHERE id = ${row.id}`;
     expect(revoked.revoked_at).not.toBeNull();
+  });
+});
+
+test.describe("page publique vue par un animateur connecté (plan 24)", () => {
+  test("carte active : « Vendre » ouvre la vente avec l'activité de l'appareil, puis la vente aboutit", async ({
+    page,
+  }) => {
+    const suffix = `${test.info().project.name} ${Date.now() % 100000}`;
+    const activity = `Souper ${suffix}`;
+    await insertActivityWithProducts(activity, [{ name: `Jus ${suffix}`, priceCents: 150 }]);
+    // Activité de l'appareil (cookie), choisie depuis l'écran Activités.
+    await page.goto("/activities");
+    await page
+      .locator(`[data-testid=activity-card][data-name="${activity}"]`)
+      .getByRole("button", { name: "Vendre pour cette activité" })
+      .click();
+    await expect(page).toHaveURL(/\/$/);
+
+    const card = await insertFundedCard(1000);
+    await page.goto(`/s/${await token(card.id)}`);
+    const staff = page.getByTestId("staff-actions");
+    await expect(staff.getByTestId("staff-activity")).toContainText(activity);
+    await expect(staff.getByRole("link", { name: "Voir la fiche" })).toHaveAttribute("href", `/cards/${card.id}`);
+    await staff.getByRole("link", { name: "Vendre" }).click();
+    await expect(page).toHaveURL(new RegExp(`/cards/${card.id}/sell`));
+    await page.getByRole("button", { name: `Ajouter Jus ${suffix}` }).click();
+    await page.getByRole("button", { name: "Encaisser 1,50 €" }).click();
+    await expect(page.getByText("Paiement validé")).toBeVisible();
+    await expect(page.getByTestId("new-balance")).toHaveText("8,50 €");
+  });
+
+  test("carte bloquée : pas de « Vendre », seulement la fiche", async ({ page }) => {
+    const card = await insertFundedCard(500);
+    await sql`UPDATE cards SET status = 'blocked' WHERE id = ${card.id}`;
+    await page.goto(`/s/${await token(card.id)}`);
+    const staff = page.getByTestId("staff-actions");
+    await expect(staff.getByRole("link", { name: "Voir la fiche" })).toHaveAttribute(
+      "href",
+      `/cards/${card.id}/blocked`,
+    );
+    await expect(staff.getByRole("link", { name: "Vendre" })).toHaveCount(0);
   });
 });

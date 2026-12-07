@@ -77,3 +77,17 @@ export async function getPublicCardView(token: string, now = new Date()) {
 }
 
 export type PublicCardView = NonNullable<Awaited<ReturnType<typeof getPublicCardView>>>;
+
+/**
+ * Référence interne d'une carte à partir de son jeton public (plan 24) : **réservée aux animateurs connectés**
+ * (l'appelant vérifie la session). Jeton inconnu ou carte en stock → null, comme la page neutre.
+ */
+export async function getCardRefByPublicToken(token: string) {
+  if (!isCardToken(token)) return null;
+  const [card] = await db
+    .select({ id: cards.id, status: cards.status })
+    .from(cards)
+    .where(eq(cards.publicToken, token));
+  if (!card || card.status === "in_stock") return null;
+  return card;
+}
