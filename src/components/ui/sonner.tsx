@@ -8,6 +8,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme="light"
       className="toaster group"
+      // Sous l'encoche de l'app installée (iPhone) : décalage depuis la zone sûre.
+      offset={{ top: "calc(var(--safe-top) + 16px)" }}
+      mobileOffset={{ top: "calc(var(--safe-top) + 16px)" }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

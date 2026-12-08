@@ -41,11 +41,12 @@ export function ScanScreen() {
   const usb = mode === "keyboard";
   return (
     <main
-      className="flex min-h-dvh flex-1 flex-col bg-primary-strong text-white"
+      className="flex flex-1 flex-col bg-primary-strong text-white"
       data-testid="scan-screen"
+      data-status-bar="primary"
       data-mode={mode}
     >
-      <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-5 pt-4 pb-7 md:max-w-[680px] md:px-8">
+      <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-5 pt-4 pb-[calc(28px+var(--safe-bottom))] md:max-w-[680px] md:px-8">
         <header className="flex items-center justify-between">
           <span className="text-[17px] font-bold">{usb ? "Lecteur de carte" : "Lecture NFC"}</span>
           <span className="flex items-center gap-2 text-sm text-on-primary-muted" role="status">

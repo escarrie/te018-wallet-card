@@ -54,6 +54,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 28 | [Section « Iama »](done/28-section-iama.md) | 17, 22, 26 |
 | 29 | [Export CSV : une ligne par produit vendu](done/29-export-csv-produits.md) | 09, 25 |
 | 30 | [Écran Produits : affichage en cartes ou en liste](done/30-vue-produits-cartes.md) | 04, 08, 22, 25 |
+| 31 | [Affichage téléphone : encoche, barre d'état et barre du bas](done/31-affichage-telephone-zones-sures.md) | 10, 23 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 

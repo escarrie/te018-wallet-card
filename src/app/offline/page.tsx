@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 /** Page de secours servie par le service worker quand la caisse n'a plus de réseau (aucune opération hors ligne). */
 export default function OfflinePage() {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center justify-center gap-5 px-6 text-center">
+    <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
       <UnitLogo size={88} />
       <span className="flex size-14 items-center justify-center rounded-full bg-warning-soft text-warning">
         <WifiOff className="size-7" aria-hidden />

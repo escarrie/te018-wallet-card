@@ -15,7 +15,7 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh flex-col bg-primary-strong lg:flex-row lg:bg-background">
+    <main data-status-bar="primary" className="flex flex-1 flex-col bg-primary-strong lg:flex-row lg:bg-background">
       <section className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-3.5 px-6 py-8 text-center text-white md:max-w-xl lg:mx-0 lg:w-[600px] lg:max-w-none lg:flex-none lg:gap-[18px] lg:bg-primary-strong lg:p-10">
         <UnitLogo className="lg:hidden" />
         <UnitLogo size={150} className="hidden lg:flex" />

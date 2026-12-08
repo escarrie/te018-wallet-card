@@ -32,7 +32,8 @@ export function SectionBadge({
       title={info.label}
       style={sectionStyle(section)}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-full font-bold whitespace-nowrap",
+        // `relative` : le libellé `sr-only` (absolu) reste dans la pastille, même dans une barre défilante.
+        "relative inline-flex shrink-0 items-center rounded-full font-bold whitespace-nowrap",
         size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs",
         className,
       )}

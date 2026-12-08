@@ -106,8 +106,8 @@ export function ContextPanel({
 export function ScreenLayout({ context, children }: { context?: ScreenContext; children: React.ReactNode }) {
   if (!context) return <>{children}</>;
   return (
-    <div className="flex flex-1 lg:min-h-dvh">
-      <div className="sticky top-0 hidden h-dvh w-[380px] shrink-0 lg:block">
+    <div className="flex flex-1">
+      <div className="sticky top-safe hidden h-screen-safe w-[380px] shrink-0 lg:block">
         <ContextPanel {...context} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">{children}</div>
