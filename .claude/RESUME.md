@@ -2,7 +2,7 @@
 
 > À mettre à jour en fin de chaque session (voir `.claude/CLAUDE.md` › Fin de session).
 
-**Dernière mise à jour** : 2026-12-07
+**Dernière mise à jour** : 2026-12-08
 
 ## État actuel
 
@@ -14,7 +14,8 @@
   - 25 : stock des produits (quantités), journal `stock_movements` en ajout seul (trigger), alerte stock bas.
   - 26 : gains par section (produit › parts de l'activité › Unité), activités multi-sections (`activity_sections`, `activities.section` supprimée), encart du tableau de bord.
   - 27 : mode développeur (`settings.developer_mode`) et fusion de produits (`products.merged_into_id`).
-- **Plan 30** (07/12/2026, branche `feat/30-vue-produits-cartes`, non commitée) : écran Produits en grille de cartes comme la caisse, avec un bouton pour revenir à la liste (choix mémorisé sur l'appareil).
+- **Plan 30** (07/12/2026, commité sur `main` (5aa214a)) : écran Produits en grille de cartes comme la caisse, avec un bouton pour revenir à la liste (choix mémorisé sur l'appareil).
+- **Plan 31** (08/12/2026, branche `fix/31-affichage-telephone`, non commitée) : zones sûres iPhone (en-tête sous l'encoche), barre du bas harmonisée, spec E2E `safe-area.spec.ts`.
 - **Plan en cours** : aucun, `plans/todo/` est vide.
 - **Points à confirmer par l'unité** (implémentés avec la valeur par défaut) : section « Points à confirmer » de chaque plan 22 à 27. Les plus structurants : stock épuisé = vente bloquée (25) ; produit à plusieurs sections = parts égales, et changement de section / de pourcentage appliqué aux ventes passées (26) ; options du mode développeur autres que la fusion (27).
 - **Questions tranchées par défaut, à confirmer par l'unité** : voir « Décisions et écarts » en fin de `plans/done/18-…`, `20-…` et `21-…` (chiffrement des sauvegardes facultatif, conservation 30 jours ; gravure par défaut = totem ; domaine du lien = `PUBLIC_CARD_BASE_URL` ; appairage par lien et par collage).

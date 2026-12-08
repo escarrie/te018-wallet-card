@@ -17,7 +17,7 @@ export function GlobalOfflineBanner() {
   }, []);
   if (online) return null;
   return (
-    <div className="sticky top-0 z-40 px-5 pt-3 md:px-8">
+    <div className="sticky top-safe z-40 px-5 pt-3 md:px-8">
       <div className="mx-auto max-w-[480px] md:max-w-[680px]">
         <OfflineBanner lastLoadedAt={lastOnlineAt} />
       </div>

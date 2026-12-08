@@ -158,7 +158,7 @@ export function SaleScreen({
   const payLabel = insufficient ? "Paiement impossible" : `Encaisser ${formatCents(total)}`;
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col lg:min-h-0 lg:flex-row">
+    <div className="flex flex-1 flex-col lg:flex-row">
       <section className="flex min-w-0 flex-1 flex-col lg:gap-4 lg:px-6 lg:py-5">
         <header className="flex items-center gap-3 px-5 pt-4 pb-2.5 lg:flex-wrap lg:gap-3.5 lg:p-0">
           <Link
@@ -264,7 +264,7 @@ export function SaleScreen({
       {/* Panier : feuille du bas (mobile) / colonne de 400 px (maquette TabletVente) */}
       <aside
         aria-label="Panier"
-        className="sticky bottom-0 flex flex-col gap-2.5 rounded-t-3xl border-t border-border bg-surface px-5 pt-3.5 pb-5 shadow-[0_-6px_20px_rgba(16,24,40,.08)] lg:static lg:w-[400px] lg:flex-none lg:gap-3.5 lg:rounded-none lg:border-t-0 lg:border-l lg:p-5 lg:shadow-none"
+        className="sticky bottom-0 flex flex-col gap-2.5 rounded-t-3xl border-t border-border bg-surface px-5 pt-3.5 pb-[calc(20px+var(--safe-bottom))] shadow-[0_-6px_20px_rgba(16,24,40,.08)] lg:static lg:w-[400px] lg:flex-none lg:gap-3.5 lg:rounded-none lg:border-t-0 lg:border-l lg:p-5 lg:shadow-none"
       >
         <div className="hidden items-center gap-3 rounded-2xl bg-background p-3 lg:flex">
           <span className="flex h-[42px] w-16 items-center justify-center rounded-[9px] border-2 border-wood-border bg-wood text-[15px] font-extrabold text-wood-ink">

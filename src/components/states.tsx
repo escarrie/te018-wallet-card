@@ -100,7 +100,7 @@ export function SuccessScreen({
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-success px-5 py-6 text-white"
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-success px-5 pt-[calc(24px+var(--safe-top))] pb-[calc(24px+var(--safe-bottom))] text-white"
     >
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <div className="flex flex-1 flex-col items-center justify-center gap-3.5 text-center">

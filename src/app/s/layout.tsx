@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
-  return <div className="flex min-h-dvh flex-col bg-background">{children}</div>;
+  return <div className="flex flex-1 flex-col bg-background">{children}</div>;
 }

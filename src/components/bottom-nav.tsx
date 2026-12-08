@@ -23,7 +23,7 @@ function Badge({ count }: { count?: number }) {
 }
 
 const tab =
-  "relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-sm px-1 text-[11px] font-semibold transition-colors";
+  "relative flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] leading-none font-semibold transition-colors";
 
 /**
  * Barre de navigation du bas (mobile < 768 px, plan 23) : 4 onglets directs + « Plus » (feuille).
@@ -40,13 +40,13 @@ export function BottomNav({ badges }: { badges?: Partial<Record<string, number>>
   const moreActive = BOTTOM_NAV_MORE.some((l) => isNavActive(pathname, l.href, l.exact));
   return (
     <>
-      <div aria-hidden className="h-[calc(64px+env(safe-area-inset-bottom))] shrink-0 md:hidden" />
+      <div aria-hidden className="h-(--bottom-nav-h) shrink-0 md:hidden" />
       <nav
         aria-label="Navigation principale"
         data-testid="bottom-nav"
-        className="fixed inset-x-0 bottom-0 z-40 bg-primary-strong pb-[env(safe-area-inset-bottom)] text-white shadow-[0_-4px_16px_rgba(15,34,89,0.18)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 bg-primary-strong pr-(--safe-right) pb-(--bottom-nav-pad) pl-(--safe-left) text-white shadow-[0_-4px_16px_rgba(15,34,89,0.18)] md:hidden"
       >
-        <ul className="flex h-16 items-stretch gap-1 px-2 py-1.5">
+        <ul className="flex h-16 items-stretch gap-1.5 px-3 pt-2 pb-1.5">
           {BOTTOM_NAV_TABS.map(({ href, short, label, icon: Icon, exact }) => {
             const active = isNavActive(pathname, href, exact);
             return (
@@ -94,7 +94,7 @@ export function BottomNav({ badges }: { badges?: Partial<Record<string, number>>
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="rounded-t-3xl px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] md:hidden"
+          className="rounded-t-3xl px-4 pt-3 pb-[calc(16px+var(--safe-bottom))] md:hidden"
         >
           <div aria-hidden className="mx-auto h-1.5 w-10 rounded-full bg-border" />
           <SheetTitle className="px-2 text-[13px] font-bold tracking-[1px] text-muted-foreground uppercase">

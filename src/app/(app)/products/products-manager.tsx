@@ -157,7 +157,8 @@ export function ProductsManager({
             data-section-filter={f}
             style={on && isSection ? { ...sectionStyle(f), borderColor: `var(--section-${f})` } : undefined}
             className={cn(
-              "h-[42px] flex-none rounded-full border-[1.5px] px-3.5 text-sm font-semibold lg:h-9 lg:text-[13px]",
+              // `relative` : sinon le libellé `sr-only` sort de la barre défilante et élargit la page sur mobile.
+              "relative h-[42px] flex-none rounded-full border-[1.5px] px-3.5 text-sm font-semibold lg:h-9 lg:text-[13px]",
               on ? (isSection ? "" : "border-primary-strong bg-primary-strong text-white") : "border-border bg-surface",
             )}
           >
@@ -318,7 +319,7 @@ export function ProductsManager({
         />
         {chipBar}
         {sectionBar}
-        <div className="flex items-center gap-2 [&>label]:flex-1">
+        <div className="flex items-center gap-2 [&>label]:min-w-0 [&>label]:flex-1">
           {search}
           {viewToggle}
         </div>

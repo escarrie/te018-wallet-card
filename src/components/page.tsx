@@ -27,7 +27,7 @@ export function Page({
   return (
     <main
       className={cn(
-        "mx-auto flex w-full flex-1 flex-col px-5 pt-4 pb-6 md:px-8 md:pt-6 md:pb-8",
+        "mx-auto flex w-full flex-1 flex-col px-5 pt-4 pb-[max(24px,var(--safe-bottom))] md:px-8 md:pt-6 md:pb-8",
         SIZES[size],
         gap,
         className,

@@ -22,11 +22,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <InstallPromptProvider>
         <ReaderConfigProvider format={env.READER_UID_FORMAT}>
           <ReaderEnterGuard />
-          <div className="flex min-h-dvh">
+          <div className="flex flex-1">
             <SideNav
               username={username}
               badges={{ "/dashboard": expiring }}
-              className="sticky top-0 hidden h-dvh md:flex"
+              className="sticky top-safe hidden h-screen-safe md:flex"
             />
             <div className="flex min-w-0 flex-1 flex-col">
               <GlobalOfflineBanner />
