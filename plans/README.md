@@ -58,6 +58,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 32 | [Icône de l'app et du site : logo de l'unité](done/32-icone-unite.md) | 10 |
 | 33 | [Logo de l'unité dans les écrans](done/33-logo-unite-ecrans.md) | 32 |
 | 34 | [Logo : contourner le cache des anciennes icônes](done/34-logo-cache-service-worker.md) | 32, 33 |
+| 35 | [Favicon et icône d'écran d'accueil : noms versionnés](done/35-icones-versionnees.md) | 32, 34 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 

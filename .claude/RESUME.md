@@ -18,7 +18,8 @@
 - **Plan 31** (08/12/2026, fusionné dans `main` et poussé) : zones sûres iPhone (en-tête sous l'encoche), barre du bas harmonisée, spec E2E `safe-area.spec.ts`.
 - **Plan 32** (09/12/2026, fusionné dans `main`) : icône de l'app et favicon = logo de l'unité (te018.be), cache du service worker en v3.
 - **Plan 33** (09/12/2026, fusionné dans `main` et poussé, image `production-10`) : `UnitLogo` affiche le logo de l'unité partout à la place du rond « TE018 ».
-- **Plan 34** (09/12/2026, branche `fix/34-logo-cache-sw`) : logo servi depuis `public/brand/` (l'ancien `icon-192.png` restait dans le cache du service worker). Déploiement prod manuel (`pull` + `up -d`).
+- **Plan 34** (09/12/2026, fusionné dans `main` et poussé) : logo servi depuis `public/brand/` (l'ancien `icon-192.png` restait dans le cache du service worker). Déploiement prod manuel (`pull` + `up -d`).
+- **Plan 35** (09/12/2026, branche `fix/35-icones-versionnees`) : icônes renommées `unite-*` et service worker v4 pour que favicon et icône d'écran d'accueil se rechargent. Sur iPhone/iPad, il faut supprimer l'app de l'écran d'accueil et la rajouter.
 - **Plan en cours** : aucun, `plans/todo/` est vide.
 - **Points à confirmer par l'unité** (implémentés avec la valeur par défaut) : section « Points à confirmer » de chaque plan 22 à 27. Les plus structurants : stock épuisé = vente bloquée (25) ; produit à plusieurs sections = parts égales, et changement de section / de pourcentage appliqué aux ventes passées (26) ; options du mode développeur autres que la fusion (27).
 - **Questions tranchées par défaut, à confirmer par l'unité** : voir « Décisions et écarts » en fin de `plans/done/18-…`, `20-…` et `21-…` (chiffrement des sauvegardes facultatif, conservation 30 jours ; gravure par défaut = totem ; domaine du lien = `PUBLIC_CARD_BASE_URL` ; appairage par lien et par collage).

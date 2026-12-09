@@ -43,9 +43,23 @@ test.describe("PWA", () => {
     await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   });
 
+  test("favicon et icônes : un seul lien favicon, versionné ; icônes renommées (plan 35)", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const favicon = page.locator('link[rel="icon"]');
+    await expect(favicon).toHaveCount(1);
+    await expect(favicon).toHaveAttribute("href", /^\/favicon\.ico\?.+/);
+    // Les anciens noms (déjà en cache sur les appareils) ne doivent plus être référencés.
+    for (const old of ["/icons/icon-192.png", "/icons/apple-touch-icon.png"])
+      expect((await request.get(old)).status()).toBe(404);
+    expect((await request.get("/apple-touch-icon.png")).headers()["content-type"]).toBe("image/png");
+  });
+
   test("méta iOS", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/unite-apple-180.png");
     await expect(
       page.locator('meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-capable"]').first(),
     ).toHaveAttribute("content", "yes");

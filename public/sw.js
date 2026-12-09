@@ -4,9 +4,9 @@
  * - Ne met JAMAIS en cache les pages, les données, les Server Actions ni les API : le serveur est la seule source de vérité.
  * - Navigation sans réseau → page /offline.
  */
-const VERSION = "v3"; // v3 : icônes remplacées par le logo de l'unité (plan 32).
+const VERSION = "v4"; // v4 : icônes renommées « unite-* » pour forcer leur rechargement (plan 35).
 const SHELL = `shell-${VERSION}`;
-const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = ["/offline", "/icons/unite-192.png", "/icons/unite-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

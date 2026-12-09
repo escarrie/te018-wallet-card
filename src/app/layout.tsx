@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   // iPad / iPhone : écran d'accueil (lecteur USB uniquement, pas de Web NFC sur iOS).
   appleWebApp: { capable: true, title: "Caisse TE018", statusBarStyle: "black-translucent" },
-  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
+  // Favicon : `src/app/favicon.ico` (lien ajouté par Next avec une empreinte du contenu).
+  // Noms d'icônes nouveaux à chaque changement de logo : navigateurs et écrans d'accueil les gardent en cache (plan 35).
+  icons: { apple: "/icons/unite-apple-180.png" },
   formatDetection: { telephone: false },
 };
 
