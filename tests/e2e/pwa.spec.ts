@@ -36,6 +36,13 @@ test.describe("PWA", () => {
     await ctx.close();
   });
 
+  test("logo de l'unité : hors de /icons/ (cache d'abord du service worker), image chargée", async ({ page }) => {
+    await page.goto("/");
+    const logo = page.getByRole("img", { name: "Logo de l'unité TE018" }).filter({ visible: true }).first();
+    await expect(logo).toHaveAttribute("src", /^\/brand\/logo-te018-(192|512)\.png$/);
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  });
+
   test("méta iOS", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/icons/apple-touch-icon.png");
