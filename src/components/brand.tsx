@@ -1,26 +1,21 @@
 import { cn } from "@/lib/utils";
 
-/** Logo rond de l'unité (placeholder « TE018 » en attendant le vrai logo). */
+/**
+ * Logo de l'unité (celui de te018.be, plan 33), servi en local depuis `public/icons/`.
+ * Fond blanc rond : l'intérieur du logo est transparent et il s'affiche aussi sur les blocs bleus.
+ */
 export function UnitLogo({ size = 112, className }: { size?: number; className?: string }) {
-  const border = Math.round(size * 0.0625);
   return (
-    <div
-      role="img"
-      aria-label="Logo de l'unité TE018"
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-full border-primary bg-white font-extrabold text-primary-strong",
-        className,
-      )}
-      style={{
-        width: size,
-        height: size,
-        borderWidth: border,
-        boxShadow: `inset 0 0 0 ${Math.round(size * 0.054)}px var(--brand-red)`,
-        fontSize: Math.round(size * 0.214),
-      }}
-    >
-      TE018
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element -- icône statique déjà aux bonnes tailles (192 / 512 px)
+    <img
+      src={size <= 96 ? "/icons/icon-192.png" : "/icons/icon-512.png"}
+      alt="Logo de l'unité TE018"
+      width={size}
+      height={size}
+      draggable={false}
+      className={cn("shrink-0 rounded-full bg-white object-contain select-none", className)}
+      style={{ width: size, height: size }}
+    />
   );
 }
 

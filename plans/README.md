@@ -56,6 +56,7 @@ Lien direct vers un écran du canvas : `https://claude.ai/artifact/UQMF5CmLgh9ft
 | 30 | [Écran Produits : affichage en cartes ou en liste](done/30-vue-produits-cartes.md) | 04, 08, 22, 25 |
 | 31 | [Affichage téléphone : encoche, barre d'état et barre du bas](done/31-affichage-telephone-zones-sures.md) | 10, 23 |
 | 32 | [Icône de l'app et du site : logo de l'unité](done/32-icone-unite.md) | 10 |
+| 33 | [Logo de l'unité dans les écrans](done/33-logo-unite-ecrans.md) | 32 |
 
 00 et 01 peuvent avancer en parallèle. 07 et 08 sont liés (une activité référence des produits) : faire 08 avant la partie « produits de l'activité » de 07.
 
